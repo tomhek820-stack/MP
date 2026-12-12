@@ -97,6 +97,8 @@ jobs:
           echo "FDHL_CATALOG_ASSETS_VERIFIED_AND_COPIED"
       - name: TypeScript validation
         run: npm run typecheck
+      - name: Existing project test suite
+        run: npm test
       - name: Render final 40-second vertical MP4
         run: |
           mkdir -p out/three-ai-tools/preview

@@ -49,6 +49,12 @@ jobs:
           test -s 'public/three-ai-tools/Cairo[slnt,wght].ttf'
           file 'public/three-ai-tools/Cairo[slnt,wght].ttf'
           echo "FDHL_CATALOG_ASSETS_READY"
+      - name: Fetch CC0 transition sound
+        run: |
+          mkdir -p public/three-ai-tools
+          curl -fL --retry 3 "https://raw.githubusercontent.com/Barty-Bart/motion-graphics/main/skills/sound-effects/sfx/kit/whoosh.ogg" -o public/three-ai-tools/whoosh.ogg
+          test -s public/three-ai-tools/whoosh.ogg
+          file public/three-ai-tools/whoosh.ogg
       - name: TypeScript validation
         run: npm run typecheck
       - name: Existing project test suite
@@ -59,7 +65,7 @@ jobs:
           npx remotion render src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/3-ai-tools.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
       - name: Normalize delivery video (silent H.264 yuv420p)
         run: |
-          ffmpeg -y -i out/three-ai-tools/3-ai-tools.mp4 -map 0:v:0 -an -vf "fps=30,format=yuv420p" -c:v libx264 -preset medium -crf 18 -t 40 -movflags +faststart out/three-ai-tools/3-ai-tools-normalized.mp4
+          ffmpeg -y -i out/three-ai-tools/3-ai-tools.mp4 -map 0:v:0 -map 0:a:0? -vf "fps=30,format=yuv420p" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 160k -af "loudnorm=I=-20:TP=-2:LRA=7" -t 40 -movflags +faststart out/three-ai-tools/3-ai-tools-normalized.mp4
           mv out/three-ai-tools/3-ai-tools-normalized.mp4 out/three-ai-tools/3-ai-tools.mp4
       - name: Verify final MP4
         run: |
@@ -69,11 +75,12 @@ jobs:
           p=json.load(open("out/three-ai-tools/ffprobe.json"))
           v=[s for s in p["streams"] if s.get("codec_type")=="video"]
           a=[s for s in p["streams"] if s.get("codec_type")=="audio"]
-          assert len(v)==1 and not a, p
-          s=v[0]; duration=float(p["format"]["duration"])
+          assert len(v)==1 and len(a)==1, p
+          s=v[0]; au=a[0]; duration=float(p["format"]["duration"])
           assert (s["codec_name"],s["width"],s["height"],s["r_frame_rate"],s["pix_fmt"]) == ("h264",1080,1920,"30/1","yuv420p"), s
+          assert au["codec_name"]=="aac", au
           assert abs(duration-40.0)<=0.25, duration
-          print(f"MP_THREE_AI_TOOLS_QC_PASS duration={duration:.3f}s 1080x1920 30fps H.264 yuv420p silent")
+          print(f"MP_THREE_AI_TOOLS_QC_PASS duration={duration:.3f}s 1080x1920 30fps H.264 yuv420p AAC audio")
           PY
       - name: Render scene preview stills
         run: |

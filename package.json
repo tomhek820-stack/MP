@@ -11,7 +11,8 @@
     "render:threejs": "remotion render src/index.tsx MPThree out/threejs-preview.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p",
     "qc:video": "tsx src/qc/validateVideo.ts",
     "qa:layout": "tsx qa/check-layout.ts qa/showcase-layout.json",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "pretypecheck": "python3 projects/three-ai-tools/build_motion_timing.py"
   },
   "dependencies": {
     "@react-three/fiber": "8.17.10",

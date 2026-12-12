@@ -71,7 +71,10 @@ jobs:
           python3 projects/three-ai-tools/generate_voice.py --mode sample
           ffprobe -v error -show_entries format=duration:stream=sample_rate,channels -of json out/three-ai-tools/voice-sample.wav
       - name: Generate full per-scene Arabic narration and measured timing
-        run: python3 projects/three-ai-tools/generate_voice.py --mode full
+        run: |
+          python3 projects/three-ai-tools/generate_voice.py --mode full
+          cp out/three-ai-tools/voice.wav public/three-ai-tools/voice.wav
+          test -s public/three-ai-tools/voice.wav
       - name: Generate original procedural sound effects
         run: |
           python3 projects/three-ai-tools/generate_sfx.py

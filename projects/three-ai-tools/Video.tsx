@@ -1,7 +1,7 @@
 import React from "react";
-import {motionTiming, hasVoiceover} from "../../src/three-ai-tools-motion-timing";
+import {motionTiming} from "../../src/three-ai-tools-motion-timing";
 import {
-  AbsoluteFill, Audio, Composition, Img, interpolate, Sequence, staticFile,
+  AbsoluteFill, Composition, Img, interpolate, Sequence, staticFile,
   useCurrentFrame, useVideoConfig, Easing, spring
 } from "remotion";
 

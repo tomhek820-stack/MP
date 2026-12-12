@@ -88,7 +88,7 @@ const Notebook: React.FC = () => {
     <div style={{position:"absolute",top:650,left:100,width:340,height:520,border:"1px solid #7bdcf355",borderRadius:26,background:"linear-gradient(145deg,#dcebf0 0%,#a9c4d1 100%)",boxShadow:"0 25px 90px #0008",padding:24,boxSizing:"border-box",transform:`translateX(${interpolate(f,[0,55,110],[180,0,0],clamp)}px)`,opacity:alpha(f,0,20)}}>
       <div style={{display:"flex",justifyContent:"space-between",marginBottom:26}}><span style={{fontSize:18,color:"#365266",fontWeight:900}}>SOURCE FILES</span><span style={{color:"#365266"}}>03</span></div>
       {["تقرير المشروع.pdf","ملاحظات البحث.docx","ملف المقابلة.txt"].map((s,i)=><div key={s} style={{display:"flex",alignItems:"center",gap:13,background:"#fff9",padding:15,borderRadius:12,marginBottom:13}}>
-        <div style={{width:38,height:44,borderRadius:7,background:["#3e85a8","#5c8f79","#8c79ad"][i],display:"grid",placeItems:"center",color:"white",fontWeight:900}}>↗</div>
+        <div style={{width:38,height:44,borderRadius:7,background:["#3e85a8","#5c8f79","#8c79ad"][i],display:"grid",placeItems:"center"}}><Brand src="three-ai-tools/file-text.svg" size={26}/></div>
         <span dir="rtl" style={{fontFamily:font,fontSize:17,color:"#1d3546",fontWeight:700}}>{s}</span>
       </div>)}
     </div>
@@ -100,7 +100,7 @@ const Notebook: React.FC = () => {
       <div style={{width:96,height:96,borderRadius:26,background:"linear-gradient(135deg,#55e9ed,#477dff)",display:"grid",placeItems:"center",fontSize:52,color:"#061324",fontWeight:900}}>✦</div>
     </div>
     <div style={{position:"absolute",top:670,right:90,width:350,minHeight:470,borderRadius:26,border:"1px solid #8ce9ef66",background:"linear-gradient(145deg,#112a40ee,#0b1b2eee)",padding:28,boxSizing:"border-box",boxShadow:"0 30px 90px #0009",opacity:alpha(f,105),transform:`translateY(${rise(f,105)}px)`}}>
-      <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:30}}><div style={{width:10,height:10,borderRadius:20,background:C.green,boxShadow:"0 0 20px #7be0b5"}}/><span style={{fontFamily:font,color:C.cyan,fontSize:18,fontWeight:800}}>ANSWER / VERIFIED</span></div>
+      <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:30}}><Brand src="three-ai-tools/book-open-text.svg" size={28}/><div style={{width:10,height:10,borderRadius:20,background:C.green,boxShadow:"0 0 20px #7be0b5"}}/><span style={{fontFamily:font,color:C.cyan,fontSize:18,fontWeight:800}}>ANSWER / VERIFIED</span></div>
       <Text size={31} style={{textAlign:"right"}}>إجابة مبنية على ملفاتك</Text>
       <div style={{height:1,background:"#9ee9ef44",margin:"28px 0"}}/>
       <div style={{fontFamily:font,color:"#d7e8f2",fontSize:22,lineHeight:2.1,textAlign:"right"}}>المعلومة مرتبطة بمصدرها</div>
@@ -123,7 +123,7 @@ const Whisper: React.FC = () => {
   const reveal=interpolate(f,[50,210],[0,chars.length],clamp);
   return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 42%,#18275e 0%,#0b1230 50%,#040817 100%)",overflow:"hidden"}}>
     <div style={{position:"absolute",inset:0,background:"repeating-linear-gradient(0deg,transparent 0 63px,#6a85ff12 64px),repeating-linear-gradient(90deg,transparent 0 63px,#6a85ff12 64px)"}}/>
-    <div style={{position:"absolute",top:145,left:0,right:0,textAlign:"center",fontFamily:font,fontSize:44,fontWeight:900,color:C.white,letterSpacing:5,opacity:alpha(f,4)}}>WHISPER</div>
+    <div style={{position:"absolute",top:145,left:0,right:0,display:"flex",justifyContent:"center",alignItems:"center",gap:18,fontFamily:font,fontSize:44,fontWeight:900,color:C.white,letterSpacing:5,opacity:alpha(f,4)}}><Brand src="three-ai-tools/audio-waveform.svg" size={56}/>WHISPER</div>
     <div style={{position:"absolute",top:270,left:0,right:0,textAlign:"center",color:"#a8b9ff",fontFamily:font,fontSize:20,letterSpacing:4}}>SPEECH → TEXT</div>
     <div style={{position:"absolute",top:560,left:0,right:0,height:370,display:"flex",alignItems:"center",justifyContent:"center",gap:8,opacity:alpha(f,10)}}>
       {bars.map(i=>{
@@ -155,7 +155,7 @@ const Ollama: React.FC = () => {
     <div style={{position:"absolute",top:420,left:135,width:810,height:950,borderRadius:46,border:"2px solid #7be0b566",background:"linear-gradient(145deg,#102c29,#091c1e)",boxShadow:"0 30px 100px #0009,inset 0 0 80px #49bd8c12",transform:`scale(${pulse})`}}>
       <div style={{height:78,borderBottom:"1px solid #7be0b533",display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 34px"}}>
         <span style={{fontFamily:"monospace",fontSize:18,color:C.green,letterSpacing:2}}>LOCAL NODE / 01</span>
-        <span style={{width:12,height:12,borderRadius:30,background:C.green,boxShadow:"0 0 22px #7be0b5"}}/>
+        <Brand src="three-ai-tools/server.svg" size={30}/>
       </div>
       <div style={{position:"absolute",left:95,top:150,width:620,height:500,borderRadius:32,border:"2px solid #6fd8ad66",background:"linear-gradient(145deg,#173d36,#0b211f)",boxShadow:"inset 0 0 80px #6fd8ad14"}}>
         {[0,1,2].map(i=><div key={i} style={{position:"absolute",left:40,right:40,top:55+i*130,height:92,borderRadius:15,border:"1px solid #7be0b544",background:"#0b1a1c",display:"flex",alignItems:"center",padding:"0 22px",gap:18}}>
@@ -174,7 +174,7 @@ const Ollama: React.FC = () => {
       <div style={{border:"1px solid #7be0b566",background:"#0a211e",padding:"17px 28px",borderRadius:18,fontFamily:font,color:C.green,fontSize:22,fontWeight:800}}>تشغيل محلي</div>
     </div>
     <div style={{position:"absolute",top:1490,left:0,right:0,display:"flex",justifyContent:"center",alignItems:"center",gap:24,opacity:alpha(f,140)}}>
-      <div style={{width:74,height:74,borderRadius:50,border:"2px solid #7be0b5",display:"grid",placeItems:"center",fontSize:35,color:C.green}}>⌁</div>
+      <div style={{width:74,height:74,borderRadius:50,border:"2px solid #7be0b5",display:"grid",placeItems:"center"}}><Brand src="three-ai-tools/cloud-off.svg" size={40}/></div>
       <Text size={34} color={C.green}>يعمل دون إنترنت</Text>
     </div>
     {nodes.map(i=>{

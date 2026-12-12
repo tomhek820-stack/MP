@@ -1,0 +1,153 @@
+name: MP — 3 AI Tools Vertical Video
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [engine/core]
+    paths:
+      - "projects/three-ai-tools/**"
+      - "src/three-ai-tools-index.tsx"
+      - ".github/workflows/render-three-ai-tools.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mp-three-ai-tools
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install FFmpeg and image tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pil
+          ffmpeg -version | head -n 1
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prepare Remotion browser
+        run: npx remotion browser ensure
+      - name: Checkout selected FDHL catalog assets
+        uses: actions/checkout@v4
+        with:
+          repository: tomhek820-stack/fdhl
+          ref: main
+          token: ${{ secrets.FDHL_TOKEN }}
+          path: fdhl-assets
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            catalog/brands__simple-icons__simple-icons.txt
+            catalog/icons__lucide-icons__lucide.txt
+            catalog/fonts__google__fonts.txt
+            vendor/brands/simple-icons__simple-icons/icons/notebooklm.svg
+            vendor/brands/simple-icons__simple-icons/icons/ollama.svg
+            vendor/brands/simple-icons__simple-icons/LICENSE.md
+            vendor/icons/lucide-icons__lucide/icons/audio-waveform.svg
+            vendor/icons/lucide-icons__lucide/icons/book-open-text.svg
+            vendor/icons/lucide-icons__lucide/icons/file-text.svg
+            vendor/icons/lucide-icons__lucide/icons/server.svg
+            vendor/icons/lucide-icons__lucide/icons/cloud-off.svg
+            vendor/icons/lucide-icons__lucide/LICENSE
+            vendor/fonts/google__fonts/ofl/cairo/Cairo[slnt,wght].ttf
+            vendor/fonts/google__fonts/ofl/cairo/OFL.txt
+      - name: Verify catalog provenance and copy only selected assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s fdhl-assets/catalog/brands__simple-icons__simple-icons.txt
+          test -s fdhl-assets/catalog/icons__lucide-icons__lucide.txt
+          test -s fdhl-assets/catalog/fonts__google__fonts.txt
+          selected=(
+            vendor/brands/simple-icons__simple-icons/icons/notebooklm.svg
+            vendor/brands/simple-icons__simple-icons/icons/ollama.svg
+            vendor/icons/lucide-icons__lucide/icons/audio-waveform.svg
+            vendor/icons/lucide-icons__lucide/icons/book-open-text.svg
+            vendor/icons/lucide-icons__lucide/icons/file-text.svg
+            vendor/icons/lucide-icons__lucide/icons/server.svg
+            vendor/icons/lucide-icons__lucide/icons/cloud-off.svg
+            vendor/fonts/google__fonts/ofl/cairo/Cairo[slnt,wght].ttf
+          )
+          for file in "${selected[@]}"; do
+            case "$file" in
+              vendor/brands/*) grep -Fxq "$file" fdhl-assets/catalog/brands__simple-icons__simple-icons.txt ;;
+              vendor/icons/*) grep -Fxq "$file" fdhl-assets/catalog/icons__lucide-icons__lucide.txt ;;
+              vendor/fonts/*) grep -Fxq "$file" fdhl-assets/catalog/fonts__google__fonts.txt ;;
+            esac
+            test -s "fdhl-assets/$file"
+          done
+          mkdir -p public/three-ai-tools
+          cp fdhl-assets/vendor/brands/simple-icons__simple-icons/icons/notebooklm.svg public/three-ai-tools/notebooklm.svg
+          cp fdhl-assets/vendor/brands/simple-icons__simple-icons/icons/ollama.svg public/three-ai-tools/ollama.svg
+          cp fdhl-assets/vendor/icons/lucide-icons__lucide/icons/audio-waveform.svg public/three-ai-tools/audio-waveform.svg
+          cp fdhl-assets/vendor/icons/lucide-icons__lucide/icons/book-open-text.svg public/three-ai-tools/book-open-text.svg
+          cp fdhl-assets/vendor/icons/lucide-icons__lucide/icons/file-text.svg public/three-ai-tools/file-text.svg
+          cp fdhl-assets/vendor/icons/lucide-icons__lucide/icons/server.svg public/three-ai-tools/server.svg
+          cp fdhl-assets/vendor/icons/lucide-icons__lucide/icons/cloud-off.svg public/three-ai-tools/cloud-off.svg
+          cp 'fdhl-assets/vendor/fonts/google__fonts/ofl/cairo/Cairo[slnt,wght].ttf' 'public/three-ai-tools/Cairo[slnt,wght].ttf'
+          cp fdhl-assets/vendor/brands/simple-icons__simple-icons/LICENSE.md public/three-ai-tools/SIMPLE-ICONS-LICENSE.md
+          cp fdhl-assets/vendor/icons/lucide-icons__lucide/LICENSE public/three-ai-tools/LUCIDE-LICENSE
+          cp fdhl-assets/vendor/fonts/google__fonts/ofl/cairo/OFL.txt public/three-ai-tools/CAIRO-OFL.txt
+          echo "FDHL_CATALOG_ASSETS_VERIFIED_AND_COPIED"
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Render final 40-second vertical MP4
+        run: |
+          mkdir -p out/three-ai-tools/preview
+          npx remotion render src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/3-ai-tools.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+      - name: Verify final MP4
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,pix_fmt,codec_type -of json out/three-ai-tools/3-ai-tools.mp4 > out/three-ai-tools/ffprobe.json
+          python3 - <<'PY'
+          import json
+          p=json.load(open("out/three-ai-tools/ffprobe.json"))
+          v=[s for s in p["streams"] if s.get("codec_type")=="video"]
+          a=[s for s in p["streams"] if s.get("codec_type")=="audio"]
+          assert len(v)==1 and not a, p
+          s=v[0]; duration=float(p["format"]["duration"])
+          assert (s["codec_name"],s["width"],s["height"],s["r_frame_rate"],s["pix_fmt"]) == ("h264",1080,1920,"30/1","yuv420p"), s
+          assert abs(duration-40.0)<=0.25, duration
+          print(f"MP_THREE_AI_TOOLS_QC_PASS duration={duration:.3f}s 1080x1920 30fps H.264 yuv420p silent")
+          PY
+      - name: Render scene preview stills
+        run: |
+          npx remotion still src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/preview/01-opening.png --frame=60 --scale=0.25
+          npx remotion still src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/preview/02-notebook.png --frame=270 --scale=0.25
+          npx remotion still src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/preview/03-whisper.png --frame=600 --scale=0.25
+          npx remotion still src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/preview/04-ollama.png --frame=900 --scale=0.25
+          npx remotion still src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/preview/05-summary.png --frame=1125 --scale=0.25
+      - name: Build scene contact sheet
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageOps, ImageDraw
+          from pathlib import Path
+          files=sorted(Path("out/three-ai-tools/preview").glob("0*.png"))
+          assert len(files)==5, [str(x) for x in files]
+          thumb_w,thumb_h=270,480
+          gap=22; label_h=44; cols=3; rows=2
+          canvas=Image.new("RGB",(cols*thumb_w+(cols+1)*gap,rows*(thumb_h+label_h)+(rows+1)*gap),(8,13,24))
+          draw=ImageDraw.Draw(canvas)
+          for i,path in enumerate(files):
+            im=Image.open(path).convert("RGB").resize((thumb_w,thumb_h))
+            x=gap+(i%cols)*(thumb_w+gap); y=gap+(i//cols)*(thumb_h+label_h+gap)
+            canvas.paste(im,(x,y))
+            draw.text((x+8,y+thumb_h+10),path.stem,fill=(225,235,248))
+          canvas.save("out/three-ai-tools/preview/contact-sheet.png")
+          PY
+      - name: Upload video, preview and provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mp-3-ai-tools-40s-vertical
+          path: |
+            out/three-ai-tools/
+            public/three-ai-tools/
+            projects/three-ai-tools/
+          if-no-files-found: warn
+          retention-days: 14

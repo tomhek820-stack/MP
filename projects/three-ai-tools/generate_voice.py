@@ -36,7 +36,7 @@ def main():
  (OUT/"voice-timing.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
  # Emit a compile-time TypeScript module: Remotion's browser bundle must not import node:fs.
  Path("src/three-ai-tools-timing.ts").write_text(
-  "export const voiceTiming = "+json.dumps(manifest,ensure_ascii=False,separators=(",",":"))+" as const;\\n",
+  "export const voiceTiming = "+json.dumps(manifest,ensure_ascii=False,separators=(",",":"))+" as const;\n",
   encoding="utf-8")
 
  args=[]

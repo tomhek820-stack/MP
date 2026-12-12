@@ -102,7 +102,7 @@ const Notebook: React.FC = () => {
     <div style={{position:"absolute",top:740,left:470,width:180,height:180,borderRadius:"50%",border:"2px solid #5ce5f577",boxShadow:"0 0 70px #27d7e555,inset 0 0 50px #27d7e522",display:"grid",placeItems:"center",opacity:alpha(f,35),transform:`scale(${interpolate(f,[30,80,120],[.7,1,1],clamp)})`}}>
       <div style={{width:96,height:96,borderRadius:26,background:"linear-gradient(135deg,#55e9ed,#477dff)",display:"grid",placeItems:"center",fontSize:52,color:"#061324",fontWeight:900}}>✦</div>
     </div>
-    <div style={{position:"absolute",top:670,right:90,width:350,minHeight:470,borderRadius:26,border:"1px solid #8ce9ef66",background:"linear-gradient(145deg,#112a40ee,#0b1b2eee)",padding:28,boxSizing:"border-box",boxShadow:"0 30px 90px #0009",opacity:alpha(f,105),transform:`translateY(${rise(f,105)}px)`}}>
+    <div style={{position:"absolute",top:670,right:90,width:350,minHeight:470,borderRadius:26,border:"1px solid #8ce9ef66",background:"linear-gradient(145deg,#112a40ee,#0b1b2eee)",padding:28,boxSizing:"border-box",boxShadow:"0 30px 90px #0009",opacity:alpha(f,105)*fadeOut(f,340,18),transform:`translateY(${rise(f,105)}px) scale(${interpolate(f,[105,310,340],[1,1,1.22],clamp)})`}}>
       <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:30}}><Brand src="three-ai-tools/book-open-text.svg" size={28}/><div style={{width:10,height:10,borderRadius:20,background:C.green,boxShadow:"0 0 20px #7be0b5"}}/></div>
       <div style={{marginTop:26,background:"#143e50",border:"1px solid #5ce5f577",borderRadius:12,padding:14}}>
         <div style={{fontFamily:"monospace",color:C.cyan,fontSize:22,fontWeight:900,textAlign:"right"}}>04</div>
@@ -124,7 +124,7 @@ const Whisper: React.FC = () => {
   return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 42%,#18275e 0%,#0b1230 50%,#040817 100%)",overflow:"hidden"}}>
     <div style={{position:"absolute",inset:0,background:"repeating-linear-gradient(0deg,transparent 0 63px,#6a85ff12 64px),repeating-linear-gradient(90deg,transparent 0 63px,#6a85ff12 64px)"}}/>
     <div style={{position:"absolute",top:145,left:0,right:0,display:"flex",justifyContent:"center",alignItems:"center",gap:18,fontFamily:font,fontSize:44,fontWeight:900,color:C.white,letterSpacing:5,opacity:alpha(f,4)}}><Brand src="three-ai-tools/audio-waveform.svg" size={56}/>WHISPER</div>
-    <div style={{position:"absolute",top:560,left:0,right:0,height:370,display:"flex",alignItems:"center",justifyContent:"center",gap:8,opacity:alpha(f,10)}}>
+    <div style={{position:"absolute",top:560,left:0,right:0,height:370,display:"flex",alignItems:"center",justifyContent:"center",gap:8,opacity:alpha(f,10),transform:`scaleX(${interpolate(f,[250,300],[1,.12],clamp)})`}}>
       {bars.map(i=>{
         const wave=(Math.sin(i*.72)*.5+.5)*Math.exp(-Math.pow((i-21)/19,2));
         const h=22+wave*(100+75*Math.abs(Math.sin(f/12+i*.29)));
@@ -172,7 +172,7 @@ const Ollama: React.FC = () => {
       <Text size={34} color={C.green}>يعمل دون إنترنت</Text>
     </div>
     {nodes.map(i=>{
-      const angle=i*Math.PI*2/nodes.length, r=480;
+      const angle=i*Math.PI*2/nodes.length, r=interpolate(f,[260,310],[480,36],clamp);
       const x=540+Math.cos(angle)*r, y=900+Math.sin(angle)*r;
       return <div key={i} style={{position:"absolute",left:x,top:y,width:8,height:8,borderRadius:10,background:C.green,boxShadow:"0 0 18px #7be0b5",opacity:.4+.5*Math.sin(f/9+i)}}/>;
     })}

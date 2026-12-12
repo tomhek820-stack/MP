@@ -14,37 +14,48 @@ jobs:
           node-version: 20
       - name: Install Remotion dependencies
         run: npm install --no-audit --no-fund
-      - name: Install FFmpeg verification tools
-        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Install FFmpeg and image QA tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg python3-pil
       - name: Prepare browser
         run: npx remotion browser ensure
       - name: Validate TypeScript and tests
         run: npm run typecheck && npm test && npm run director:history
-      - name: Render this video only
+      - name: Prove Blue Sky QA rejects bad media
+        run: python3 qa/blue_sky_qa.py --self-test
+      - name: Render Blue Sky only
         run: |
           mkdir -p out
           npx remotion render src/index.tsx MPBlueSky out/blue-sky-remotion.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
-      - name: Normalize video pixel format for delivery
+      - name: Generate synchronized sound effects
+        run: python3 scripts/generate_blue_sky_sfx.py
+      - name: Mux sound effects and normalize delivery
         run: |
-          ffmpeg -y -i out/blue-sky-remotion.mp4 -map 0:v:0 -map '0:a?' -vf format=yuv420p -c:v libx264 -crf 18 -preset veryfast -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -movflags +faststart out/blue-sky.mp4
+          ffmpeg -y -i out/blue-sky-remotion.mp4 -i out/blue-sky-sfx.wav -map 0:v:0 -map 1:a:0 -c:v libx264 -vf format=yuv420p -crf 18 -preset veryfast -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -shortest -movflags +faststart out/blue-sky.mp4
       - name: Verify vertical 15-second delivery
         run: |
-          ffprobe -v error -count_frames -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_read_frames -show_entries format=duration -of json out/blue-sky.mp4 > out/blue-sky-ffprobe.json
+          ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,nb_read_frames -show_entries format=duration -of json out/blue-sky.mp4 > out/blue-sky-ffprobe.json
           python3 - <<'PY'
           import json
           d=json.load(open("out/blue-sky-ffprobe.json"))
-          v=next(s for s in d["streams"] if s.get("codec_name")=="h264")
+          v=next(s for s in d["streams"] if s.get("codec_type")=="video")
+          a=next(s for s in d["streams"] if s.get("codec_type")=="audio")
           duration=float(d["format"]["duration"])
-          assert (v["width"],v["height"],v["r_frame_rate"],v["pix_fmt"])==(1080,1920,"30/1","yuv420p"),v
+          assert (v["codec_name"],v["width"],v["height"],v["r_frame_rate"],v["pix_fmt"])==("h264",1080,1920,"30/1","yuv420p"),v
           assert int(v["nb_read_frames"])==450,v
+          assert a["codec_name"]=="aac",a
           assert 14.95<=duration<=15.1,duration
-          print("VERTICAL_15S_QC_PASS",duration,v)
+          print("VERTICAL_15S_AUDIO_QC_PASS",duration,v,a)
           PY
+      - name: Blue Sky motion, typography and audio QA
+        run: python3 qa/blue_sky_qa.py out/blue-sky.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: mp-blue-sky-15s
           path: |
             out/blue-sky.mp4
             out/blue-sky-ffprobe.json
+            out/blue-sky-qa-probe.json
             videos/blue-sky/brief.json
           retention-days: 14

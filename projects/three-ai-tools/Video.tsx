@@ -232,8 +232,6 @@ export const ThreeAITools: React.FC<{timing: MotionTiming}> = ({timing}) => {
     typing:"sfx-typing.wav", "final-hit":"sfx-final-hit.wav"
   };
   return <AbsoluteFill style={{background:C.ink}}>
-    <Audio src={staticFile("three-ai-tools/sfx-mix.wav")} volume={1}/>
-    {hasVoiceover && <Audio src={staticFile("voiceover.mp3")} volume={1}/>}
     <style>{`@font-face{font-family:Cairo;src:url("${staticFile("three-ai-tools/Cairo[slnt,wght].ttf")}") format("truetype");font-weight:100 900;font-style:normal;font-display:block}*{box-sizing:border-box}`}</style>
     {timing.scenes.map((scene,i)=><Sequence key={scene.id} from={scene.startFrame} durationInFrames={Math.max(1,scene.endFrame-scene.startFrame)}>
       <CrossFade duration={Math.max(1,scene.endFrame-scene.startFrame)}>

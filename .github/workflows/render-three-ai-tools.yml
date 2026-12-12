@@ -55,7 +55,7 @@ jobs:
             vendor/icons/lucide-icons__lucide/icons/server.svg
             vendor/icons/lucide-icons__lucide/icons/cloud-off.svg
             vendor/icons/lucide-icons__lucide/LICENSE
-            vendor/fonts/google__fonts/ofl/cairo/Cairo[slnt,wght].ttf
+            vendor/fonts/google__fonts/ofl/cairo/*.ttf
             vendor/fonts/google__fonts/ofl/cairo/OFL.txt
       - name: Verify catalog provenance and copy only selected assets
         shell: bash

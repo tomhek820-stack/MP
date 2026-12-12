@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Synthesize five original, sparse and peak-safe sound effects."""
 from pathlib import Path
+import json
 import numpy as np
 import soundfile as sf
 
@@ -44,4 +45,23 @@ low = np.sin(2*np.pi*(78-22*np.minimum(t/.78,1))*t)
 body = low*np.exp(-t*5.8)
 tick = np.sin(2*np.pi*1850*t)*np.exp(-t*75)
 write("sfx-final-hit.wav", .9*body + .12*tick, peak=.78)
-print("PROCEDURAL_SFX_OK click swipe appear typing final-hit; 48kHz PCM16; peak-safe")
+# Mix the sparse events against the exact same frame timeline used by Remotion.
+timing = json.loads(Path("projects/three-ai-tools/motion-timing.json").read_text(encoding="utf-8"))
+total = int(timing["totalFrames"] * SR / timing["fps"])
+mix = np.zeros(total, dtype=np.float64)
+voice_present = Path("public/voiceover.mp3").is_file()
+for event in timing["sfxEvents"]:
+    filename = "sfx-" + event["kind"] + ".wav"
+    audio, rate = sf.read(OUT / filename)
+    if rate != SR:
+        raise ValueError(f"Unexpected sample rate: {filename}")
+    offset = round(event["frame"] * SR / timing["fps"])
+    gain = float(event["gain"]) * (0.30 if voice_present else 1.0)
+    end = min(total, offset + len(audio))
+    mix[offset:end] += audio[:end-offset] * gain
+peak = float(np.max(np.abs(mix))) if len(mix) else 0.0
+if peak > 0.45:
+    mix *= 0.45 / peak
+sf.write(OUT / "sfx-mix.wav", mix.astype(np.float32), SR, subtype="PCM_16")
+assert len(mix) == total and np.isfinite(mix).all()
+print(f"PROCEDURAL_SFX_OK events={len(timing['sfxEvents'])} mix={len(mix)/SR:.3f}s peak={np.max(np.abs(mix)):.3f} ducked={voice_present}")

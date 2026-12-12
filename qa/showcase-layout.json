@@ -1,0 +1,108 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "maxCharsPerSecond": 18,
+  "elements": [
+    {
+      "id": "fade-up",
+      "text": "FADE UP",
+      "x": 250,
+      "y": 420,
+      "width": 1420,
+      "height": 180,
+      "startFrame": 0,
+      "endFrame": 90
+    },
+    {
+      "id": "fade-down",
+      "text": "FADE DOWN",
+      "x": 250,
+      "y": 420,
+      "width": 1420,
+      "height": 180,
+      "startFrame": 90,
+      "endFrame": 180
+    },
+    {
+      "id": "slide-left",
+      "text": "SLIDE LEFT",
+      "x": 250,
+      "y": 420,
+      "width": 1420,
+      "height": 180,
+      "startFrame": 180,
+      "endFrame": 270
+    },
+    {
+      "id": "slide-right",
+      "text": "SLIDE RIGHT",
+      "x": 250,
+      "y": 420,
+      "width": 1420,
+      "height": 180,
+      "startFrame": 270,
+      "endFrame": 360
+    },
+    {
+      "id": "scale-pop",
+      "text": "SCALE POP",
+      "x": 250,
+      "y": 420,
+      "width": 1420,
+      "height": 180,
+      "startFrame": 360,
+      "endFrame": 450
+    },
+    {
+      "id": "blur-in",
+      "text": "BLUR IN",
+      "x": 250,
+      "y": 420,
+      "width": 1420,
+      "height": 180,
+      "startFrame": 450,
+      "endFrame": 540
+    },
+    {
+      "id": "rotate-in",
+      "text": "ROTATE IN",
+      "x": 250,
+      "y": 420,
+      "width": 1420,
+      "height": 180,
+      "startFrame": 540,
+      "endFrame": 630
+    },
+    {
+      "id": "wipe-left",
+      "text": "WIPE LEFT",
+      "x": 250,
+      "y": 420,
+      "width": 1420,
+      "height": 180,
+      "startFrame": 630,
+      "endFrame": 720
+    },
+    {
+      "id": "wipe-right",
+      "text": "WIPE RIGHT",
+      "x": 250,
+      "y": 420,
+      "width": 1420,
+      "height": 180,
+      "startFrame": 720,
+      "endFrame": 810
+    },
+    {
+      "id": "split-reveal",
+      "text": "SPLIT REVEAL",
+      "x": 250,
+      "y": 420,
+      "width": 1420,
+      "height": 180,
+      "startFrame": 810,
+      "endFrame": 900
+    }
+  ]
+}

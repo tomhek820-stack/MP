@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "https://github.com/tomhek820-stack/fdhl",
+  "sourceBranch": "main",
+  "sourceCommit": "c7bbf7684191593d91d13afbb12b002f2da16e80",
+  "reviewedCatalogPath": "catalog/motion__remotion-dev__remotion.txt",
+  "copiedAssets": [],
+  "rationale": "No third-party code or media was copied. MP already uses Remotion 4.0.300; the ten motion presets are original MP code, so copying another motion runtime would duplicate dependencies and introduce unnecessary license surface. fdhl was read only."
+}

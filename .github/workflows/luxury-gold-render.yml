@@ -36,13 +36,10 @@ jobs:
       - name: Director and timeline tests
         run: npm test
       - name: Render mixed 2D and Three.js 45-second film
-        if: github.event_name != 'workflow_dispatch' || inputs.render_full_video
         run: npm run render:2d
       - name: Normalize Remotion output to delivery pixel format
-        if: github.event_name != 'workflow_dispatch' || inputs.render_full_video
         run: npm run normalize:video
       - name: Verify final MP4 metadata, duration and codec
-        if: github.event_name != 'workflow_dispatch' || inputs.render_full_video
         run: npm run qc:video -- out/luxury-gold.mp4 45
       - name: Blender cinematic product smoke render
         run: |

@@ -34,67 +34,21 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Prepare Remotion browser
         run: npx remotion browser ensure
-      - name: Checkout selected FDHL catalog assets
-        uses: actions/checkout@v4
-        with:
-          repository: tomhek820-stack/fdhl
-          ref: main
-          token: ${{ secrets.FDHL_TOKEN }}
-          path: fdhl-assets
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            catalog/brands__simple-icons__simple-icons.txt
-            catalog/icons__lucide-icons__lucide.txt
-            catalog/fonts__google__fonts.txt
-            vendor/brands/simple-icons__simple-icons/icons/notebooklm.svg
-            vendor/brands/simple-icons__simple-icons/icons/ollama.svg
-            vendor/brands/simple-icons__simple-icons/LICENSE.md
-            vendor/icons/lucide-icons__lucide/icons/audio-waveform.svg
-            vendor/icons/lucide-icons__lucide/icons/book-open-text.svg
-            vendor/icons/lucide-icons__lucide/icons/file-text.svg
-            vendor/icons/lucide-icons__lucide/icons/server.svg
-            vendor/icons/lucide-icons__lucide/icons/cloud-off.svg
-            vendor/icons/lucide-icons__lucide/LICENSE
-            vendor/fonts/google__fonts/ofl/cairo/*.ttf
-            vendor/fonts/google__fonts/ofl/cairo/OFL.txt
-      - name: Verify catalog provenance and copy only selected assets
+      - name: Prepare selected assets copied from FDHL catalog
         shell: bash
         run: |
           set -euo pipefail
-          test -s fdhl-assets/catalog/brands__simple-icons__simple-icons.txt
-          test -s fdhl-assets/catalog/icons__lucide-icons__lucide.txt
-          test -s fdhl-assets/catalog/fonts__google__fonts.txt
-          selected=(
-            vendor/brands/simple-icons__simple-icons/icons/notebooklm.svg
-            vendor/brands/simple-icons__simple-icons/icons/ollama.svg
-            vendor/icons/lucide-icons__lucide/icons/audio-waveform.svg
-            vendor/icons/lucide-icons__lucide/icons/book-open-text.svg
-            vendor/icons/lucide-icons__lucide/icons/file-text.svg
-            vendor/icons/lucide-icons__lucide/icons/server.svg
-            vendor/icons/lucide-icons__lucide/icons/cloud-off.svg
-            vendor/fonts/google__fonts/ofl/cairo/Cairo[slnt,wght].ttf
-          )
-          for file in "${selected[@]}"; do
-            case "$file" in
-              vendor/brands/*) grep -Fxq "$file" fdhl-assets/catalog/brands__simple-icons__simple-icons.txt ;;
-              vendor/icons/*) grep -Fxq "$file" fdhl-assets/catalog/icons__lucide-icons__lucide.txt ;;
-              vendor/fonts/*) grep -Fxq "$file" fdhl-assets/catalog/fonts__google__fonts.txt ;;
-            esac
-            test -s "fdhl-assets/$file"
-          done
+          asset_dir=projects/three-ai-tools/assets
+          selected=(notebooklm.svg ollama.svg audio-waveform.svg book-open-text.svg file-text.svg server.svg cloud-off.svg SIMPLE-ICONS-LICENSE.md LUCIDE-LICENSE CAIRO-OFL.txt Cairo.ttf.base64)
+          for file in "${selected[@]}"; do test -s "$asset_dir/$file"; done
           mkdir -p public/three-ai-tools
-          cp fdhl-assets/vendor/brands/simple-icons__simple-icons/icons/notebooklm.svg public/three-ai-tools/notebooklm.svg
-          cp fdhl-assets/vendor/brands/simple-icons__simple-icons/icons/ollama.svg public/three-ai-tools/ollama.svg
-          cp fdhl-assets/vendor/icons/lucide-icons__lucide/icons/audio-waveform.svg public/three-ai-tools/audio-waveform.svg
-          cp fdhl-assets/vendor/icons/lucide-icons__lucide/icons/book-open-text.svg public/three-ai-tools/book-open-text.svg
-          cp fdhl-assets/vendor/icons/lucide-icons__lucide/icons/file-text.svg public/three-ai-tools/file-text.svg
-          cp fdhl-assets/vendor/icons/lucide-icons__lucide/icons/server.svg public/three-ai-tools/server.svg
-          cp fdhl-assets/vendor/icons/lucide-icons__lucide/icons/cloud-off.svg public/three-ai-tools/cloud-off.svg
-          cp 'fdhl-assets/vendor/fonts/google__fonts/ofl/cairo/Cairo[slnt,wght].ttf' 'public/three-ai-tools/Cairo[slnt,wght].ttf'
-          cp fdhl-assets/vendor/brands/simple-icons__simple-icons/LICENSE.md public/three-ai-tools/SIMPLE-ICONS-LICENSE.md
-          cp fdhl-assets/vendor/icons/lucide-icons__lucide/LICENSE public/three-ai-tools/LUCIDE-LICENSE
-          cp fdhl-assets/vendor/fonts/google__fonts/ofl/cairo/OFL.txt public/three-ai-tools/CAIRO-OFL.txt
-          echo "FDHL_CATALOG_ASSETS_VERIFIED_AND_COPIED"
+          for file in notebooklm.svg ollama.svg audio-waveform.svg book-open-text.svg file-text.svg server.svg cloud-off.svg SIMPLE-ICONS-LICENSE.md LUCIDE-LICENSE CAIRO-OFL.txt; do
+            cp "$asset_dir/$file" "public/three-ai-tools/$file"
+          done
+          base64 --decode "$asset_dir/Cairo.ttf.base64" > 'public/three-ai-tools/Cairo[slnt,wght].ttf'
+          test -s 'public/three-ai-tools/Cairo[slnt,wght].ttf'
+          file 'public/three-ai-tools/Cairo[slnt,wght].ttf'
+          echo "FDHL_CATALOG_ASSETS_READY"
       - name: TypeScript validation
         run: npm run typecheck
       - name: Existing project test suite

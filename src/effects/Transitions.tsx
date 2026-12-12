@@ -1,8 +1,14 @@
 import React from "react";
-import {AbsoluteFill, interpolate, useCurrentFrame} from "remotion";
-
-export const CinematicWipe: React.FC<{children: React.ReactNode; durationInFrames: number}> = ({children, durationInFrames}) => {
-  const frame = useCurrentFrame();
-  const progress = interpolate(frame, [0, Math.min(18, durationInFrames / 2), durationInFrames], [0, 1, 1], {extrapolateRight: "clamp"});
-  return <AbsoluteFill style={{opacity: progress, clipPath: `inset(0 ${(1 - progress) * 100}% 0 0)`}}>{children}</AbsoluteFill>;
+import {AbsoluteFill,interpolate,useCurrentFrame} from "remotion";
+type TransitionType="gold-wipe"|"dissolve"|"cut";
+export const CinematicWipe:React.FC<{children:React.ReactNode;durationInFrames:number;type?:TransitionType}>=({children,durationInFrames,type="gold-wipe"})=>{
+ const frame=useCurrentFrame(); const span=Math.max(1,Math.min(24,durationInFrames/3));
+ if(type==="cut") return <AbsoluteFill>{children}</AbsoluteFill>;
+ const p=interpolate(frame,[0,span],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+ const opacity=type==="dissolve"?p:1;
+ const clip=type==="gold-wipe"?`inset(0 ${(1-p)*100}% 0 0)`:"none";
+ return <AbsoluteFill style={{opacity,clipPath:clip}}>
+  {children}
+  {type==="gold-wipe"&&p<1?<AbsoluteFill style={{left:`${p*100-1}%`,width:5,background:"linear-gradient(90deg,transparent,#f2d59b,#a8782e,transparent)",boxShadow:"0 0 35px #d5ad67"}}/>:null}
+ </AbsoluteFill>;
 };

@@ -1,28 +1,31 @@
-# MP AI Motion Production — Agent Rules
-
+# MP AI Motion Production — Engineering Rules
 ## Product boundary
-- This repository is a CLI-first video production system, never a website, dashboard, or web app.
-- Every deliverable is a rendered video or a reusable production asset.
-- Each production is isolated under `projects/<slug>/`; do not place project-specific assets in shared engine folders.
-
-## Production contract
-- Default delivery: MP4, 1920x1080, 30 FPS, H.264, yuv420p, AAC when audio exists.
-- Keep compositions deterministic: same project input and seed must produce the same frames.
-- Use Remotion for 2D timelines, Blender Python for offline 3D rendering, and Three.js for reusable real-time 3D scene construction.
-- Audio is optional; never fail a silent project because an audio file is absent.
-- Render to `out/` (gitignored). Never commit rendered binaries.
-
-## Engineering
-- Validate all user/project data before rendering; reject invalid durations, missing assets, and unsafe paths.
-- No secrets in source, JSON, workflow files, or committed environment files. Read credentials only from environment when a future provider is explicitly configured.
-- Prefer local deterministic tools; never claim an AI model generated content unless a configured model was actually called.
-- Keep memory use bounded. Render sequentially; avoid parallel full-resolution renders on small runners.
-- Pin direct dependency versions, document licenses, and generate a lockfile before production releases.
-- Do not add network-sourced stock footage. Use original procedural graphics or user-supplied assets.
-- Do not overwrite main directly. Work on a feature branch and open a PR when possible.
-
-## Required verification
-- Install dependencies with `npm install --no-audit --no-fund` while the repository has no committed lockfile; use `npm ci` once package-lock.json is committed.
-- Run `npm run typecheck`, `npm test`, a Remotion still/render smoke test, and a Blender background smoke test when the environment supports them.
-- A GitHub Actions workflow is not proof of success until its run and artifacts are inspected.
-- Report each check as PASS, FAIL, or NOT RUN with evidence. Never fabricate render results.
+- CLI-first production software only. Never create a website, dashboard or control panel.
+- Every project is isolated in projects/<slug>/ with brief, storyboard, scenes, Blender sources, assets, audio and render outputs.
+- Generated binaries go to out/ (gitignored) and Actions artifacts, never git.
+## Engines
+- Remotion is the frame-accurate timeline and H.264 delivery engine.
+- Three.js / @remotion/three supplies timed realtime 3D shots inside Remotion.
+- Blender Python is the offline physically based 3D renderer for independently rendered shots and assets.
+- Do not label a 3D shot Blender-rendered unless Blender actually rendered its frames.
+## Director truth
+- The built-in Director is deterministic and offline: it validates creative briefs, computes timing and generates executable scene modules.
+- It is not an LLM and must not claim arbitrary natural-language understanding or model-generated scripts.
+- Any future AI provider must be optional, user-configured, and secret-safe; no API key in source or project JSON.
+## Project contract
+- 1920x1080, 30 FPS, H.264, yuv420p.
+- Validate all IDs, timing, transitions, colors and asset paths before rendering.
+- Scene time is integer frames; timelines are contiguous and have no implicit gaps.
+- Scene modules must contain executable React components and use shared production primitives.
+- Audio is optional. Use Remotion Audio volume callbacks for fades and automation; never assume missing assets exist.
+## Quality gates
+- Run npm run typecheck and npm test.
+- Run Blender Python syntax check and a background smoke render.
+- Full-video QC must use ffprobe to verify file existence, size, duration, H.264, dimensions, frame rate and pixel format.
+- Inspect Actions job steps and artifacts before reporting a render successful.
+- Report PASS / FAIL / NOT RUN with evidence; never claim success without it.
+## Resources and licensing
+- Limit Chromium concurrency and Blender threads; prefer sequential renders and smoke tests.
+- Pin direct npm versions. Generate a lockfile before production release.
+- Remotion uses its own license; Three.js is MIT; Blender is GPL. Review transitive licenses and FFmpeg build obligations.
+- Do not use stock footage or unlicensed music. Use original procedural visuals or assets with documented licenses.

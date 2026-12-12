@@ -1,29 +1,14 @@
 {
-  "name": "mp-ai-motion-production",
-  "version": "0.2.0",
-  "private": true,
-  "description": "CLI-first 2D/3D motion graphics production with Remotion, Blender and Three.js",
-  "scripts": {
-    "typecheck": "tsc --noEmit",
-    "director": "tsx src/director/cli.ts",
-    "render:2d": "remotion render src/index.tsx MPMain out/final-2d.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p",
-    "render:threejs": "remotion render src/index.tsx MPThree out/final-threejs.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p",
-    "test": "tsx --test tests/*.test.ts"
-  },
-  "dependencies": {
-    "@react-three/fiber": "8.17.10",
-    "@remotion/three": "4.0.300",
-    "remotion": "4.0.300",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "three": "0.170.0"
-  },
-  "devDependencies": {
-    "@remotion/cli": "4.0.300",
-    "@types/node": "22.10.0",
-    "@types/react": "18.3.12",
-    "@types/three": "0.170.0",
-    "tsx": "4.19.2",
-    "typescript": "5.7.2"
-  }
+ "name":"mp-ai-motion-production","version":"2.0.0","private":true,
+ "description":"CLI-first AI-assisted motion production engine: Remotion, Three.js, Blender and FFmpeg",
+ "scripts":{
+  "typecheck":"tsc --noEmit",
+  "director":"tsx src/director/cli.ts",
+  "render:2d":"remotion render src/index.tsx MPLuxuryAd out/luxury-gold.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p",
+  "render:threejs":"remotion render src/index.tsx MPThree out/threejs-preview.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p",
+  "qc:video":"tsx src/qc/validateVideo.ts",
+  "test":"tsx --test tests/*.test.ts"
+ },
+ "dependencies":{"@react-three/fiber":"8.17.10","@remotion/three":"4.0.300","remotion":"4.0.300","react":"18.3.1","react-dom":"18.3.1","three":"0.170.0"},
+ "devDependencies":{"@remotion/cli":"4.0.300","@types/node":"22.10.0","@types/react":"18.3.12","@types/three":"0.170.0","tsx":"4.19.2","typescript":"5.7.2"}
 }

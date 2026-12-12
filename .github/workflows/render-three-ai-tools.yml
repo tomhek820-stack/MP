@@ -57,6 +57,10 @@ jobs:
         run: |
           mkdir -p out/three-ai-tools/preview
           npx remotion render src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/3-ai-tools.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+      - name: Normalize delivery video (silent H.264 yuv420p)
+        run: |
+          ffmpeg -y -i out/three-ai-tools/3-ai-tools.mp4 -map 0:v:0 -an -vf "fps=30,format=yuv420p" -c:v libx264 -preset medium -crf 18 -t 40 -movflags +faststart out/three-ai-tools/3-ai-tools-normalized.mp4
+          mv out/three-ai-tools/3-ai-tools-normalized.mp4 out/three-ai-tools/3-ai-tools.mp4
       - name: Verify final MP4
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,pix_fmt,codec_type -of json out/three-ai-tools/3-ai-tools.mp4 > out/three-ai-tools/ffprobe.json

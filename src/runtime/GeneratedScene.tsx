@@ -1,36 +1,64 @@
-import React from "react";
+import React,{useMemo} from "react";
 import {AbsoluteFill,interpolate,useCurrentFrame,useVideoConfig} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
 import {useFrame,useThree} from "@react-three/fiber";
+import {RoundedBoxGeometry} from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type {SceneSpec} from "../director/schema";
 const CameraRig:React.FC<{frame:number;scene:SceneSpec}>=({frame,scene})=>{
  const {camera}=useThree();
  useFrame(()=>{
   const p=Math.min(1,frame/Math.max(1,scene.durationSeconds*30));
-  const zoom=scene.camera.move==="push-in"?7-0.7*p*scene.camera.intensity:7;
-  const pan=scene.camera.move==="pan-left"?-0.45*p:scene.camera.move==="pan-right"?0.45*p:scene.camera.move==="orbit"?Math.sin(p*Math.PI*2)*0.38*scene.camera.intensity:0;
-  camera.position.set(pan,0.1,zoom);camera.lookAt(0,0,0);
+  const zoom=scene.camera.move==="push-in"?7.2-0.75*p*scene.camera.intensity:7.2;
+  const pan=scene.camera.move==="pan-left"?-0.42*p:scene.camera.move==="pan-right"?0.42*p:scene.camera.move==="orbit"?Math.sin(p*Math.PI*2)*0.32*scene.camera.intensity:0;
+  camera.position.set(pan,0.12,zoom);camera.lookAt(0,0.05,0);
  });
  return null;
 };
 const Gold3D:React.FC<{scene:SceneSpec}>=({scene})=>{
  const frame=useCurrentFrame();
- const turn=scene.camera.move==="orbit"?frame*0.012*scene.camera.intensity:frame*0.004;
- const scale=interpolate(frame,[0,24],[0.82,1],{extrapolateRight:"clamp"});
- const dust=Array.from({length:48},(_,i)=>({x:Math.sin(i*17.13)*3.5,y:Math.cos(i*8.71)*2.2,z:Math.sin(i*3.3)*1.8,size:0.012+(i%4)*0.009}));
+ const turn=scene.camera.move==="orbit"?frame*0.008*scene.camera.intensity:frame*0.002;
+ const scale=interpolate(frame,[0,24],[0.86,1],{extrapolateRight:"clamp"});
+ const body=useMemo(()=>new RoundedBoxGeometry(1.52,2.05,0.72,8,0.13),[]);
+ const liquid=useMemo(()=>new RoundedBoxGeometry(1.25,1.42,0.48,8,0.09),[]);
+ const label=useMemo(()=>new RoundedBoxGeometry(1.18,0.64,0.045,6,0.035),[]);
+ const cap=useMemo(()=>new RoundedBoxGeometry(0.62,0.46,0.62,8,0.09),[]);
+ const dust=Array.from({length:44},(_,i)=>({x:Math.sin(i*17.13)*3.4,y:Math.cos(i*8.71)*2.1,z:Math.sin(i*3.3)*1.8,size:0.012+(i%4)*0.009}));
  return <AbsoluteFill style={{backgroundColor:"#080706"}}>
-  <ThreeCanvas width={1920} height={1080} camera={{fov:34,position:[0,0.1,7]}} style={{position:"absolute",inset:0,backgroundColor:"#080706"}}>
+  <ThreeCanvas width={1920} height={1080} camera={{fov:34,position:[0,0.12,7.2]}} style={{position:"absolute",inset:0,backgroundColor:"#080706"}}>
    <CameraRig frame={frame} scene={scene}/>
-   <ambientLight intensity={0.42}/>
-   <directionalLight position={[4,5,6]} intensity={3.4} color="#fff1d1"/>
-   <pointLight position={[-3,1,3]} intensity={90} color="#d49b43"/>
-   <pointLight position={[2,-2,1]} intensity={65} color="#fff2cf"/>
-   <group rotation={[0.08,turn,0.04]} scale={scale}>
-    <mesh position={[0,-0.12,0]}><cylinderGeometry args={[0.78,0.86,2.1,96,1,false]}/><meshPhysicalMaterial color="#c49a55" metalness={0.92} roughness={0.19} clearcoat={1} clearcoatRoughness={0.08}/></mesh>
-    <mesh position={[0,1.12,0]}><cylinderGeometry args={[0.34,0.34,0.42,64]}/><meshStandardMaterial color="#f4d18a" metalness={1} roughness={0.13}/></mesh>
-    <mesh position={[0,0.05,0.79]}><boxGeometry args={[1.18,0.68,0.025]}/><meshStandardMaterial color="#120e08" metalness={0.25} roughness={0.32}/></mesh>
-    <mesh position={[0,0.05,0.81]}><boxGeometry args={[0.92,0.018,0.012]}/><meshStandardMaterial color="#e4c17b" metalness={0.8} roughness={0.22}/></mesh>
-    <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[1.48,0.012,8,128]}/><meshStandardMaterial color="#d5a34e" metalness={0.9} roughness={0.2} emissive="#4a2d0b" emissiveIntensity={0.25}/></mesh>
+   <ambientLight intensity={0.5}/>
+   <directionalLight position={[4,5,6]} intensity={3.6} color="#fff1d1"/>
+   <pointLight position={[-3,1,3]} intensity={100} color="#d49b43"/>
+   <pointLight position={[2,-2,1]} intensity={75} color="#fff2cf"/>
+   <group rotation={[0.025,turn,0]} scale={scale}>
+    <mesh geometry={body} position={[0,-0.04,0]}>
+     <meshPhysicalMaterial color="#b48a4d" metalness={0.72} roughness={0.18} clearcoat={1} clearcoatRoughness={0.07}/>
+    </mesh>
+    <mesh geometry={liquid} position={[0,-0.25,0.015]}>
+     <meshPhysicalMaterial color="#9c5c20" metalness={0.38} roughness={0.2} clearcoat={0.8}/>
+    </mesh>
+    <mesh geometry={label} position={[0,-0.06,0.382]}>
+     <meshStandardMaterial color="#100d09" metalness={0.28} roughness={0.3}/>
+    </mesh>
+    <mesh position={[0,-0.06,0.408]}>
+     <boxGeometry args={[0.86,0.014,0.012]}/>
+     <meshStandardMaterial color="#e7c27d" metalness={0.95} roughness={0.2}/>
+    </mesh>
+    <mesh position={[0,1.08,0]}>
+     <cylinderGeometry args={[0.25,0.25,0.2,48]}/>
+     <meshStandardMaterial color="#d7b16b" metalness={0.92} roughness={0.18}/>
+    </mesh>
+    <mesh geometry={cap} position={[0,1.4,0]}>
+     <meshPhysicalMaterial color="#e1bd78" metalness={0.96} roughness={0.13} clearcoat={1}/>
+    </mesh>
+    <mesh rotation={[Math.PI/2,0,0]} position={[0,1.17,0]}>
+     <torusGeometry args={[0.31,0.025,12,72]}/>
+     <meshStandardMaterial color="#fff0c8" metalness={1} roughness={0.12}/>
+    </mesh>
+    <mesh rotation={[Math.PI/2,0,0]} position={[0,-0.12,0]}>
+     <torusGeometry args={[1.55,0.014,8,128]}/>
+     <meshStandardMaterial color="#d5a34e" metalness={0.94} roughness={0.17} emissive="#4a2d0b" emissiveIntensity={0.25}/>
+    </mesh>
    </group>
    {dust.map((p,i)=><mesh key={i} position={[p.x,p.y,p.z]}><sphereGeometry args={[p.size,6,6]}/><meshBasicMaterial color={i%3===0?"#ffe2a0":"#b8873c"} transparent opacity={0.65}/></mesh>)}
   </ThreeCanvas>

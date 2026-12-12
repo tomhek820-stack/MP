@@ -82,11 +82,11 @@ jobs:
         run: npm run typecheck
       - name: Existing project test suite
         run: npm test
-      - name: Render final 40-second vertical MP4
+      - name: Render voice-timed vertical MP4
         run: |
           mkdir -p out/three-ai-tools/preview
           npx remotion render src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/3-ai-tools.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
-      - name: Normalize delivery video (-14 LUFS voice, H.264 yuv420p)
+      - name: Normalize final mix to -14 LUFS (H.264 yuv420p)
         run: |
           ffmpeg -y -i out/three-ai-tools/3-ai-tools.mp4 -map 0:v:0 -map 0:a:0? -vf "fps=30,format=yuv420p" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 160k -af "loudnorm=I=-14:TP=-1:LRA=7" -movflags +faststart out/three-ai-tools/3-ai-tools-normalized.mp4
           mv out/three-ai-tools/3-ai-tools-normalized.mp4 out/three-ai-tools/3-ai-tools.mp4
@@ -106,6 +106,15 @@ jobs:
           assert abs(duration-float(timing["totalSeconds"]))<=0.35, (duration,timing["totalSeconds"])
           assert abs(float(timing["totalFrames"])/30-duration)<=0.35, timing
           print(f"MP_THREE_AI_TOOLS_QC_PASS duration={duration:.3f}s matches measured voice timing; 1080x1920 30fps H.264 yuv420p AAC audio")
+          loud=subprocess.run(["ffmpeg","-hide_banner","-i","out/three-ai-tools/3-ai-tools.mp4","-af","loudnorm=I=-14:TP=-1:LRA=7:print_format=json","-f","null","-"],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=True).stdout
+          import re
+          blocks=re.findall(r'\\{\\s*"input_i".*?\\}',loud,re.S)
+          assert blocks, "Final mix loudness measurement unavailable"
+          measured=json.loads(blocks[-1])
+          integrated=float(measured["input_i"]); peak=float(measured["input_tp"])
+          assert -15.2 <= integrated <= -12.8, ("Final integrated loudness outside -14 LUFS tolerance",integrated)
+          assert peak <= -0.5, ("Final true peak too high",peak)
+          print(f"FINAL_AUDIO_QC_PASS integrated={integrated:.2f} LUFS true_peak={peak:.2f} dBTP")
           PY
       - name: Render scene preview stills
         run: |

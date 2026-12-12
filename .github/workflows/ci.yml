@@ -27,3 +27,5 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test
+      - name: Creative history duplicate warnings
+        run: npm run director:history

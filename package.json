@@ -6,6 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "director": "tsx src/director/cli.ts",
+    "director:history": "tsx src/director/history-cli.ts",
     "render:2d": "remotion render src/index.tsx MPLuxuryAd out/luxury-gold-remotion.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p",
     "normalize:video": "ffmpeg -y -i out/luxury-gold-remotion.mp4 -map 0:v:0 -map 0:a? -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -movflags +faststart out/luxury-gold.mp4",
     "render:threejs": "remotion render src/index.tsx MPThree out/threejs-preview.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p",

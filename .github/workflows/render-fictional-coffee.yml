@@ -17,7 +17,7 @@ jobs:
       - name: Prepare browser
         run: npx remotion browser ensure
       - name: Validate TypeScript and tests
-        run: npm run typecheck && npm test
+        run: npm run typecheck && npm test && npm run director:history
       - name: Render this video only
         run: |
           mkdir -p out

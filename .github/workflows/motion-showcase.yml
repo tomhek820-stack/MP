@@ -63,13 +63,14 @@ jobs:
         run: ffmpeg -y -i out/gps-location.mp4 -map 0:v:0 -map 0:a:0? -vf format=yuv420p -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -color_range tv -c:a aac -b:a 160k -movflags +faststart out/gps-normalized.mp4 && mv out/gps-normalized.mp4 out/gps-location.mp4
       - name: Verify 1080x1920 30fps 30-second delivery
         run: |
-          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,sample_rate -show_entries format=duration -of json out/gps-location.mp4 > out/gps-ffprobe.json
+          ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,nb_read_frames -show_entries format=duration -of json out/gps-location.mp4 > out/gps-ffprobe.json
           python3 - <<'PY'
           import json
           d=json.load(open("out/gps-ffprobe.json")); v=next(s for s in d["streams"] if s["codec_type"]=="video"); a=next(s for s in d["streams"] if s["codec_type"]=="audio"); duration=float(d["format"]["duration"])
           assert (v["codec_name"],v["width"],v["height"],v["r_frame_rate"],v["pix_fmt"])==("h264",1080,1920,"30/1","yuv420p"),v
           assert a["codec_name"]=="aac",a
-          assert 29.95 <= duration <= 30.05,duration
+          assert int(v["nb_read_frames"]) == 900, v
+          assert 29.95 <= duration <= 30.1,duration
           print("GPS_FILM_QC_PASS",v,a,"duration",duration)
           PY
       - name: Upload GPS film and QA reports

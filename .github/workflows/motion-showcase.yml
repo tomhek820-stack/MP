@@ -12,6 +12,17 @@ on:
       - "package.json"
       - "tsconfig.json"
       - ".github/workflows/motion-showcase.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "motion/**"
+      - "src/MotionShowcase.tsx"
+      - "src/index.tsx"
+      - "qa/**"
+      - "tests/**"
+      - "package.json"
+      - "tsconfig.json"
+      - ".github/workflows/motion-showcase.yml"
   workflow_dispatch:
 
 permissions:

@@ -10,7 +10,7 @@ source = json.loads((root / "scenes.json").read_text(encoding="utf-8"))
 cursor = 0
 scenes = []
 for item in source["scenes"]:
-    duration = math.ceil(item["durationSeconds"] * FPS)
+    duration = int(item.get("durationFrames", math.ceil(item["durationSeconds"] * FPS)))
     start = cursor
     end = start + duration
     scenes.append({

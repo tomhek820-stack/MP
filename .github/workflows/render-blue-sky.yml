@@ -1,6 +1,12 @@
 name: MP — Blue Sky
 on:
   workflow_call:
+  push:
+    branches:
+      - engine/core
+    paths:
+      - src/BlueSkyVideo.tsx
+      - .github/workflows/render-blue-sky.yml
 permissions:
   contents: read
 jobs:

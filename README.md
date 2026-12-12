@@ -31,19 +31,21 @@ blender -b -t 2 --python blender/render.py -- --project projects/demo/project.js
 ffmpeg -y -framerate 30 -i out/blender/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 out/blender.mp4
 ```
 
+The GitHub Actions Blender job uses `--smoke-frames 30` to verify a one-second 1080p/30 FPS render without wasting runner time. Omit this option for the full project duration.
+
 The current Director compiler accepts a validated JSON production brief. It produces a normalized project file and frame-accurate storyboard. It is a deterministic local planning engine, **not an LLM**; no AI API is called and no API key is required. A natural-language model adapter can be added later behind the same validated schema.
 
 ## Project contract
 Each project lives in `projects/<slug>/` and includes a `project.json` with:
 - `title`, `width: 1920`, `height: 1080`, `fps: 30`
 - ordered `scenes[]`: unique id, durationSeconds, title, preset, optional subtitle and accent
-- optional audio path (must be copied into `public/` and wired through Remotion static assets before rendering)
+- optional `voiceover` and `soundtrack` paths; copy audio files into `public/` before rendering
 
 The demo is a smoke-test composition, not a finished creative production.
 
 ## Resource profile
 - Render concurrency is capped at 2.
-- Blender is run with 2 threads in CI.
+- Blender is run with 2 threads and 16 Eevee samples in CI.
 - Prefer sequential full-HD renders; use reduced preview resolution during development.
 - Keep generated frames and MP4s out of git; upload them as workflow artifacts.
 

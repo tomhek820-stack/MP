@@ -10,6 +10,8 @@ from mathutils import Vector
 def build_scene(project, output_dir):
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT" if bpy.app.version >= (4, 2, 0) else "BLENDER_EEVEE"
+    if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
+        scene.eevee.taa_render_samples = 16
     scene.render.resolution_x = int(project.get("width", 1920))
     scene.render.resolution_y = int(project.get("height", 1080))
     scene.render.resolution_percentage = 100
@@ -87,11 +89,17 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--project", required=True)
     parser.add_argument("--output", default="out/blender")
+    parser.add_argument("--smoke-frames", type=int, default=None,
+                        help="Render only the first N frames for a quick CI smoke test")
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     args = parser.parse_args(argv)
     with open(args.project, "r", encoding="utf-8") as handle:
         project = json.load(handle)
     scene = build_scene(project, args.output)
+    if args.smoke_frames is not None:
+        if args.smoke_frames < 1:
+            parser.error("--smoke-frames must be at least 1")
+        scene.frame_end = min(scene.frame_end, args.smoke_frames)
     bpy.ops.render.render(animation=True)
     print("MP_BLENDER_RENDER_OK frames={} output={}".format(scene.frame_end, args.output))
 

@@ -2,7 +2,10 @@ import React from "react";
 import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import {FilmGrain} from "./effects/FilmGrain";
 import {CinematicWipe} from "./effects/Transitions";
-import project from "../projects/demo/project.json";
+import projectData from "../projects/demo/project.json";
+import type {ProjectSpec} from "./director/schema";
+
+const project: ProjectSpec = projectData;
 
 const Scene: React.FC<{title: string; subtitle?: string; accent: string; preset: string}> = ({title, subtitle, accent, preset}) => {
   const frame = useCurrentFrame();

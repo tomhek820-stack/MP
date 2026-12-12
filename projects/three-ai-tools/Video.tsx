@@ -30,6 +30,11 @@ const Brand = ({src, size=76}: {src:string;size?:number}) => (
   <Img src={staticFile(src)} style={{width:size,height:size,objectFit:"contain",filter:"brightness(0) invert(1)"}}/>
 );
 const Grain = () => <AbsoluteFill style={{pointerEvents:"none",opacity:.075,backgroundImage:"radial-gradient(#fff 0.55px,transparent .55px)",backgroundSize:"5px 5px"}}/>;
+const CrossFade:React.FC<{duration:number;children:React.ReactNode}>=({duration,children})=>{
+  const f=useCurrentFrame();
+  const opacity=interpolate(f,[0,10,duration-10,duration],[0,1,1,0],clamp);
+  return <AbsoluteFill style={{opacity}}>{children}</AbsoluteFill>;
+};
 
 const Opening: React.FC = () => {
   const f=useCurrentFrame(), {fps}=useVideoConfig();
@@ -200,10 +205,10 @@ const Summary: React.FC = () => {
 export const ThreeAITools: React.FC = () => {
   return <AbsoluteFill style={{background:C.ink}}>
     <style>{`@font-face{font-family:Cairo;src:url("${staticFile("three-ai-tools/Cairo[slnt,wght].ttf")}") format("truetype");font-weight:100 900;font-style:normal;font-display:block}*{box-sizing:border-box}`}</style>
-    <Sequence from={0} durationInFrames={120}><Opening/></Sequence>
-    <Sequence from={120} durationInFrames={330}><Notebook/></Sequence>
-    <Sequence from={450} durationInFrames={300}><Whisper/></Sequence>
-    <Sequence from={750} durationInFrames={300}><Ollama/></Sequence>
-    <Sequence from={1050} durationInFrames={150}><Summary/></Sequence>
+    <Sequence from={0} durationInFrames={130}><CrossFade duration={130}><Opening/></CrossFade></Sequence>
+    <Sequence from={120} durationInFrames={340}><CrossFade duration={340}><Notebook/></CrossFade></Sequence>
+    <Sequence from={450} durationInFrames={310}><CrossFade duration={310}><Whisper/></CrossFade></Sequence>
+    <Sequence from={750} durationInFrames={310}><CrossFade duration={310}><Ollama/></CrossFade></Sequence>
+    <Sequence from={1050} durationInFrames={150}><CrossFade duration={150}><Summary/></CrossFade></Sequence>
   </AbsoluteFill>;
 };

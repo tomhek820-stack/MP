@@ -208,7 +208,7 @@ const Summary: React.FC = () => {
   </AbsoluteFill>;
 };
 
-type VoiceTiming = { totalFrames:number; scenes:Array<{id:string;text:string;startFrame:number;endFrame:number}> };
+type VoiceTiming = { totalFrames:number; scenes:ReadonlyArray<{id:string;text:string;startFrame:number;endFrame:number}> };
 const VoiceSubtitles:React.FC<{timing:VoiceTiming}> = ({timing}) => {
   const frame=useCurrentFrame();
   const active=timing.scenes.find(s=>frame>=s.startFrame && frame<s.endFrame);

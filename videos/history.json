@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "name": "blue-sky",
+      "type": "scientific-explainer",
+      "composition": "MPBlueSky",
+      "backgroundFingerprint": "atmospheric-blue-gradient|air-particles|open-horizon",
+      "motionSequence": [
+        "prism-split",
+        "radial-scatter",
+        "crane-to-sky"
+      ],
+      "sceneSignatures": [
+        "sunlight-prism|spectral-refraction|dark-optical-lab",
+        "air-scattering|radial-wave-dispersion|layered-atmosphere",
+        "blue-sky-result|multi-origin-rays|open-daylight-horizon"
+      ]
+    },
+    {
+      "name": "fictional-coffee",
+      "type": "fictional-brand-ad",
+      "composition": "MPFictionalCoffee",
+      "backgroundFingerprint": "espresso-copper-studio|walnut|amber-window-light",
+      "motionSequence": [
+        "macro-follow-and-tumble",
+        "liquid-orbit-and-slow-pour",
+        "dolly-out-and-letterpress"
+      ],
+      "sceneSignatures": [
+        "roast-beans|falling-beans|copper-roastery",
+        "espresso-pour|liquid-ribbon|dark-stone-bar",
+        "brand-moment|product-dolly-out|amber-window-table"
+      ]
+    }
+  ],
+  "similarityPolicy": {
+    "warnOnExactDuplicate": true,
+    "warnOnSharedMotionSequence": true,
+    "warnOnSharedBackgroundFingerprint": true,
+    "warnOnSharedSceneSignature": true,
+    "hardFailOnlyOnExactDuplicate": false
+  }
+}

@@ -16,6 +16,7 @@ export function getMotionStyle(name:MotionName,frame:number,options:MotionOption
  else if(phase==="exit")p=1-outP;
  else if(category==="exit")p=f<total-exit?0:1-outP;
  else p=f>=total-exit?outP:inP;
+ if(category==="emphasis"||category==="camera") p=clamp01(f/Math.max(1,total-1));
  const active=category==="exit" ? (f<total-exit?1:outP) : Math.min(inP,outP);
  const d=c.distance*(options.intensity??1), r=c.rotationDeg, s=c.scaleFrom;
  const base:CSSProperties={opacity:active,transformOrigin:c.origin??"50% 50%",willChange:"transform,opacity,filter,clip-path"};
@@ -56,7 +57,7 @@ export function getMotionStyle(name:MotionName,frame:number,options:MotionOption
   case "push-up":return tr(`translateY(${(1-p)*d}px)`);
   case "zoom-through":return tr(`scale(${.25+.75*p})`,{filter:`blur(${(1-p)*12}px)`});
   case "iris-open":return clip(`circle(${p*80}% at 50% 50%)`);
-  case "diagonal-wipe":return clip(`polygon(0 0,${p*100}% 0,0 ${p*100}%)`);
+  case "diagonal-wipe":return clip(`polygon(0 0,${p*100}% 0,100% 100%,0 100%)`);
   case "vertical-wipe":return clip(`inset(0 0 ${(1-p)*100}% 0)`);
   case "radial-reveal":return clip(`circle(${p*90}% at 50% 50%)`,{filter:`blur(${(1-p)*4}px)`});
   case "glitch-slice":return tr(`translateX(${wobble*d*.35}px) skewX(${wobble*12}deg)`,{clipPath:`inset(${Math.abs(wobble)*18}% 0 ${Math.abs(wobble)*10}% 0)`});

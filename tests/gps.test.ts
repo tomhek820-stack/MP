@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import {checkLayout} from "./layout";
+import {checkLayout} from "../qa/layout";
 const p=JSON.parse(fs.readFileSync("projects/gps-location/project.json","utf8"));
 test("GPS film is exactly 1080x1920, 30fps and 30 seconds",()=>{assert.equal(p.width,1080);assert.equal(p.height,1920);assert.equal(p.fps,30);assert.equal(p.durationInFrames,900);assert.equal(p.scenes.at(-1).endFrame,900);});
 test("GPS scene timing has no gaps or overlaps",()=>{for(let i=0;i<p.scenes.length;i++){assert.ok(p.scenes[i].endFrame>p.scenes[i].startFrame);if(i)assert.equal(p.scenes[i-1].endFrame,p.scenes[i].startFrame);}});

@@ -51,8 +51,8 @@ jobs:
       - run: npx remotion browser ensure
       - name: Generate original SFX only
         run: python3 scripts/generate_gps_sfx.py
-      - name: Validate TypeScript and all QA tests
-        run: npm run typecheck && npm test
+      - name: Validate TypeScript, unit tests and GPS text QA
+        run: npm run typecheck && npm test && npx tsx qa/check-layout.ts qa/gps-layout.json
       - name: Render Arabic GPS explainer
         run: npx remotion render src/index.tsx MPGPSLocation out/gps-location.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
       - name: Normalize final MP4

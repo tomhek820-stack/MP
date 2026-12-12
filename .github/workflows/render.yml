@@ -35,12 +35,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install system render tools
+      - name: Install system render tools and graphics runtime
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg blender
+          sudo apt-get install -y ffmpeg blender libegl1 libgl1
           blender --version
           ffmpeg -version | head -n 1
+      - name: Blender background runtime smoke test
+        run: blender -b -t 2 --python-expr "import bpy; print('BLENDER_RUNTIME_OK', bpy.app.version_string)"
       - name: Install Node dependencies
         run: npm install --no-audit --no-fund
       - name: Ensure Remotion browser

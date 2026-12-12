@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the single source of truth for scene, motion and SFX frame timing."""
 import json
+import math
 from pathlib import Path
 
 FPS = 30
@@ -9,7 +10,7 @@ source = json.loads((root / "scenes.json").read_text(encoding="utf-8"))
 cursor = 0
 scenes = []
 for item in source["scenes"]:
-    duration = round(item["durationSeconds"] * FPS)
+    duration = math.ceil(item["durationSeconds"] * FPS)
     start = cursor
     end = start + duration
     scenes.append({
@@ -18,7 +19,8 @@ for item in source["scenes"]:
         "startFrame": start, "endFrame": end,
         "durationFrames": duration
     })
-    cursor = end + source.get("gapFrames", 0)
+    gap_list = source.get("gapFramesBetween", [])
+    cursor = end + (gap_list[len(scenes)-1] if len(scenes)-1 < len(gap_list) else source.get("gapFrames", 0))
 
 # Deliberate sparse cues: no sound on every object and clear quiet space
 # around scene changes / key visual reveals.
@@ -41,7 +43,7 @@ assert all(a["kind"] != b["kind"] for a, b in zip(events, events[1:]))
 manifest = {
     "fps": FPS, "totalFrames": scenes[-1]["endFrame"],
     "totalSeconds": round(scenes[-1]["endFrame"] / FPS, 6),
-    "gapFrames": source.get("gapFrames", 0),
+    "gapFramesBetween": source.get("gapFramesBetween", []),
     "scenes": scenes, "sfxEvents": events
 }
 (root / "motion-timing.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

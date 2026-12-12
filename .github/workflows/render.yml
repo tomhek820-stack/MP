@@ -1,0 +1,67 @@
+name: MP Cloud Video Renderer
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Video title
+        required: true
+        default: "CREATE YOUR FUTURE"
+      subtitle:
+        description: Video subtitle
+        required: true
+        default: "MP AI MOTION"
+      duration:
+        description: Duration in seconds
+        required: true
+        default: "15"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Render 3D scene
+        run: |
+          mkdir -p public out
+          blender --background --python blender/scene.py
+
+      - name: Prepare composition properties
+        env:
+          TITLE: ${{ inputs.title }}
+          SUBTITLE: ${{ inputs.subtitle }}
+          DURATION: ${{ inputs.duration }}
+        run: |
+          node -e "require('fs').writeFileSync('props.json',JSON.stringify({title:process.env.TITLE,subtitle:process.env.SUBTITLE,durationSeconds:Math.max(3,Math.min(30,Number(process.env.DURATION)||15))}))"
+
+      - name: Render MP4
+        run: |
+          npx remotion render src/index.ts MainVideo out/final.mp4 \
+            --props=props.json \
+            --codec=h264
+
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: MP-Final-Video
+          path: out/final.mp4
+          retention-days: 7

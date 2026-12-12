@@ -12,6 +12,8 @@ on:
           - three-ai-tools
           - luxury-gold
           - motion-showcase
+          - blue-sky
+          - fictional-coffee
 permissions:
   contents: read
 concurrency:
@@ -30,3 +32,9 @@ jobs:
   motion-showcase:
     if: inputs.video == 'motion-showcase'
     uses: ./.github/workflows/motion-showcase.yml
+  blue-sky:
+    if: inputs.video == 'blue-sky'
+    uses: ./.github/workflows/render-blue-sky.yml
+  fictional-coffee:
+    if: inputs.video == 'fictional-coffee'
+    uses: ./.github/workflows/render-fictional-coffee.yml

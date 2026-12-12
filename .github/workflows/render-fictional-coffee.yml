@@ -1,0 +1,45 @@
+name: MP — Fictional Coffee
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Remotion dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prepare browser
+        run: npx remotion browser ensure
+      - name: Validate TypeScript and tests
+        run: npm run typecheck && npm test
+      - name: Render this video only
+        run: |
+          mkdir -p out
+          npx remotion render src/index.tsx MPFictionalCoffee out/fictional-coffee.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+      - name: Verify vertical 15-second delivery
+        run: |
+          ffprobe -v error -count_frames -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_read_frames -show_entries format=duration -of json out/fictional-coffee.mp4 > out/fictional-coffee-ffprobe.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open("out/fictional-coffee-ffprobe.json"))
+          v=next(s for s in d["streams"] if s.get("codec_name")=="h264")
+          duration=float(d["format"]["duration"])
+          assert (v["width"],v["height"],v["r_frame_rate"],v["pix_fmt"])==(1080,1920,"30/1","yuv420p"),v
+          assert int(v["nb_read_frames"])==450,v
+          assert 14.95<=duration<=15.1,duration
+          print("VERTICAL_15S_QC_PASS",duration,v)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mp-fictional-coffee-15s
+          path: |
+            out/fictional-coffee.mp4
+            out/fictional-coffee-ffprobe.json
+            videos/fictional-coffee/brief.json
+          retention-days: 14

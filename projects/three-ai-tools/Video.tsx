@@ -213,11 +213,18 @@ const VoiceSubtitles:React.FC<{timing:VoiceTiming}> = ({timing}) => {
   const frame=useCurrentFrame();
   const active=timing.scenes.find(s=>frame>=s.startFrame && frame<s.endFrame);
   if(!active) return null;
-  return <div dir="rtl" style={{position:"absolute",left:70,right:70,bottom:125,zIndex:20,
+  return <>
+  <div dir="rtl" style={{position:"absolute",top:56,left:54,zIndex:25,padding:"8px 14px",
+    borderRadius:12,background:"rgba(3,8,18,.78)",border:"1px solid #9fb4ca66",
+    color:"#d9e4f2",fontFamily:font,fontSize:17,fontWeight:700}}>
+    تعليق صوتي مولّد بالذكاء الاصطناعي
+  </div>
+  <div dir="rtl" style={{position:"absolute",left:70,right:70,bottom:125,zIndex:20,
     padding:"22px 30px",borderRadius:22,background:"rgba(3,8,18,.82)",
     border:"1px solid #7cecff88",boxShadow:"0 12px 42px #0009",
     color:"#fff",fontFamily:font,fontSize:31,fontWeight:800,lineHeight:1.55,
-    textAlign:"center",textShadow:"0 2px 10px #000"}}>{active.text}</div>;
+    textAlign:"center",textShadow:"0 2px 10px #000"}}>{active.text}</div>
+  </>;
 };
 export const ThreeAITools: React.FC<{timing:VoiceTiming}> = ({timing}) => {
   const scenes:any={opening:<Opening/>,notebook:<Notebook/>,whisper:<Whisper/>,ollama:<Ollama/>,summary:<Summary/>};

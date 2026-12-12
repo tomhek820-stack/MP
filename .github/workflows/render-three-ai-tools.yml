@@ -94,7 +94,7 @@ jobs:
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,pix_fmt,codec_type -of json out/three-ai-tools/3-ai-tools.mp4 > out/three-ai-tools/ffprobe.json
           python3 - <<'PY'
-          import json
+          import json, subprocess
           p=json.load(open("out/three-ai-tools/ffprobe.json"))
           v=[s for s in p["streams"] if s.get("codec_type")=="video"]
           a=[s for s in p["streams"] if s.get("codec_type")=="audio"]

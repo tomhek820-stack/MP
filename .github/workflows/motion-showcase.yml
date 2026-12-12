@@ -27,6 +27,10 @@ jobs:
         run: npm run typecheck && npm test
       - name: Render this motion batch
         run: npx remotion render src/index.tsx MPMotion${{ matrix.category }} out/motion-${{ matrix.category }}.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+      - name: Normalize batch MP4 to limited-range yuv420p
+        run: |
+          ffmpeg -y -i out/motion-${{ matrix.category }}.mp4 -vf format=yuv420p -an -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -color_range tv -movflags +faststart out/motion-${{ matrix.category }}-normalized.mp4
+          mv out/motion-${{ matrix.category }}-normalized.mp4 out/motion-${{ matrix.category }}.mp4
       - name: Verify batch render
         run: |
           test -s out/motion-${{ matrix.category }}.mp4

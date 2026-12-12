@@ -14,7 +14,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mp-v2-production-${{ github.ref }}
+  group: mp-v2-production
   cancel-in-progress: true
 jobs:
   validate-and-render:

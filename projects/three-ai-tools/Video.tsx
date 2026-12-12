@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  AbsoluteFill, Composition, Img, interpolate, Sequence, staticFile,
+  AbsoluteFill, Audio, Composition, Img, interpolate, Sequence, staticFile,
   useCurrentFrame, useVideoConfig, Easing, spring
 } from "remotion";
 
@@ -210,6 +210,7 @@ const Summary: React.FC = () => {
 
 export const ThreeAITools: React.FC = () => {
   return <AbsoluteFill style={{background:C.ink}}>
+    {[116,446,746,1046].map((at,i)=><Sequence key={i} from={at} durationInFrames={48}><Audio src={staticFile("three-ai-tools/whoosh.ogg")} volume={0.24}/></Sequence>)}
     <style>{`@font-face{font-family:Cairo;src:url("${staticFile("three-ai-tools/Cairo[slnt,wght].ttf")}") format("truetype");font-weight:100 900;font-style:normal;font-display:block}*{box-sizing:border-box}`}</style>
     <Sequence from={0} durationInFrames={130}><CrossFade duration={130}><CameraRig seed={0}><Opening/></CameraRig></CrossFade></Sequence>
     <Sequence from={120} durationInFrames={340}><CrossFade duration={340}><CameraRig seed={1}><Notebook/></CameraRig></CrossFade></Sequence>

@@ -108,7 +108,7 @@ jobs:
           print(f"MP_THREE_AI_TOOLS_QC_PASS duration={duration:.3f}s matches measured voice timing; 1080x1920 30fps H.264 yuv420p AAC audio")
           loud=subprocess.run(["ffmpeg","-hide_banner","-i","out/three-ai-tools/3-ai-tools.mp4","-af","loudnorm=I=-14:TP=-1:LRA=7:print_format=json","-f","null","-"],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=True).stdout
           import re
-          blocks=re.findall(r'\\{\\s*"input_i".*?\\}',loud,re.S)
+          blocks=re.findall(r'\{\s*"input_i".*?\}',loud,re.S)
           assert blocks, "Final mix loudness measurement unavailable"
           measured=json.loads(blocks[-1])
           integrated=float(measured["input_i"]); peak=float(measured["input_tp"])

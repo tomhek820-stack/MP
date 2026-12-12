@@ -1,18 +1,29 @@
 {
   "name": "mp-ai-motion-production",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "private": true,
+  "description": "CLI-first 2D/3D motion graphics production with Remotion, Blender and Three.js",
   "scripts": {
-    "render": "remotion render src/index.ts MainVideo out/final.mp4"
+    "typecheck": "tsc --noEmit",
+    "director": "tsx src/director/cli.ts",
+    "render:2d": "remotion render src/index.tsx MPMain out/final-2d.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p",
+    "render:threejs": "remotion render src/index.tsx MPThree out/final-threejs.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
-    "@remotion/cli": "^4.0.0",
-    "remotion": "^4.0.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "@react-three/fiber": "8.17.10",
+    "@remotion/three": "4.0.300",
+    "remotion": "4.0.300",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.170.0"
   },
   "devDependencies": {
-    "@types/react": "^18.3.0",
-    "typescript": "^5.7.0"
+    "@remotion/cli": "4.0.300",
+    "@types/node": "22.10.0",
+    "@types/react": "18.3.12",
+    "@types/three": "0.170.0",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2"
   }
 }

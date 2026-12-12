@@ -208,14 +208,31 @@ const Summary: React.FC = () => {
   </AbsoluteFill>;
 };
 
-export const ThreeAITools: React.FC = () => {
+type VoiceTiming = { totalFrames:number; scenes:Array<{id:string;text:string;startFrame:number;endFrame:number}> };
+const VoiceSubtitles:React.FC<{timing:VoiceTiming}> = ({timing}) => {
+  const frame=useCurrentFrame();
+  const active=timing.scenes.find(s=>frame>=s.startFrame && frame<s.endFrame);
+  if(!active) return null;
+  return <div dir="rtl" style={{position:"absolute",left:70,right:70,bottom:125,zIndex:20,
+    padding:"22px 30px",borderRadius:22,background:"rgba(3,8,18,.82)",
+    border:"1px solid #7cecff88",boxShadow:"0 12px 42px #0009",
+    color:"#fff",fontFamily:font,fontSize:31,fontWeight:800,lineHeight:1.55,
+    textAlign:"center",textShadow:"0 2px 10px #000"}}>{active.text}</div>;
+};
+export const ThreeAITools: React.FC<{timing:VoiceTiming}> = ({timing}) => {
+  const scenes:any={opening:<Opening/>,notebook:<Notebook/>,whisper:<Whisper/>,ollama:<Ollama/>,summary:<Summary/>};
+  const sfx=["sfx-click.wav","sfx-swipe.wav","sfx-appear.wav"];
   return <AbsoluteFill style={{background:C.ink}}>
-    {[116,446,746,1046].map((at,i)=><Sequence key={i} from={at} durationInFrames={48}><Audio src={staticFile("three-ai-tools/whoosh.ogg")} volume={0.24}/></Sequence>)}
+    <Audio src={staticFile("three-ai-tools/voice.wav")} volume={1}/>
+    {timing.scenes.slice(1).map((scene,i)=><Sequence key={"sfx-"+scene.id} from={Math.max(0,scene.startFrame-8)} durationInFrames={24}>
+      <Audio src={staticFile("three-ai-tools/"+sfx[i%sfx.length])} volume={0.18}/>
+    </Sequence>)}
     <style>{`@font-face{font-family:Cairo;src:url("${staticFile("three-ai-tools/Cairo[slnt,wght].ttf")}") format("truetype");font-weight:100 900;font-style:normal;font-display:block}*{box-sizing:border-box}`}</style>
-    <Sequence from={0} durationInFrames={130}><CrossFade duration={130}><CameraRig seed={0}><Opening/></CameraRig></CrossFade></Sequence>
-    <Sequence from={120} durationInFrames={340}><CrossFade duration={340}><CameraRig seed={1}><Notebook/></CameraRig></CrossFade></Sequence>
-    <Sequence from={450} durationInFrames={310}><CrossFade duration={310}><CameraRig seed={2}><Whisper/></CameraRig></CrossFade></Sequence>
-    <Sequence from={750} durationInFrames={310}><CrossFade duration={310}><CameraRig seed={3}><Ollama/></CameraRig></CrossFade></Sequence>
-    <Sequence from={1050} durationInFrames={150}><CrossFade duration={150}><CameraRig seed={4}><Summary/></CameraRig></CrossFade></Sequence>
+    {timing.scenes.map((scene,i)=><Sequence key={scene.id} from={scene.startFrame} durationInFrames={Math.max(1,scene.endFrame-scene.startFrame)}>
+      <CrossFade duration={Math.max(1,scene.endFrame-scene.startFrame)}>
+        <CameraRig seed={i}>{scenes[scene.id]}</CameraRig>
+      </CrossFade>
+    </Sequence>)}
+    <VoiceSubtitles timing={timing}/>
   </AbsoluteFill>;
 };

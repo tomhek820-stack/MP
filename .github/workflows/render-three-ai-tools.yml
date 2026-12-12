@@ -55,6 +55,29 @@ jobs:
           curl -fL --retry 3 "https://raw.githubusercontent.com/Barty-Bart/motion-graphics/main/skills/sound-effects/sfx/kit/whoosh.ogg" -o public/three-ai-tools/whoosh.ogg
           test -s public/three-ai-tools/whoosh.ogg
           file public/three-ai-tools/whoosh.ogg
+      - name: Install offline Supertonic 3 Arabic TTS
+        run: |
+          python3 -m pip install --break-system-packages --no-cache-dir sherpa-onnx soundfile numpy
+          mkdir -p build
+          curl -fL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2 -o build/supertonic.tar.bz2
+          tar -xjf build/supertonic.tar.bz2 -C build
+          mv build/sherpa-onnx-supertonic-3-tts-int8-2026-05-11 build/supertonic
+          curl -fL --retry 3 https://huggingface.co/Supertone/supertonic-3/resolve/main/LICENSE -o build/SUPERTONIC-OPENRAIL-M-LICENSE
+          test -s build/SUPERTONIC-OPENRAIL-M-LICENSE
+          cp build/SUPERTONIC-OPENRAIL-M-LICENSE projects/three-ai-tools/SUPERTONIC-OPENRAIL-M-LICENSE.txt
+          python3 -c "import sherpa_onnx, soundfile, numpy; print('SHERPA_ONNX_READY', sherpa_onnx.__version__)"
+      - name: Generate and verify one Arabic sample sentence first
+        run: |
+          python3 projects/three-ai-tools/generate_voice.py --mode sample
+          ffprobe -v error -show_entries format=duration:stream=sample_rate,channels -of json out/three-ai-tools/voice-sample.wav
+      - name: Generate full per-scene Arabic narration and measured timing
+        run: python3 projects/three-ai-tools/generate_voice.py --mode full
+      - name: Generate original procedural sound effects
+        run: |
+          python3 projects/three-ai-tools/generate_sfx.py
+          test -s public/three-ai-tools/sfx-click.wav
+          test -s public/three-ai-tools/sfx-swipe.wav
+          test -s public/three-ai-tools/sfx-appear.wav
       - name: TypeScript validation
         run: npm run typecheck
       - name: Existing project test suite
@@ -63,9 +86,9 @@ jobs:
         run: |
           mkdir -p out/three-ai-tools/preview
           npx remotion render src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/3-ai-tools.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
-      - name: Normalize delivery video (silent H.264 yuv420p)
+      - name: Normalize delivery video (-14 LUFS voice, H.264 yuv420p)
         run: |
-          ffmpeg -y -i out/three-ai-tools/3-ai-tools.mp4 -map 0:v:0 -map 0:a:0? -vf "fps=30,format=yuv420p" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 160k -af "loudnorm=I=-20:TP=-2:LRA=7" -t 40 -movflags +faststart out/three-ai-tools/3-ai-tools-normalized.mp4
+          ffmpeg -y -i out/three-ai-tools/3-ai-tools.mp4 -map 0:v:0 -map 0:a:0? -vf "fps=30,format=yuv420p" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 160k -af "loudnorm=I=-14:TP=-1:LRA=7" -movflags +faststart out/three-ai-tools/3-ai-tools-normalized.mp4
           mv out/three-ai-tools/3-ai-tools-normalized.mp4 out/three-ai-tools/3-ai-tools.mp4
       - name: Verify final MP4
         run: |
@@ -79,16 +102,21 @@ jobs:
           s=v[0]; au=a[0]; duration=float(p["format"]["duration"])
           assert (s["codec_name"],s["width"],s["height"],s["r_frame_rate"],s["pix_fmt"]) == ("h264",1080,1920,"30/1","yuv420p"), s
           assert au["codec_name"]=="aac", au
-          assert abs(duration-40.0)<=0.25, duration
-          print(f"MP_THREE_AI_TOOLS_QC_PASS duration={duration:.3f}s 1080x1920 30fps H.264 yuv420p AAC audio")
+          timing=json.load(open("out/three-ai-tools/voice-timing.json"))
+          assert abs(duration-float(timing["totalSeconds"]))<=0.35, (duration,timing["totalSeconds"])
+          assert abs(float(timing["totalFrames"])/30-duration)<=0.35, timing
+          print(f"MP_THREE_AI_TOOLS_QC_PASS duration={duration:.3f}s matches measured voice timing; 1080x1920 30fps H.264 yuv420p AAC audio")
           PY
       - name: Render scene preview stills
         run: |
-          npx remotion still src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/preview/01-opening.png --frame=60 --scale=0.25
-          npx remotion still src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/preview/02-notebook.png --frame=270 --scale=0.25
-          npx remotion still src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/preview/03-whisper.png --frame=600 --scale=0.25
-          npx remotion still src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/preview/04-ollama.png --frame=900 --scale=0.25
-          npx remotion still src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/preview/05-summary.png --frame=1125 --scale=0.25
+          python3 - <<'PY'
+          import json,subprocess
+          timing=json.load(open("out/three-ai-tools/voice-timing.json"))
+          names=["01-opening","02-notebook","03-whisper","04-ollama","05-summary"]
+          for scene,name in zip(timing["scenes"],names):
+            frame=(scene["startFrame"]+scene["endFrame"])//2
+            subprocess.run(["npx","remotion","still","src/three-ai-tools-index.tsx","MPThreeAITools",f"out/three-ai-tools/preview/{name}.png",f"--frame={frame}","--scale=0.25"],check=True)
+          PY
       - name: Build scene contact sheet
         run: |
           python3 - <<'PY'
@@ -116,5 +144,7 @@ jobs:
             out/three-ai-tools/
             public/three-ai-tools/
             projects/three-ai-tools/
+            build/SUPERTONIC-OPENRAIL-M-LICENSE
+            out/three-ai-tools/voice-sample.wav
           if-no-files-found: warn
           retention-days: 14

@@ -5,7 +5,7 @@ A CLI-first video production system. This is not a website or dashboard.
 - **2D / timeline:** Remotion, frame-accurate React compositions, kinetic typography, editorial graphics, animated geometry, transitions and film grain.
 - **Realtime 3D:** Three.js via @remotion/three, embedded in the Remotion timeline for mixed 2D/3D films.
 - **Offline 3D:** Blender Python builds a physically based product scene with metallic gold, smoked glass, lighting, DOF and particle accents.
-- **Delivery:** FFmpeg H.264 MP4, 1920×1080, 30 FPS, yuv420p.
+- **Delivery:** FFmpeg H.264 MP4, 1920×1080, 30 FPS, yuv420p. Remotion intermediate output is normalized by FFmpeg before final QC.
 
 ## Director capability and limits
 The built-in offline Director accepts an English or Arabic creative brief encoded in the project JSON contract, validates it, builds a frame-accurate shot timeline, writes storyboard.json / storyboard.md, and generates executable per-shot React modules plus Blender shot manifests. It is deterministic rule-based software, **not an LLM**: it does not independently interpret arbitrary free-form prose or call an AI model. No API key or paid service is needed.
@@ -28,6 +28,7 @@ npm run typecheck
 npm test
 npx remotion browser ensure
 npm run render:2d
+npm run normalize:video
 npm run qc:video -- out/luxury-gold.mp4 45
 blender -b -t 2 --python blender/render.py -- --project projects/luxury-gold/project.json --output out/blender
 ffmpeg -y -framerate 30 -i out/blender/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 out/blender.mp4

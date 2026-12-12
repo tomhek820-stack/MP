@@ -55,7 +55,7 @@ jobs:
           assert (v["codec_name"],v["width"],v["height"],v["r_frame_rate"],v["pix_fmt"]) == ("h264",1080,1920,"30/1","yuv420p"), v
           assert a["codec_name"] == "aac", a
           assert int(v["nb_read_frames"]) == 900, v
-assert 29.95 <= duration <= 30.1, duration
+          assert 29.95 <= duration <= 30.1, duration
           print("GPS_FILM_QC_PASS",v,a,"duration",duration)
           PY
       - name: Upload final GPS video and QA evidence

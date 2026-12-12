@@ -1,18 +1,6 @@
 name: MP GPS Explainer — Audio Preserving Render
 on:
-  push:
-    branches: [engine/core]
-    paths:
-      - "motion/**"
-      - "src/GPSLocationExplainer.tsx"
-      - "src/index.tsx"
-      - "projects/gps-location/**"
-      - "scripts/generate_gps_sfx.py"
-      - "qa/gps-layout.json"
-      - "tests/gps.test.ts"
-      - "package.json"
-      - ".github/workflows/gps-render.yml"
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 concurrency:

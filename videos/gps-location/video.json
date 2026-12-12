@@ -1,0 +1,12 @@
+{
+  "name": "gps-location",
+  "title": "كيف يعرف هاتفك مكانك؟",
+  "composition": "MPGPSLocation",
+  "source": "projects/gps-location/project.json",
+  "entry": "src/GPSLocationExplainer.tsx",
+  "renderWorkflow": ".github/workflows/gps-render.yml",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "frames": 900
+}

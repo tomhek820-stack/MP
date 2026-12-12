@@ -1,15 +1,7 @@
 name: MP — 3 AI Tools (SFX only)
 
 on:
-  workflow_dispatch:
-  push:
-    branches: [engine/core]
-    paths:
-      - "projects/three-ai-tools/**"
-      - "src/three-ai-tools-index.tsx"
-      - "src/three-ai-tools-motion-timing.ts"
-      - "public/voiceover.mp3"
-      - ".github/workflows/render-three-ai-tools.yml"
+  workflow_call:
 
 permissions:
   contents: read

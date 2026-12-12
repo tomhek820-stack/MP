@@ -1,0 +1,8 @@
+{
+  "name": "motion-showcase",
+  "title": "60 Motion Showcase",
+  "composition": "MPMotionAll60",
+  "source": "motion/",
+  "entry": "src/index.tsx",
+  "renderWorkflow": ".github/workflows/motion-showcase.yml"
+}

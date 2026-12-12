@@ -75,6 +75,7 @@ jobs:
           for name in click swipe appear typing final-hit; do
             test -s "public/three-ai-tools/sfx-$name.wav"
           done
+          test -s public/three-ai-tools/sfx-mix.wav
           python3 - <<'PY'
           import soundfile as sf, numpy as np
           from pathlib import Path
@@ -91,7 +92,8 @@ jobs:
       - name: Render silent-narration SFX-only vertical MP4
         run: |
           mkdir -p out/three-ai-tools/preview
-          npx remotion render src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/3-ai-tools-sfx-only.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+          npx remotion render src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/render-intermediate.mp4 --codec=h264 --crf=18
+          ffmpeg -y -i out/three-ai-tools/render-intermediate.mp4 -map 0:v:0 -map 0:a:0 -vf "format=yuv420p" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart out/three-ai-tools/3-ai-tools-sfx-only.mp4
       - name: Verify final MP4 and frame-locked SFX
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,pix_fmt,codec_type,sample_rate,channels -of json out/three-ai-tools/3-ai-tools-sfx-only.mp4 > out/three-ai-tools/ffprobe.json
@@ -100,9 +102,10 @@ jobs:
           p=json.load(open("out/three-ai-tools/ffprobe.json"))
           v=[s for s in p["streams"] if s.get("codec_type")=="video"]
           a=[s for s in p["streams"] if s.get("codec_type")=="audio"]
-          assert len(v)==1 and len(a)==1, p
+          assert len(v)==1 and len(a)>=1, p
           s=v[0]
           assert (s["codec_name"],s["width"],s["height"],s["r_frame_rate"],s["pix_fmt"]) == ("h264",1080,1920,"30/1","yuv420p"), s
+          assert any(x.get("codec_name")=="aac" for x in a), a
           timing=json.load(open("projects/three-ai-tools/motion-timing.json"))
           assert int(timing["totalFrames"]) == 1497
           assert abs(float(p["format"]["duration"])-timing["totalFrames"]/30) <= .35

@@ -23,7 +23,8 @@ export function getMotionStyle(name: MotionName, frame: number, options: MotionO
   const exiting = exitFrames === 0
     ? 1
     : easeProgress((total - 1 - safeFrame) / Math.max(1, exitFrames - 1), config.easing);
-  const progress = safeFrame >= total - exitFrames ? 1 - exiting : entering;
+  // The exit phase runs the same curve backwards without a discontinuity at its first frame.
+  const progress = safeFrame >= total - exitFrames ? exiting : entering;
   const visible = Math.min(entering, exiting);
   const distance = config.distance;
   const direction = config.direction;

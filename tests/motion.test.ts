@@ -21,6 +21,12 @@ test("every preset is hidden at entry and exit and visible during hold", () => {
   }
 });
 
+test("entry and exit meet without a transform jump", () => {
+  const beforeExit = getMotionStyle("fade-up", 71, {totalFrames: 90, durationInFrames: 24, exitFrames: 18});
+  const firstExit = getMotionStyle("fade-up", 72, {totalFrames: 90, durationInFrames: 24, exitFrames: 18});
+  assert.equal(beforeExit.transform, firstExit.transform);
+});
+
 test("motion parameters are configurable and zero exit is supported", () => {
   const standard = getMotionStyle("fade-up", 0, {totalFrames: 60, durationInFrames: 20, exitFrames: 0});
   const custom = getMotionStyle("fade-up", 0, {totalFrames: 60, durationInFrames: 20, exitFrames: 0, distance: 140});

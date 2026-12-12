@@ -1,0 +1,88 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "maxCharsPerSecond": 18,
+  "elements": [
+    {
+      "id": "opening-question",
+      "text": "من أخبره؟",
+      "x": 100,
+      "y": 1450,
+      "width": 880,
+      "height": 180,
+      "startFrame": 0,
+      "endFrame": 90
+    },
+    {
+      "id": "satellites-title",
+      "text": "الأقمار ترسل إشارات",
+      "x": 90,
+      "y": 190,
+      "width": 900,
+      "height": 170,
+      "startFrame": 90,
+      "endFrame": 270
+    },
+    {
+      "id": "signal-title",
+      "text": "زمن الوصول يكشف المسافة",
+      "x": 90,
+      "y": 190,
+      "width": 900,
+      "height": 170,
+      "startFrame": 270,
+      "endFrame": 450
+    },
+    {
+      "id": "trilateration-title",
+      "text": "تقاطع المسافات يحدد الموقع",
+      "x": 90,
+      "y": 190,
+      "width": 900,
+      "height": 170,
+      "startFrame": 450,
+      "endFrame": 660
+    },
+    {
+      "id": "four-satellites",
+      "text": "4 أقمار على الأقل",
+      "x": 90,
+      "y": 1450,
+      "width": 900,
+      "height": 100,
+      "startFrame": 450,
+      "endFrame": 660
+    },
+    {
+      "id": "circle-simplification",
+      "text": "رسم الدوائر تبسيط بصري لفكرة تحديد الموقع",
+      "x": 90,
+      "y": 1570,
+      "width": 900,
+      "height": 130,
+      "startFrame": 450,
+      "endFrame": 660
+    },
+    {
+      "id": "network-title",
+      "text": "الشبكات تساعد على تسريع التحديد",
+      "x": 90,
+      "y": 190,
+      "width": 900,
+      "height": 170,
+      "startFrame": 660,
+      "endFrame": 810
+    },
+    {
+      "id": "gps-truth",
+      "text": "هاتفك يستقبل GPS ولا يرسل إلى الأقمار",
+      "x": 90,
+      "y": 620,
+      "width": 900,
+      "height": 360,
+      "startFrame": 810,
+      "endFrame": 900
+    }
+  ]
+}

@@ -1,70 +1,89 @@
 import type {CSSProperties} from "react";
-import {clamp01, easeProgress, settleProgress} from "./easing";
-import type {MotionName, MotionOptions} from "./types";
-
-const DEFAULTS: Required<Pick<MotionOptions, "totalFrames" | "durationInFrames" | "exitFrames" | "distance" | "scaleFrom" | "blurPx" | "rotationDeg" | "easing">> = {
-  totalFrames: 90,
-  durationInFrames: 24,
-  exitFrames: 18,
-  distance: 72,
-  scaleFrom: 0.78,
-  blurPx: 14,
-  rotationDeg: -12,
-  easing: "ease-out",
-};
-
-export function getMotionStyle(name: MotionName, frame: number, options: MotionOptions = {}): CSSProperties {
-  const config = {...DEFAULTS, ...options};
-  const total = Math.max(1, config.totalFrames);
-  const entryFrames = Math.max(1, config.durationInFrames);
-  const exitFrames = Math.max(0, config.exitFrames);
-  const safeFrame = Math.max(0, Math.min(total - 1, frame));
-  const entering = easeProgress(safeFrame / entryFrames, config.easing);
-  const exiting = exitFrames === 0
-    ? 1
-    : easeProgress((total - 1 - safeFrame) / Math.max(1, exitFrames - 1), config.easing);
-  // The exit phase runs the same curve backwards without a discontinuity at its first frame.
-  const progress = safeFrame >= total - exitFrames ? exiting : entering;
-  const visible = Math.min(entering, exiting);
-  const distance = config.distance;
-  const direction = config.direction;
-  const transform = (value: string): CSSProperties => ({
-    opacity: visible,
-    transform: value,
-    transformOrigin: "50% 50%",
-    willChange: "transform, opacity, filter, clip-path",
-  });
-
-  switch (name) {
-    case "fade-up":
-      return transform(`translate3d(0, ${(1 - progress) * distance}px, 0)`);
-    case "fade-down":
-      return transform(`translate3d(0, ${-(1 - progress) * distance}px, 0)`);
-    case "slide-left":
-      return transform(`translate3d(${(1 - progress) * (direction === "left" ? -distance : distance)}px, 0, 0)`);
-    case "slide-right":
-      return transform(`translate3d(${(1 - progress) * (direction === "right" ? distance : -distance)}px, 0, 0)`);
-    case "scale-pop":
-      return transform(`scale(${config.scaleFrom + (1 - config.scaleFrom) * settleProgress(progress)})`);
-    case "blur-in":
-      return {...transform("translate3d(0, 0, 0)"), filter: `blur(${(1 - progress) * config.blurPx}px)`};
-    case "rotate-in":
-      return transform(`rotate(${(1 - progress) * config.rotationDeg}deg) translate3d(0, ${(1 - progress) * distance * 0.18}px, 0)`);
-    case "wipe-left":
-      return {opacity: visible, clipPath: `inset(0 ${(1 - progress) * 100}% 0 0)`, willChange: "clip-path, opacity"};
-    case "wipe-right":
-      return {opacity: visible, clipPath: `inset(0 0 0 ${(1 - progress) * 100}%)`, willChange: "clip-path, opacity"};
-    case "split-reveal": {
-      const inset = (1 - progress) * 50;
-      return {opacity: visible, clipPath: `inset(0 ${inset}% 0 ${inset}%)`, willChange: "clip-path, opacity"};
-    }
-    default: {
-      const exhaustive: never = name;
-      return exhaustive;
-    }
-  }
+import {clamp01,easeProgress,settleProgress} from "./easing";
+import {MOTION_PRESETS} from "./presets";
+import type {MotionName,MotionOptions} from "./types";
+const preset=(name:MotionName)=>MOTION_PRESETS.find(p=>p.name===name)!;
+const defaults={totalFrames:60,durationInFrames:18,exitFrames:14,distance:110,scaleFrom:.72,blurPx:18,rotationDeg:-18,easing:"ease-out" as const};
+export function getMotionStyle(name:MotionName,frame:number,options:MotionOptions={}):CSSProperties {
+ const c={...defaults,...options}, category=preset(name).category;
+ const total=Math.max(1,c.totalFrames), entry=Math.max(1,c.durationInFrames), exit=Math.max(0,c.exitFrames);
+ const f=Math.max(0,Math.min(total-1,frame));
+ const inP=easeProgress(f/entry,c.easing);
+ const outP=exit===0?1:easeProgress((total-1-f)/Math.max(1,exit-1),c.easing);
+ const phase=options.phase??"auto";
+ let p:number;
+ if(phase==="enter")p=inP;
+ else if(phase==="exit")p=1-outP;
+ else if(category==="exit")p=f<total-exit?0:1-outP;
+ else p=f>=total-exit?outP:inP;
+ const active=category==="exit" ? (f<total-exit?1:outP) : Math.min(inP,outP);
+ const d=c.distance*(options.intensity??1), r=c.rotationDeg, s=c.scaleFrom;
+ const base:CSSProperties={opacity:active,transformOrigin:c.origin??"50% 50%",willChange:"transform,opacity,filter,clip-path"};
+ const tr=(transform:string,extra:CSSProperties={}):CSSProperties=>({...base,transform,...extra});
+ const clip=(clipPath:string,extra:CSSProperties={}):CSSProperties=>({...base,clipPath,...extra});
+ const wobble=Math.sin(p*Math.PI*4)*(1-p);
+ switch(name){
+  case "fade-up":return tr(`translate3d(0,${(1-p)*d}px,0)`);
+  case "fade-down":return tr(`translate3d(0,${-(1-p)*d}px,0)`);
+  case "slide-left":return tr(`translate3d(${(1-p)*d}px,0,0)`);
+  case "slide-right":return tr(`translate3d(${-(1-p)*d}px,0,0)`);
+  case "scale-pop":return tr(`scale(${s+(1-s)*settleProgress(p)})`);
+  case "blur-in":return tr("translate3d(0,0,0)",{filter:`blur(${(1-p)*c.blurPx}px)`});
+  case "rotate-in":return tr(`rotate(${(1-p)*r}deg) translateY(${(1-p)*d*.18}px)`);
+  case "spring-drop":return tr(`translateY(${(1-p)*-d+Math.sin(p*Math.PI*3)*(1-p)*d*.18}px)`);
+  case "elastic-scale":return tr(`scale(${p===1?1:s+(1-s)*settleProgress(p)+Math.sin(p*Math.PI*5)*(1-p)*.12})`);
+  case "flip-x":return tr(`perspective(900px) rotateX(${(1-p)*-92}deg) translateY(${(1-p)*20}px)`,{backfaceVisibility:"hidden"});
+  case "flip-y":return tr(`perspective(900px) rotateY(${(1-p)*92}deg)`,{backfaceVisibility:"hidden"});
+  case "spiral-in":return tr(`translate(${Math.cos(p*Math.PI*2)*(1-p)*d}px,${Math.sin(p*Math.PI*2)*(1-p)*d}px) rotate(${(1-p)*240}deg) scale(${s+(1-s)*p})`);
+  case "skew-in":return tr(`perspective(700px) skewX(${(1-p)*-24}deg) translateX(${(1-p)*d}px)`);
+  case "clip-up":return clip(`inset(${(1-p)*100}% 0 0 0)`);
+  case "clip-circle":return clip(`circle(${p*75}% at 50% 50%)`);
+  case "fade-away":return tr(`scale(${1-p*.16})`,{opacity:active*(1-p)});
+  case "sink-down":return tr(`translateY(${p*d}px) scale(${1-p*.08})`,{opacity:active*(1-p)});
+  case "lift-away":return tr(`translateY(${-p*d}px) scale(${1-p*.12})`,{opacity:active*(1-p)});
+  case "drift-left-out":return tr(`translate(${-p*d}px,${Math.sin(p*Math.PI)*-24}px) rotate(${-p*8}deg)`,{opacity:active*(1-p)});
+  case "shrink-away":return tr(`scale(${1-p*.85}) rotate(${p*8}deg)`,{opacity:active*(1-p)});
+  case "flip-out-x":return tr(`perspective(900px) rotateX(${p*88}deg)`,{opacity:active*(1-p),backfaceVisibility:"hidden"});
+  case "flip-out-y":return tr(`perspective(900px) rotateY(${p*88}deg)`,{opacity:active*(1-p),backfaceVisibility:"hidden"});
+  case "blur-away":return tr(`scale(${1+p*.12})`,{opacity:active*(1-p),filter:`blur(${p*c.blurPx}px)`});
+  case "curtain-close":return clip(`inset(0 ${p*50}% 0 ${p*50}%)`,{opacity:active});
+  case "dissolve":return clip(`inset(${p*100}% 0 0 0)`,{opacity:active*(1-p),filter:`contrast(${1+p*2}) blur(${p*3}px)`});
+  case "wipe-left":return clip(`inset(0 ${(1-p)*100}% 0 0)`);
+  case "wipe-right":return clip(`inset(0 0 0 ${(1-p)*100}%)`);
+  case "split-reveal":return clip(`inset(0 ${(1-p)*50}% 0 ${(1-p)*50}%)`);
+  case "cross-dissolve":return {...base,opacity:Math.min(1,p*1.35)};
+  case "push-left":return tr(`translateX(${(1-p)*d}px)`);
+  case "push-up":return tr(`translateY(${(1-p)*d}px)`);
+  case "zoom-through":return tr(`scale(${.25+.75*p})`,{filter:`blur(${(1-p)*12}px)`});
+  case "iris-open":return clip(`circle(${p*80}% at 50% 50%)`);
+  case "diagonal-wipe":return clip(`polygon(0 0,${p*100}% 0,0 ${p*100}%)`);
+  case "vertical-wipe":return clip(`inset(0 0 ${(1-p)*100}% 0)`);
+  case "radial-reveal":return clip(`circle(${p*90}% at 50% 50%)`,{filter:`blur(${(1-p)*4}px)`});
+  case "glitch-slice":return tr(`translateX(${wobble*d*.35}px) skewX(${wobble*12}deg)`,{clipPath:`inset(${Math.abs(wobble)*18}% 0 ${Math.abs(wobble)*10}% 0)`});
+  case "cube-turn":return tr(`perspective(900px) rotateY(${(1-p)*-90}deg) translateZ(${(1-p)*-80}px)`);
+  case "page-peel":return tr(`perspective(900px) rotateY(${(1-p)*-48}deg) rotateX(${(1-p)*12}deg)`,{transformOrigin:"0% 50%",filter:`brightness(${.65+.35*p})`});
+  case "luma-reveal":return {...base,opacity:p,filter:`contrast(${1+(1-p)*8}) brightness(${.5+.5*p})`};
+  case "pulse":return tr(`scale(${1+.12*Math.sin(p*Math.PI*2)})`);
+  case "heartbeat":return tr(`scale(${1+.13*Math.max(0,Math.sin(p*Math.PI*4))*Math.exp(-p*.8)})`);
+  case "shake":return tr(`translateX(${Math.sin(p*Math.PI*10)*(1-p)*d*.13}px)`);
+  case "wobble":return tr(`rotate(${Math.sin(p*Math.PI*5)*(1-p)*r}deg)`);
+  case "swing":return tr(`rotate(${Math.sin(p*Math.PI*2)*(1-p)*r*1.8}deg)`,{transformOrigin:"50% 0%"});
+  case "flash":return {...base,opacity:Math.min(1,active*(.55+.65*Math.abs(Math.sin(p*Math.PI*5)))),filter:`brightness(${1+Math.abs(Math.sin(p*Math.PI*5))*1.4})`};
+  case "tada":return tr(`scale(${1+.09*Math.sin(p*Math.PI*6)}) rotate(${Math.sin(p*Math.PI*6)*(1-p)*12}deg)`);
+  case "rubber-band":return tr(`scale(${1+.24*Math.sin(p*Math.PI*4)},${1-.16*Math.sin(p*Math.PI*4)})`);
+  case "jello":return tr(`skewX(${Math.sin(p*Math.PI*5)*(1-p)*18}deg) skewY(${Math.cos(p*Math.PI*5)*(1-p)*10}deg)`);
+  case "bounce-attention":return tr(`translateY(${Math.abs(Math.sin(p*Math.PI*3))*(1-p)*-d*.32}px) scale(${1+.04*Math.sin(p*Math.PI*3)})`);
+  case "push-in":return tr(`scale(${1+p*.34})`);
+  case "pull-out":return tr(`scale(${1.34-p*.34})`);
+  case "pan-left":return tr(`translateX(${(p-.5)*-d}px)`);
+  case "pan-right":return tr(`translateX(${(p-.5)*d}px)`);
+  case "pan-up":return tr(`translateY(${(p-.5)*-d}px)`);
+  case "pan-down":return tr(`translateY(${(p-.5)*d}px)`);
+  case "dutch-tilt":return tr(`rotate(${(p-.5)*r*1.5}deg) scale(1.08)`);
+  case "orbit":return tr(`translate(${Math.sin(p*Math.PI*2)*d*.12}px,${Math.cos(p*Math.PI*2)*d*.12}px) rotate(${p*360}deg) scale(1.06)`);
+  case "handheld":return tr(`translate(${Math.sin(p*31)*d*.012}px,${Math.cos(p*27)*d*.01}px) rotate(${Math.sin(p*23)*.45}deg)`);
+  case "parallax-drift":return tr(`translate3d(${Math.sin(p*Math.PI*2)*d*.16}px,${Math.cos(p*Math.PI*2)*d*.1}px,0) scale(1.08)`);
+  default:{const exhaustive:never=name;return exhaustive;}
+ }
 }
-
-export function motionProgress(frame: number, totalFrames: number, durationInFrames: number): number {
-  return clamp01(frame / Math.max(1, Math.min(totalFrames, durationInFrames)));
-}
+export function motionProgress(frame:number,totalFrames:number,durationInFrames:number):number{return clamp01(frame/Math.max(1,Math.min(totalFrames,durationInFrames)));}

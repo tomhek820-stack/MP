@@ -2,14 +2,11 @@ import React from "react";
 import {Composition,registerRoot} from "remotion";
 import {LuxuryGoldVideo} from "./Video";
 import {ThreeVideo} from "./ThreeVideo";
-import {MotionShowcase} from "./MotionShowcase";
+import {MotionShowcase,showcaseFrames} from "./MotionShowcase";
+import {GPSLocationExplainer} from "./GPSLocationExplainer";
+import type {MotionCategory} from "../motion/types";
 import project from "../projects/luxury-gold/project.json";
 const durationInFrames=project.scenes.reduce((n,s)=>n+Math.round(s.durationSeconds*project.fps),0);
-const Root:React.FC=()=> <>
- <Composition id="MPLuxuryAd" component={LuxuryGoldVideo} durationInFrames={durationInFrames} fps={project.fps} width={project.width} height={project.height}/>
- <Composition id="MPMain" component={LuxuryGoldVideo} durationInFrames={durationInFrames} fps={project.fps} width={project.width} height={project.height}/>
- <Composition id="MPThree" component={ThreeVideo} durationInFrames={durationInFrames} fps={project.fps} width={project.width} height={project.height}/>
- <Composition id="MPMotionShowcase" component={MotionShowcase} durationInFrames={MOTION_SHOWCASE_FRAMES} fps={30} width={1920} height={1080}/>
-</>;
-const MOTION_SHOWCASE_FRAMES=10*90;
+const categories:MotionCategory[]=["entrance","exit","transition","emphasis","camera"];
+const Root:React.FC=()=> <><Composition id="MPLuxuryAd" component={LuxuryGoldVideo} durationInFrames={durationInFrames} fps={project.fps} width={project.width} height={project.height}/><Composition id="MPMain" component={LuxuryGoldVideo} durationInFrames={durationInFrames} fps={project.fps} width={project.width} height={project.height}/><Composition id="MPThree" component={ThreeVideo} durationInFrames={durationInFrames} fps={project.fps} width={project.width} height={project.height}/>{categories.map(category=><Composition key={category} id={`MPMotion${category}`} component={MotionShowcase} durationInFrames={showcaseFrames(category)} fps={30} width={1920} height={1080} defaultProps={{category}}/>)}<Composition id="MPMotionAll60" component={MotionShowcase} durationInFrames={60*60} fps={30} width={1920} height={1080}/><Composition id="MPGPSLocation" component={GPSLocationExplainer} durationInFrames={900} fps={30} width={1080} height={1920}/></>;
 registerRoot(Root);

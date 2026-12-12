@@ -6,30 +6,65 @@ export const MOTION_NAMES = [
   "scale-pop",
   "blur-in",
   "rotate-in",
+  "spring-drop",
+  "elastic-scale",
+  "flip-x",
+  "flip-y",
+  "spiral-in",
+  "skew-in",
+  "clip-up",
+  "clip-circle",
+  "fade-away",
+  "sink-down",
+  "lift-away",
+  "drift-left-out",
+  "shrink-away",
+  "flip-out-x",
+  "flip-out-y",
+  "blur-away",
+  "curtain-close",
+  "dissolve",
   "wipe-left",
   "wipe-right",
   "split-reveal",
+  "cross-dissolve",
+  "push-left",
+  "push-up",
+  "zoom-through",
+  "iris-open",
+  "diagonal-wipe",
+  "vertical-wipe",
+  "radial-reveal",
+  "glitch-slice",
+  "cube-turn",
+  "page-peel",
+  "luma-reveal",
+  "pulse",
+  "heartbeat",
+  "shake",
+  "wobble",
+  "swing",
+  "flash",
+  "tada",
+  "rubber-band",
+  "jello",
+  "bounce-attention",
+  "push-in",
+  "pull-out",
+  "pan-left",
+  "pan-right",
+  "pan-up",
+  "pan-down",
+  "dutch-tilt",
+  "orbit",
+  "handheld",
+  "parallax-drift"
 ] as const;
-
 export type MotionName = (typeof MOTION_NAMES)[number];
-export type MotionEasing = "linear" | "ease-out" | "ease-in-out";
-
+export type MotionCategory = "entrance" | "exit" | "transition" | "emphasis" | "camera";
+export type MotionEasing = "linear" | "ease-out" | "ease-in-out" | "spring";
 export interface MotionOptions {
-  /** Total local sequence length in frames. */
-  totalFrames?: number;
-  /** Entry duration in frames. */
-  durationInFrames?: number;
-  /** Exit duration in frames. Set to 0 to disable exit animation. */
-  exitFrames?: number;
-  /** Translation distance in pixels. */
-  distance?: number;
-  /** Starting scale for scale-pop. */
-  scaleFrom?: number;
-  /** Starting blur radius for blur-in. */
-  blurPx?: number;
-  /** Starting rotation in degrees for rotate-in. */
-  rotationDeg?: number;
-  /** Direction override for directional effects. */
-  direction?: "left" | "right" | "up" | "down";
-  easing?: MotionEasing;
+ totalFrames?:number; durationInFrames?:number; exitFrames?:number; distance?:number;
+ scaleFrom?:number; blurPx?:number; rotationDeg?:number; direction?:"left"|"right"|"up"|"down";
+ easing?:MotionEasing; phase?:"auto"|"enter"|"exit"; intensity?:number; origin?:string;
 }

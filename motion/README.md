@@ -1,17 +1,12 @@
-# MP Motion Library
+# MP Motion Library — 60 deterministic presets
 
-Ten deterministic, frame-based 2D motion presets designed for Remotion. The library is dependency-light and does not change the existing cinematic transition component.
+60 original frame-driven presets in five tested families:
+- 15 entrances
+- 10 exits
+- 15 transitions
+- 10 confirmations/emphasis
+- 10 camera moves
 
-```tsx
-import {getMotionStyle} from "../motion";
+Each preset has a distinct transform, mask, deformation, optical or camera behavior; no preset is only a direction rename. Tune totalFrames, durationInFrames, exitFrames, distance, scaleFrom, blurPx, rotationDeg, easing, intensity and origin.
 
-const style = getMotionStyle("fade-up", useCurrentFrame(), {
-  totalFrames: 90,
-  durationInFrames: 24,
-  exitFrames: 18,
-  distance: 96,
-  easing: "ease-out",
-});
-```
-
-Every preset supports a configurable entry and exit window. Tune `totalFrames`, `durationInFrames`, `exitFrames`, `distance`, `scaleFrom`, `blurPx`, `rotationDeg`, `direction`, and `easing` as appropriate. All calculations are deterministic and frame-based.
+The showcase renders five category reels at 1080p/30fps. GPS film uses the library through Remotion and a local generated SFX-only track.

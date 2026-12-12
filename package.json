@@ -12,7 +12,9 @@
     "qc:video": "tsx src/qc/validateVideo.ts",
     "qa:layout": "tsx qa/check-layout.ts qa/showcase-layout.json",
     "test": "tsx --test tests/*.test.ts",
-    "pretypecheck": "python3 projects/three-ai-tools/build_motion_timing.py"
+    "pretypecheck": "python3 projects/three-ai-tools/build_motion_timing.py",
+    "qa:gps": "tsx --test tests/gps.test.ts",
+    "sfx:gps": "python3 scripts/generate_gps_sfx.py"
   },
   "dependencies": {
     "@react-three/fiber": "8.17.10",

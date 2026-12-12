@@ -1,89 +1,82 @@
-name: MP Motion Showcase
-
+name: MP 60 Motions + GPS Film
 on:
   push:
     branches: [engine/core]
-    paths:
-      - "motion/**"
-      - "src/MotionShowcase.tsx"
-      - "src/index.tsx"
-      - "qa/**"
-      - "tests/**"
-      - "package.json"
-      - "tsconfig.json"
-      - ".github/workflows/motion-showcase.yml"
-  pull_request:
-    branches: [main]
-    paths:
-      - "motion/**"
-      - "src/MotionShowcase.tsx"
-      - "src/index.tsx"
-      - "qa/**"
-      - "tests/**"
-      - "package.json"
-      - "tsconfig.json"
-      - ".github/workflows/motion-showcase.yml"
+    paths: ["motion/**","src/MotionShowcase.tsx","src/GPSLocationExplainer.tsx","src/index.tsx","projects/gps-location/**","scripts/generate_gps_sfx.py","qa/**","tests/**","package.json",".github/workflows/motion-showcase.yml"]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: mp-motion-showcase-${{ github.ref }}
+  group: mp-motion-gps-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
-  motion-showcase:
+  motion-batches:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        category: [entrance, exit, transition, emphasis, camera]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm install --no-audit --no-fund
+      - run: npx remotion browser ensure
+      - name: TypeScript and unit tests
+        run: npm run typecheck && npm test
+      - name: Render this motion batch
+        run: npx remotion render src/index.tsx MPMotion${{ matrix.category }} out/motion-${{ matrix.category }}.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+      - name: Verify batch render
+        run: |
+          test -s out/motion-${{ matrix.category }}.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt -show_entries format=duration -of json out/motion-${{ matrix.category }}.mp4 > out/motion-${{ matrix.category }}.json
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=d["streams"][0]; assert (s["codec_name"],s["width"],s["height"],s["r_frame_rate"],s["pix_fmt"])==("h264",1920,1080,"30/1","yuv420p"),s; assert float(d["format"]["duration"])>=19.9,d; print("MOTION_BATCH_PASS",sys.argv[1],s)' out/motion-${{ matrix.category }}.json
+      - name: Upload batch reel
+        uses: actions/upload-artifact@v4
         with:
-          node-version: 20
-      - name: Install FFmpeg
+          name: mp-motion-${{ matrix.category }}
+          path: out/motion-${{ matrix.category }}*
+          retention-days: 14
+  gps-film:
+    needs: motion-batches
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg python3
+      - run: npm install --no-audit --no-fund
+      - run: npx remotion browser ensure
+      - name: Generate original SFX only
+        run: python3 scripts/generate_gps_sfx.py
+      - name: Validate TypeScript and all QA tests
+        run: npm run typecheck && npm test
+      - name: Render Arabic GPS explainer
+        run: npx remotion render src/index.tsx MPGPSLocation out/gps-location.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+      - name: Normalize final MP4
+        run: ffmpeg -y -i out/gps-location.mp4 -vf format=yuv420p -an -c:v libx264 -crf 18 -pix_fmt yuv420p -color_range tv -movflags +faststart out/gps-normalized.mp4 && mv out/gps-normalized.mp4 out/gps-location.mp4
+      - name: Verify 1080x1920 30fps 30-second delivery
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Prepare Remotion browser
-        run: npx remotion browser ensure
-      - name: TypeScript validation
-        run: npm run typecheck
-      - name: Unit tests
-        run: npm test
-      - name: Render all ten motion presets
-        run: npx remotion render src/index.tsx MPMotionShowcase out/motion-showcase.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
-      - name: Normalize MP4 pixel format
-        run: |
-          ffmpeg -y -i out/motion-showcase.mp4 -vf format=yuv420p -an -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -color_range tv -movflags +faststart out/motion-showcase-normalized.mp4
-          mv out/motion-showcase-normalized.mp4 out/motion-showcase.mp4
-      - name: Verify rendered showcase
-        run: |
-          test -s out/motion-showcase.mp4
-          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt -show_entries format=duration -of json out/motion-showcase.mp4 > out/motion-showcase-ffprobe.json
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt -show_entries format=duration -of json out/gps-location.mp4 > out/gps-ffprobe.json
           python3 - <<'PY'
           import json
-          data = json.load(open("out/motion-showcase-ffprobe.json", encoding="utf-8"))
-          stream = data["streams"][0]
-          duration = float(data["format"]["duration"])
-          assert stream["codec_name"] == "h264", stream
-          assert (stream["width"], stream["height"]) == (1920, 1080), stream
-          assert stream["r_frame_rate"] == "30/1", stream
-          assert stream["pix_fmt"] == "yuv420p", stream
-          assert duration >= 29.9, duration
-          print("MOTION_SHOWCASE_MP4_PASS", stream, "duration", duration)
+          d=json.load(open("out/gps-ffprobe.json")); s=d["streams"][0]; duration=float(d["format"]["duration"])
+          assert (s["codec_name"],s["width"],s["height"],s["r_frame_rate"],s["pix_fmt"])==("h264",1080,1920,"30/1","yuv420p"),s
+          assert 29.95 <= duration <= 30.05,duration
+          print("GPS_FILM_QC_PASS",s,"duration",duration)
           PY
-      - name: Text overflow, overlap and reading-time QA
-        run: npm run qa:layout
-      - name: Upload showcase and QA report
+      - name: Upload GPS film and QA reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mp-motion-showcase
+          name: mp-gps-location-30s
           path: |
-            out/motion-showcase.mp4
-            out/motion-showcase-ffprobe.json
+            out/gps-location.mp4
+            out/gps-ffprobe.json
+            public/gps/sfx.wav
+            projects/gps-location/project.json
+            qa/gps-layout.json
           if-no-files-found: warn
           retention-days: 14

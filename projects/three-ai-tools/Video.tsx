@@ -1,7 +1,7 @@
 import React from "react";
 import {
   AbsoluteFill, Composition, Img, interpolate, Sequence, staticFile,
-  useCurrentFrame, useVideoConfig, Easing
+  useCurrentFrame, useVideoConfig, Easing, spring
 } from "remotion";
 
 const C = {
@@ -34,6 +34,12 @@ const CrossFade:React.FC<{duration:number;children:React.ReactNode}>=({duration,
   const f=useCurrentFrame();
   const opacity=interpolate(f,[0,10,duration-10,duration],[0,1,1,0],clamp);
   return <AbsoluteFill style={{opacity}}>{children}</AbsoluteFill>;
+};
+const CameraRig:React.FC<{children:React.ReactNode;seed?:number}>=({children,seed=0})=>{
+  const f=useCurrentFrame();
+  const z=1.025+0.012*Math.sin((f+seed*19)/95);
+  const x=7*Math.sin((f+seed*23)/83), y=9*Math.cos((f+seed*13)/107);
+  return <AbsoluteFill style={{overflow:"hidden"}}><AbsoluteFill style={{transform:"translate3d("+x+"px,"+y+"px,0) scale("+z+")",transformOrigin:"center center"}}>{children}</AbsoluteFill></AbsoluteFill>;
 };
 
 const Opening: React.FC = () => {
@@ -68,8 +74,8 @@ const Opening: React.FC = () => {
         <div style={{position:"absolute",bottom:17,left:17,width:38,height:38,border:"2px solid #9b8e7666",borderRadius:8}}/>
       </div>;
     })}
-    <div style={{position:"absolute",top:105,left:0,right:0,opacity:alpha(f,6),transform:`translateY(${rise(f,6)}px)`}}>
-      <Text size={64}>وقتك يضيع هنا؟</Text>
+    <div style={{position:"absolute",top:105,left:0,right:0,opacity:alpha(f,0),transform:`translateY(${rise(f,0)}px) scale(${0.92+0.08*spring({frame:f,fps:30,config:{damping:12,stiffness:170}})})`}}>
+      <Text size={76}>وقتك يضيع هنا؟</Text>
     </div>
     <Grain/>
   </AbsoluteFill>;
@@ -120,23 +126,23 @@ const Whisper: React.FC = () => {
   const f=useCurrentFrame();
   const bars=Array.from({length:43},(_,i)=>i);
   const chars=Array.from("هذا نص تجريبي");
-  const reveal=interpolate(f,[50,210],[0,chars.length],clamp);
+  const reveal=interpolate(f,[12,104],[0,chars.length],{...clamp,easing:Easing.out(Easing.cubic)});
   return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 42%,#18275e 0%,#0b1230 50%,#040817 100%)",overflow:"hidden"}}>
     <div style={{position:"absolute",inset:0,background:"repeating-linear-gradient(0deg,transparent 0 63px,#6a85ff12 64px),repeating-linear-gradient(90deg,transparent 0 63px,#6a85ff12 64px)"}}/>
     <div style={{position:"absolute",top:145,left:0,right:0,display:"flex",justifyContent:"center",alignItems:"center",gap:18,fontFamily:font,fontSize:44,fontWeight:900,color:C.white,letterSpacing:5,opacity:alpha(f,4)}}><Brand src="three-ai-tools/audio-waveform.svg" size={56}/>WHISPER</div>
-    <div style={{position:"absolute",top:560,left:0,right:0,height:370,display:"flex",alignItems:"center",justifyContent:"center",gap:8,opacity:alpha(f,10),transform:`scaleX(${interpolate(f,[250,300],[1,.12],clamp)})`}}>
+    <div style={{position:"absolute",top:510,left:35,right:35,height:370,display:"flex",alignItems:"center",justifyContent:"center",gap:8,opacity:alpha(f,10),transform:`scaleX(${interpolate(f,[250,300],[1,.12],clamp)})`}}>
       {bars.map(i=>{
         const wave=(Math.sin(i*.72)*.5+.5)*Math.exp(-Math.pow((i-21)/19,2));
         const h=22+wave*(100+75*Math.abs(Math.sin(f/12+i*.29)));
         return <div key={i} style={{width:8,height:h,borderRadius:8,background:`linear-gradient(180deg,${i%3===0?C.cyan:C.blue},#8b7cff)`,boxShadow:"0 0 18px #5b8cff77",transform:`scaleY(${.65+.35*Math.sin(f/8+i)})`}}/>;
       })}
     </div>
-    <div style={{position:"absolute",top:1030,left:95,right:95,height:270,borderRadius:32,border:"1px solid #829bff55",background:"linear-gradient(145deg,#17234cdd,#0b1535ee)",boxShadow:"0 30px 100px #0009",display:"flex",alignItems:"center",justifyContent:"center",padding:30,boxSizing:"border-box"}}>
-      <div dir="rtl" style={{fontFamily:font,fontSize:60,fontWeight:900,color:C.white,letterSpacing:0,textAlign:"center",textShadow:"0 0 35px #668bff88"}}>
+    <div style={{position:"absolute",top:1010,left:80,right:80,height:300,borderRadius:32,border:"1px solid #829bff55",background:"linear-gradient(145deg,#17234cdd,#0b1535ee)",boxShadow:"0 30px 100px #0009",display:"flex",alignItems:"center",justifyContent:"center",padding:30,boxSizing:"border-box"}}>
+      <div dir="rtl" style={{fontFamily:font,fontSize:68,fontWeight:900,color:C.white,letterSpacing:0,textAlign:"center",textShadow:"0 0 35px #668bff88"}}>
         {chars.map((ch,i)=><span key={i} style={{display:"inline-block",opacity:interpolate(reveal,[i,i+.85],[0,1],clamp),transform:`translateY(${interpolate(reveal,[i,i+1],[24,0],clamp)}px)`,color:i<reveal?C.white:"#8293bd"}}>{ch===" "?" ":ch}</span>)}
       </div>
     </div>
-    <div style={{position:"absolute",top:1370,left:0,right:0,display:"flex",justifyContent:"center",gap:14,opacity:alpha(f,170)}}>
+    <div style={{position:"absolute",top:1400,left:0,right:0,display:"flex",justifyContent:"center",gap:14,opacity:alpha(f,170)}}>
       <Tag color={C.violet}>صوت</Tag><div style={{fontSize:30,color:C.cyan}}>→</div><Tag color={C.cyan}>نص</Tag>
     </div>
     <Grain/>
@@ -205,10 +211,10 @@ const Summary: React.FC = () => {
 export const ThreeAITools: React.FC = () => {
   return <AbsoluteFill style={{background:C.ink}}>
     <style>{`@font-face{font-family:Cairo;src:url("${staticFile("three-ai-tools/Cairo[slnt,wght].ttf")}") format("truetype");font-weight:100 900;font-style:normal;font-display:block}*{box-sizing:border-box}`}</style>
-    <Sequence from={0} durationInFrames={130}><CrossFade duration={130}><Opening/></CrossFade></Sequence>
-    <Sequence from={120} durationInFrames={340}><CrossFade duration={340}><Notebook/></CrossFade></Sequence>
-    <Sequence from={450} durationInFrames={310}><CrossFade duration={310}><Whisper/></CrossFade></Sequence>
-    <Sequence from={750} durationInFrames={310}><CrossFade duration={310}><Ollama/></CrossFade></Sequence>
-    <Sequence from={1050} durationInFrames={150}><CrossFade duration={150}><Summary/></CrossFade></Sequence>
+    <Sequence from={0} durationInFrames={130}><CrossFade duration={130}><CameraRig seed={0}><Opening/></CameraRig></CrossFade></Sequence>
+    <Sequence from={120} durationInFrames={340}><CrossFade duration={340}><CameraRig seed={1}><Notebook/></CameraRig></CrossFade></Sequence>
+    <Sequence from={450} durationInFrames={310}><CrossFade duration={310}><CameraRig seed={2}><Whisper/></CameraRig></CrossFade></Sequence>
+    <Sequence from={750} durationInFrames={310}><CrossFade duration={310}><CameraRig seed={3}><Ollama/></CameraRig></CrossFade></Sequence>
+    <Sequence from={1050} durationInFrames={150}><CrossFade duration={150}><CameraRig seed={4}><Summary/></CameraRig></CrossFade></Sequence>
   </AbsoluteFill>;
 };

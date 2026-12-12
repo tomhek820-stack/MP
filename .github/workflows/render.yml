@@ -15,6 +15,9 @@ on:
   push:
     branches:
       - engine/core
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -49,18 +52,18 @@ jobs:
       - name: Unit tests
         run: npm test
       - name: Render Remotion 2D MP4
-        if: github.event_name == 'push' || inputs.engine == '2d' || inputs.engine == 'both'
+        if: github.event_name == 'push' || github.event_name == 'pull_request' || inputs.engine == '2d' || inputs.engine == 'both'
         run: npm run render:2d
       - name: Render Three.js MP4
-        if: github.event_name == 'push' || inputs.engine == '3d' || inputs.engine == 'both'
+        if: github.event_name == 'push' || github.event_name == 'pull_request' || inputs.engine == '3d' || inputs.engine == 'both'
         run: npm run render:threejs
       - name: Render Blender 3D frames
-        if: github.event_name == 'push' || inputs.engine == '3d' || inputs.engine == 'both'
+        if: github.event_name == 'push' || github.event_name == 'pull_request' || inputs.engine == '3d' || inputs.engine == 'both'
         run: |
           mkdir -p out/blender
           blender -b -t 2 --python blender/render.py -- --project projects/demo/project.json --output out/blender
       - name: Encode Blender frames to MP4
-        if: github.event_name == 'push' || inputs.engine == '3d' || inputs.engine == 'both'
+        if: github.event_name == 'push' || github.event_name == 'pull_request' || inputs.engine == '3d' || inputs.engine == 'both'
         run: |
           ffmpeg -y -framerate 30 -i out/blender/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart out/blender.mp4
       - name: Upload render artifacts

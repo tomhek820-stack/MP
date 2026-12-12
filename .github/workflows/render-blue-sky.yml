@@ -23,7 +23,10 @@ jobs:
       - name: Render this video only
         run: |
           mkdir -p out
-          npx remotion render src/index.tsx MPBlueSky out/blue-sky.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+          npx remotion render src/index.tsx MPBlueSky out/blue-sky-remotion.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+      - name: Normalize video pixel format for delivery
+        run: |
+          ffmpeg -y -i out/blue-sky-remotion.mp4 -map 0:v:0 -map '0:a?' -vf format=yuv420p -c:v libx264 -crf 18 -preset veryfast -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -movflags +faststart out/blue-sky.mp4
       - name: Verify vertical 15-second delivery
         run: |
           ffprobe -v error -count_frames -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_read_frames -show_entries format=duration -of json out/blue-sky.mp4 > out/blue-sky-ffprobe.json

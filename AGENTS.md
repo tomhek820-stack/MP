@@ -17,11 +17,12 @@
 - No secrets in source, JSON, workflow files, or committed environment files. Read credentials only from environment when a future provider is explicitly configured.
 - Prefer local deterministic tools; never claim an AI model generated content unless a configured model was actually called.
 - Keep memory use bounded. Render sequentially; avoid parallel full-resolution renders on small runners.
-- Pin major tool versions, use npm ci, and document license/source for dependencies and assets.
+- Pin direct dependency versions, document licenses, and generate a lockfile before production releases.
 - Do not add network-sourced stock footage. Use original procedural graphics or user-supplied assets.
 - Do not overwrite main directly. Work on a feature branch and open a PR when possible.
 
 ## Required verification
-- Run npm ci, npm run typecheck, npm test, a Remotion still/render smoke test, and a Blender background smoke test when the environment supports them.
+- Install dependencies with `npm install --no-audit --no-fund` while the repository has no committed lockfile; use `npm ci` once package-lock.json is committed.
+- Run `npm run typecheck`, `npm test`, a Remotion still/render smoke test, and a Blender background smoke test when the environment supports them.
 - A GitHub Actions workflow is not proof of success until its run and artifacts are inspected.
 - Report each check as PASS, FAIL, or NOT RUN with evidence. Never fabricate render results.

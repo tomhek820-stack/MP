@@ -1,4 +1,5 @@
 import React from "react";
+import {motionTiming, hasVoiceover} from "../../src/three-ai-tools-motion-timing";
 import {
   AbsoluteFill, Audio, Composition, Img, interpolate, Sequence, staticFile,
   useCurrentFrame, useVideoConfig, Easing, spring
@@ -208,31 +209,33 @@ const Summary: React.FC = () => {
   </AbsoluteFill>;
 };
 
-type VoiceTiming = { totalFrames:number; scenes:ReadonlyArray<{id:string;text:string;startFrame:number;endFrame:number}> };
-const VoiceSubtitles:React.FC<{timing:VoiceTiming}> = ({timing}) => {
-  const frame=useCurrentFrame();
-  const active=timing.scenes.find(s=>frame>=s.startFrame && frame<s.endFrame);
-  if(!active) return null;
-  return <>
-  <div dir="rtl" style={{position:"absolute",top:56,left:54,zIndex:25,padding:"8px 14px",
-    borderRadius:12,background:"rgba(3,8,18,.78)",border:"1px solid #9fb4ca66",
-    color:"#d9e4f2",fontFamily:font,fontSize:17,fontWeight:700}}>
-    تعليق صوتي مولّد بالذكاء الاصطناعي
-  </div>
-  <div dir="rtl" style={{position:"absolute",left:70,right:70,bottom:125,zIndex:20,
-    padding:"22px 30px",borderRadius:22,background:"rgba(3,8,18,.82)",
-    border:"1px solid #7cecff88",boxShadow:"0 12px 42px #0009",
-    color:"#fff",fontFamily:font,fontSize:31,fontWeight:800,lineHeight:1.55,
-    textAlign:"center",textShadow:"0 2px 10px #000"}}>{active.text}</div>
-  </>;
+
+type MotionTiming = typeof motionTiming;
+const SceneCaptions: React.FC<{timing: MotionTiming}> = ({timing}) => {
+  const frame = useCurrentFrame();
+  const active = timing.scenes.find(s => frame >= s.startFrame && frame < s.endFrame);
+  if (!active) return null;
+  return <div dir="rtl" style={{
+    position:"absolute", left:58, right:58, bottom:104, zIndex:30,
+    padding:"22px 28px", borderRadius:22,
+    background:"rgba(3,8,18,.88)", border:"1px solid #75dff088",
+    boxShadow:"0 12px 42px #000a", color:"#fff", fontFamily:font,
+    fontSize:29, fontWeight:800, lineHeight:1.65, textAlign:"center",
+    textShadow:"0 2px 10px #000"
+  }}>{active.text}</div>;
 };
-export const ThreeAITools: React.FC<{timing:VoiceTiming}> = ({timing}) => {
+
+export const ThreeAITools: React.FC<{timing: MotionTiming}> = ({timing}) => {
   const scenes:any={opening:<Opening/>,notebook:<Notebook/>,whisper:<Whisper/>,ollama:<Ollama/>,summary:<Summary/>};
-  const sfx=["sfx-click.wav","sfx-swipe.wav","sfx-appear.wav"];
+  const sfxFiles:Record<string,string> = {
+    click:"sfx-click.wav", swipe:"sfx-swipe.wav", appear:"sfx-appear.wav",
+    typing:"sfx-typing.wav", "final-hit":"sfx-final-hit.wav"
+  };
   return <AbsoluteFill style={{background:C.ink}}>
-    <Audio src={staticFile("three-ai-tools/voice.wav")} volume={1}/>
-    {timing.scenes.slice(1).map((scene,i)=><Sequence key={"sfx-"+scene.id} from={Math.max(0,scene.startFrame-8)} durationInFrames={24}>
-      <Audio src={staticFile("three-ai-tools/"+sfx[i%sfx.length])} volume={0.18}/>
+    {hasVoiceover && <Audio src={staticFile("voiceover.mp3")} volume={1}/>}
+    {timing.sfxEvents.map(event=><Sequence key={event.id} from={event.frame} durationInFrames={30}>
+      <Audio src={staticFile("three-ai-tools/"+sfxFiles[event.kind])}
+        volume={hasVoiceover ? Math.min(event.gain,0.055) : event.gain}/>
     </Sequence>)}
     <style>{`@font-face{font-family:Cairo;src:url("${staticFile("three-ai-tools/Cairo[slnt,wght].ttf")}") format("truetype");font-weight:100 900;font-style:normal;font-display:block}*{box-sizing:border-box}`}</style>
     {timing.scenes.map((scene,i)=><Sequence key={scene.id} from={scene.startFrame} durationInFrames={Math.max(1,scene.endFrame-scene.startFrame)}>
@@ -240,6 +243,6 @@ export const ThreeAITools: React.FC<{timing:VoiceTiming}> = ({timing}) => {
         <CameraRig seed={i}>{scenes[scene.id]}</CameraRig>
       </CrossFade>
     </Sequence>)}
-    <VoiceSubtitles timing={timing}/>
+    <SceneCaptions timing={timing}/>
   </AbsoluteFill>;
 };

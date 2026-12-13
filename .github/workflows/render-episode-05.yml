@@ -81,4 +81,5 @@ jobs:
             out/episode-05-ffprobe.json
             out/episode-05-loudness.txt
             videos/phone-inside/episode-05.md
+            videos/phone-inside/episode-05.json
           retention-days: 14

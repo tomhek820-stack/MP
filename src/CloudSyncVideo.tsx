@@ -30,7 +30,7 @@ const SyncScene:React.FC<{scene:Scene}> = ({scene}) => {
    <Device name="جهاز لوحي" title="مشروع.doc" detail={f>34?"الإصدار 02":"الإصدار 01"} delay={18}/>
   </div>
   <KConnector x1={250} y1={1120} x2={540} y2={1320}/>
-  <KGlass title="سحابة المزامنة" detail="تنقل التغييرات إلى الأجهزة المرتبطة" icon="☁" width={760}/>
+  <div style={{position:"absolute",top:1260,left:0,right:0,display:"flex",justifyContent:"center"}}><KGlass title="سحابة المزامنة" detail="تنقل التغييرات إلى الأجهزة المرتبطة" icon="☁" width={760}/></div>
   <div style={{position:"absolute",top:1370,left:100,right:100,height:8,borderRadius:9,background:"#17314A",overflow:"hidden"}}><div style={{height:"100%",width:`${p*100}%`,background:"linear-gradient(90deg,#278BFF,#48E7FF)",boxShadow:"0 0 20px #48E7FF"}}/></div>
   <KCaptions words={scene.caption} startFrame={0} framesPerWord={18}/>
   <KProgress steps={["تعديل","مزامنة","أجهزة"]} active={Math.min(2,Math.floor(f/30))}/>
@@ -45,7 +45,7 @@ const DeleteScene:React.FC<{scene:Scene}> = ({scene}) => {
     <div style={{fontSize:20,color:"#48E7FF"}}>{v}</div><div style={{marginTop:90,fontSize:56,color:"#FFB56B"}}>{gone>i?"":"▤"}</div><div style={{fontSize:22,marginTop:22}}>{gone>i?"تمت الإزالة":"ملف المشروع"}</div>
    </div>)}
   </div>
-  <KWarning title="الحذف قد ينتقل أيضاً" detail="إذا كان الملف متزامناً، فقد ينعكس الحذف على بقية الأجهزة."/>
+  <div style={{position:"absolute",top:1120,left:0,right:0,display:"flex",justifyContent:"center"}}><KWarning title="الحذف قد ينتقل أيضاً" detail="إذا كان الملف متزامناً، فقد ينعكس الحذف على بقية الأجهزة."/></div>
   <KScan/>
   <KFocus left={130} top={570} width={820} height={450}/>
   <KCaptions words={scene.caption} framesPerWord={18}/>
@@ -61,7 +61,7 @@ const BackupScene:React.FC<{scene:Scene}> = ({scene}) => {
    </div>
   </div>
   <KConnector x1={540} y1={1080} x2={540} y2={1280}/>
-  <KGlass title="استعادة الملف" detail="ارجع إلى إصدار محفوظ عند الحاجة" icon="↶" width={700}/>
+  <div style={{position:"absolute",top:1290,left:0,right:0,display:"flex",justifyContent:"center"}}><KGlass title="استعادة الملف" detail="ارجع إلى إصدار محفوظ عند الحاجة" icon="↶" width={700}/></div>
   <KZoom label="نسخة منفصلة"/>
   <KCaptions words={scene.caption} framesPerWord={18}/>
   <KProgress steps={["حفظ","أرشفة","استعادة"]} active={Math.min(2,Math.floor(f/30))}/>
@@ -74,7 +74,7 @@ const CloseScene:React.FC<{scene:Scene}> = ({scene}) => <KitStage seed={5}>
  <div style={{position:"absolute",top:1280,left:0,right:0,display:"flex",justifyContent:"center"}}><KEnding title="أبو محمد تك" subtitle="تقنية تفهمها، لا تحفظها فقط"/></div>
  <KCaptions words={scene.caption} framesPerWord={18}/>
 </KitStage>;
-const SceneView:React.FC<{scene:Scene}> = ({scene}) => {
+const SceneContent:React.FC<{scene:Scene}> = ({scene}) => {
  switch(scene.kind){
   case "sync": return <SyncScene scene={scene}/>;
   case "delete": return <DeleteScene scene={scene}/>;

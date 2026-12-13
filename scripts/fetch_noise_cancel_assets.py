@@ -8,11 +8,6 @@ ASSETS = [
         "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Aurvana_ANC_Headset.jpg",
         "sha1": "b7d3051349caa96b858ecfc88c4f234eb764e418",
     },
-    {
-        "path": "public/assets/noise-cancel/speaker-parts.svg",
-        "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Speaker_parts.svg",
-        "sha1": "948519ee03c6cb52abdce715c6f47f8a76f7e27b",
-    },
 ]
 
 for asset in ASSETS:

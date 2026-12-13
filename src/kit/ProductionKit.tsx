@@ -59,3 +59,12 @@ export const KZoom:React.FC<{label:string}> = ({label})=><div style={{...base,po
 export const KBeforeAfter:React.FC<{before:string;after:string}> = ({before,after})=><div style={{display:"flex",gap:18,width:900,...base}}>{[before,after].map((v,i)=><div key={i} style={{flex:1,padding:28,borderRadius:24,background:i?"linear-gradient(145deg,#123D5A,#0A2034)":"rgba(80,93,110,.2)",border:"1px solid "+(i?C.cyan:"rgba(180,200,220,.25)"),fontSize:30,textAlign:"center",fontWeight:800,boxShadow:i?"0 0 28px #1DABFF25":"none"}}><div style={{fontSize:18,color:i?C.cyan:C.muted,marginBottom:16}}>{i?"بعد":"قبل"}</div>{v}</div>)}</div>;
 export const KWarning:React.FC<{title:string;detail:string}> = ({title,detail})=><div style={{...base,padding:30,borderRadius:22,background:"linear-gradient(110deg,rgba(120,58,22,.35),rgba(35,24,23,.86))",border:"1px solid #FFB45B",boxShadow:"0 0 35px #FF9E3025",width:780}}><div style={{fontSize:32,fontWeight:900,color:"#FFC078"}}>!　{title}</div><div style={{fontSize:23,marginTop:10,color:"#F4D9BD"}}>{detail}</div></div>;
 export const KEnding:React.FC<{title:string;subtitle:string}> = ({title,subtitle})=><div style={{...base,textAlign:"center",width:900}}><div style={{fontSize:64,fontWeight:900,textShadow:"0 0 35px #268DFF66"}}>{title}</div><div style={{fontSize:28,color:C.cyan,marginTop:22}}>{subtitle}</div><div style={{height:3,width:180,margin:"30px auto",background:"linear-gradient(90deg,transparent,#3FDFFF,transparent)"}}/></div>;
+
+export const KTransition:React.FC<{mode?:"fade"|"wipe";color?:string;duration?:number}> = ({mode="wipe",color=C.cyan,duration=18})=>{
+ const f=useCurrentFrame(),p=interpolate(f,[0,duration],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+ return <AbsoluteFill style={{pointerEvents:"none",overflow:"hidden",opacity:mode==="fade"?1:1}}>
+  {mode==="fade"
+   ? <AbsoluteFill style={{background:"#030711",opacity:1-p}}/>
+   : <div style={{position:"absolute",inset:0,background:`linear-gradient(110deg,transparent 0%,${color} 48%,transparent 54%)`,transform:`translateX(${(1-p)*120}%)`,opacity:.72,filter:"blur(8px)"}}/>}
+ </AbsoluteFill>;
+};

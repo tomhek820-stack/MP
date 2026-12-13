@@ -1,0 +1,92 @@
+{
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "durationInFrames": 450,
+  "audio": "none",
+  "identity": {
+    "background": "#050914",
+    "blue": "#278BFF",
+    "cyan": "#48E7FF",
+    "text": "#F4F8FF",
+    "font": "Cairo, Arial, sans-serif",
+    "channel": "أبو محمد تك"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "start": 0,
+      "duration": 90,
+      "kind": "hook",
+      "title": "المزامنة ليست",
+      "highlight": "نسخة احتياطية",
+      "caption": [
+        "المزامنة",
+        "ليست",
+        "نسخة",
+        "احتياطية"
+      ],
+      "event": "الأجهزة ترتبط بسحابة ثم يظهر أرشيف منفصل"
+    },
+    {
+      "id": "sync",
+      "start": 90,
+      "duration": 90,
+      "kind": "sync",
+      "title": "تعديل واحد",
+      "highlight": "يصل للجميع",
+      "caption": [
+        "تعديل",
+        "واحد",
+        "يصل",
+        "للأجهزة"
+      ],
+      "event": "اسم الملف يتغير على جهاز وينتقل لبقية الأجهزة"
+    },
+    {
+      "id": "delete",
+      "start": 180,
+      "duration": 90,
+      "kind": "delete",
+      "title": "لكن انتبه",
+      "highlight": "الحذف يتزامن",
+      "caption": [
+        "الحذف",
+        "قد",
+        "ينتقل",
+        "أيضاً"
+      ],
+      "event": "الملف يختفي بالتتابع من الأجهزة المرتبطة"
+    },
+    {
+      "id": "backup",
+      "start": 270,
+      "duration": 90,
+      "kind": "backup",
+      "title": "النسخة الاحتياطية",
+      "highlight": "نقطة استعادة",
+      "caption": [
+        "نسخة",
+        "مستقلة",
+        "تحفظ",
+        "إصداراً"
+      ],
+      "event": "نسخة مؤرخة تحفظ في أرشيف مستقل وتستعاد"
+    },
+    {
+      "id": "close",
+      "start": 360,
+      "duration": 90,
+      "kind": "close",
+      "title": "زامِن للعمل",
+      "highlight": "واحتفظ للاستعادة",
+      "caption": [
+        "زامن",
+        "للعمل",
+        "واحتفظ",
+        "للأمان"
+      ],
+      "event": "مقارنة واضحة وختام القناة"
+    }
+  ]
+}

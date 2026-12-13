@@ -8,6 +8,8 @@ on:
       - src/NoiseCancelVideo.tsx
       - src/index.tsx
       - scripts/generate_noise_cancel_sfx.py
+      - scripts/fetch_noise_cancel_assets.py
+      - assets.json
       - projects/noise-cancel/**
       - .github/workflows/render-noise-cancel.yml
 permissions:

@@ -1,8 +1,7 @@
 import React from "react";
-import {AbsoluteFill,interpolate,useCurrentFrame,useVideoConfig} from "remotion";
+import {AbsoluteFill,interpolate,useCurrentFrame} from "remotion";
 
 const C={bg:"#050914",blue:"#278BFF",cyan:"#48E7FF",white:"#F4F8FF",muted:"#91A7C4",glass:"rgba(13,31,55,.72)",line:"rgba(91,190,255,.55)"};
-const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const enter=(f:number,d=18)=>interpolate(f,[0,d],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
 const base:React.CSSProperties={fontFamily:"Cairo, Arial, sans-serif",color:C.white, direction:"rtl",boxSizing:"border-box"};
 export const KitStage:React.FC<{children:React.ReactNode;seed?:number}> = ({children,seed=0})=>{
@@ -53,7 +52,7 @@ export const KConnector:React.FC<{x1:number;y1:number;x2:number;y2:number}> = ({
 };
 export const KFocus:React.FC<{left:number;top:number;width:number;height:number}> = ({left,top,width,height})=>{
  const f=useCurrentFrame(),s=enter(f,15);
- return <div style={{position:"absolute",left,top,width,height,opacity:s,transform:`scale(${.96+.04*s})`,background:"rgba(55,176,255,.035"}}>{[[0,0],[1,0],[0,1],[1,1]].map(([x,y],i)=><i key={i} style={{position:"absolute",left:x?"auto":0,right:x?0:"auto",top:y?"auto":0,bottom:y?0:"auto",width:38,height:38,borderColor:C.cyan,borderStyle:"solid",borderWidth: y?(x?"0 3px 3px 0":"0 0 3px 3px"):(x?"0 3px 0 0":"3px 0 0 3px"),filter:"drop-shadow(0 0 7px #26BFFF)"}}/>)}</div>
+ return <div style={{position:"absolute",left,top,width,height,opacity:s,transform:`scale(${.96+.04*s})`,background:"rgba(55,176,255,.035)"}}>{[[0,0],[1,0],[0,1],[1,1]].map(([x,y],i)=><i key={i} style={{position:"absolute",left:x?"auto":0,right:x?0:"auto",top:y?"auto":0,bottom:y?0:"auto",width:38,height:38,borderColor:C.cyan,borderStyle:"solid",borderWidth: y?(x?"0 3px 3px 0":"0 0 3px 3px"):(x?"0 3px 0 0":"3px 0 0 3px"),filter:"drop-shadow(0 0 7px #26BFFF)"}}/>)}</div>
 };
 export const KScan:React.FC = ()=>{const f=useCurrentFrame();return <div style={{position:"absolute",left:90,right:90,top:240+((f*13)%1180),height:3,background:"linear-gradient(90deg,transparent,#53E8FF,white,#53E8FF,transparent)",boxShadow:"0 0 24px #22BFFF",opacity:.75}}/>};
 export const KZoom:React.FC<{label:string}> = ({label})=><div style={{...base,position:"absolute",right:70,bottom:360,width:250,height:250,borderRadius:"50%",border:"4px solid "+C.cyan,background:"radial-gradient(circle at 35% 30%,#2D79B7,#09182C 70%)",boxShadow:"0 0 45px #1C9FFF66",display:"grid",placeItems:"center",fontSize:24,fontWeight:800,textAlign:"center"}}>{label}</div>;

@@ -9,6 +9,7 @@ on:
       - src/index.tsx
       - src/kit/ProductionKit.tsx
       - projects/kit-proof/scenes.json
+      - projects/kit-proof/brief.json
       - scripts/generate_cloud_sync_sfx.py
       - .github/workflows/render-cloud-sync.yml
 permissions:

@@ -7,7 +7,7 @@
     "fps": 30,
     "durationSeconds": 15,
     "durationInFrames": 450,
-    "audio": "none"
+    "audio": "original_sfx_only"
   },
   "identity": {
     "palette": {

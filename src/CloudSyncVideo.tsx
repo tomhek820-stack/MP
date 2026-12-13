@@ -9,7 +9,7 @@ const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const}
 const Copy:React.FC<{children:React.ReactNode;top?:number}> = ({children,top=980}) => <div dir="rtl" style={{position:"absolute",top,left:70,right:70,textAlign:"center",fontFamily:"Cairo,Arial,sans-serif",color:"#F4F8FF",fontSize:30,fontWeight:800,textShadow:"0 4px 20px #000"}}>{children}</div>;
 const Device:React.FC<{name:string;title:string;detail:string;delay:number}> = ({name,title,detail,delay}) => {
  const f=useCurrentFrame(),p=interpolate(f,[delay,delay+16],[0,1],clamp);
- return <div style={{position:"absolute",top:520,left:80,right:80,display:"flex",justifyContent:"center",opacity:p,transform:`translateY(${(1-p)*55}px) scale(${.94+.06*p})`}}>
+ return <div style={{position:"relative",display:"flex",justifyContent:"center",opacity:p,transform:`translateY(${(1-p)*55}px) scale(${.94+.06*p})`}}>
   <div style={{width:250,height:430,borderRadius:36,padding:10,background:"linear-gradient(145deg,#DDEBFA,#263A50)",boxShadow:"0 24px 70px #0009"}}>
    <div dir="rtl" style={{height:"100%",borderRadius:28,background:"linear-gradient(160deg,#102A44,#06101D)",padding:22,boxSizing:"border-box",fontFamily:"Cairo,Arial,sans-serif",color:"#F4F8FF"}}>
     <div style={{textAlign:"center",fontSize:17,color:"#48E7FF"}}>{name}</div>
@@ -29,8 +29,8 @@ const SyncScene:React.FC<{scene:Scene}> = ({scene}) => {
    <Device name="حاسوب" title="مشروع.doc" detail={f>34?"الإصدار 02":"الإصدار 01"} delay={9}/>
    <Device name="جهاز لوحي" title="مشروع.doc" detail={f>34?"الإصدار 02":"الإصدار 01"} delay={18}/>
   </div>
-  <KConnector x1={250} y1={1120} x2={540} y2={1320}/>
-  <div style={{position:"absolute",top:1260,left:0,right:0,display:"flex",justifyContent:"center"}}><KGlass title="سحابة المزامنة" detail="تنقل التغييرات إلى الأجهزة المرتبطة" icon="☁" width={760}/></div>
+  <KConnector x1={540} y1={1020} x2={540} y2={1100}/>
+  <div style={{position:"absolute",top:1110,left:0,right:0,display:"flex",justifyContent:"center"}}><KGlass title="سحابة المزامنة" detail="تنقل التغييرات إلى الأجهزة المرتبطة" icon="☁" width={760}/></div>
   <div style={{position:"absolute",top:1370,left:100,right:100,height:8,borderRadius:9,background:"#17314A",overflow:"hidden"}}><div style={{height:"100%",width:`${p*100}%`,background:"linear-gradient(90deg,#278BFF,#48E7FF)",boxShadow:"0 0 20px #48E7FF"}}/></div>
   <KCaptions words={scene.caption} startFrame={0} framesPerWord={18}/>
   <KProgress steps={["تعديل","مزامنة","أجهزة"]} active={Math.min(2,Math.floor(f/30))}/>
@@ -60,9 +60,9 @@ const BackupScene:React.FC<{scene:Scene}> = ({scene}) => {
     <div style={{fontSize:28,color:"#48E7FF"}}>أرشيف مستقل</div><div style={{fontSize:76,marginTop:22}}>▣</div><div style={{fontSize:28,fontWeight:900}}>نسخة محفوظة</div><div style={{fontSize:20,color:"#A8C4DC",marginTop:12}}>الإصدار 01 · نقطة استعادة</div>
    </div>
   </div>
-  <KConnector x1={540} y1={1080} x2={540} y2={1280}/>
-  <div style={{position:"absolute",top:1290,left:0,right:0,display:"flex",justifyContent:"center"}}><KGlass title="استعادة الملف" detail="ارجع إلى إصدار محفوظ عند الحاجة" icon="↶" width={700}/></div>
-  <KZoom label="نسخة منفصلة"/>
+  <KConnector x1={540} y1={1030} x2={540} y2={1160}/>
+  
+  <div style={{position:"absolute",top:1120,right:90}}><KZoom label="نسخة منفصلة"/></div>
   <KCaptions words={scene.caption} framesPerWord={18}/>
   <KProgress steps={["حفظ","أرشفة","استعادة"]} active={Math.min(2,Math.floor(f/30))}/>
  </KitStage>;
@@ -71,7 +71,7 @@ const CloseScene:React.FC<{scene:Scene}> = ({scene}) => <KitStage seed={5}>
  <KTitle eyebrow="القاعدة العملية" before={scene.title} highlight={scene.highlight} top={180}/>
  <div style={{position:"absolute",top:590,left:90,right:90,display:"flex",justifyContent:"center"}}><KBeforeAfter before="مزامنة بين الأجهزة" after="نسخة مستقلة للاستعادة"/></div>
  <Copy top={1120}>لا تعتبر المزامنة بديلاً عن النسخ الاحتياطي.</Copy>
- <div style={{position:"absolute",top:1280,left:0,right:0,display:"flex",justifyContent:"center"}}><KEnding title="أبو محمد تك" subtitle="تقنية تفهمها، لا تحفظها فقط"/></div>
+ <div style={{position:"absolute",top:900,left:0,right:0,display:"flex",justifyContent:"center"}}><KEnding title="أبو محمد تك" subtitle="تقنية تفهمها، لا تحفظها فقط"/></div>
  <KCaptions words={scene.caption} framesPerWord={18}/>
 </KitStage>;
 const SceneContent:React.FC<{scene:Scene}> = ({scene}) => {
@@ -80,7 +80,7 @@ const SceneContent:React.FC<{scene:Scene}> = ({scene}) => {
   case "delete": return <DeleteScene scene={scene}/>;
   case "backup": return <BackupScene scene={scene}/>;
   case "close": return <CloseScene scene={scene}/>;
-  default: return <KitStage seed={1}><KTitle eyebrow="معلومة تقنية مهمة" before={scene.title} highlight={scene.highlight} top={220}/><div style={{position:"absolute",top:650,left:0,right:0,display:"flex",justifyContent:"center"}}><KPhone app="CLOUD SYNC" title="ملفاتك على أجهزتك" rows={["هاتفك","حاسوبك","جهازك اللوحي"]}/></div><div style={{position:"absolute",top:1290,left:0,right:0,display:"flex",justifyContent:"center"}}><KGlass title="مزامنة ≠ نسخة احتياطية" detail="وظيفتان مختلفتان تماماً" icon="☁" width={780}/></div><KCaptions words={scene.caption} framesPerWord={18}/><KProgress steps={["المزامنة","الخطر","الحماية"]} active={0}/></KitStage>;
+  default: return <KitStage seed={1}><KTitle eyebrow="معلومة تقنية مهمة" before={scene.title} highlight={scene.highlight} top={220}/><div style={{position:"absolute",top:560,left:0,right:0,display:"flex",justifyContent:"center"}}><KPhone app="CLOUD SYNC" title="ملفاتك على أجهزتك" rows={["هاتفك","حاسوبك","جهازك اللوحي"]}/></div><div style={{position:"absolute",top:1290,left:0,right:0,display:"flex",justifyContent:"center"}}></div><KCaptions words={scene.caption} framesPerWord={18}/><KProgress steps={["المزامنة","الخطر","الحماية"]} active={0}/></KitStage>;
  }
 };
 const SceneView:React.FC<{scene:Scene}> = ({scene}) => {

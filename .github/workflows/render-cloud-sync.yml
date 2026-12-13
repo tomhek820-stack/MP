@@ -39,7 +39,7 @@ jobs:
         run: python3 scripts/generate_cloud_sync_sfx.py
       - name: Mix effects into final MP4
         run: |
-          ffmpeg -y -i out/cloud-sync-picture.mp4 -i out/cloud-sync-sfx.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -af "loudnorm=I=-20:TP=-2:LRA=9" -t 15 -movflags +faststart out/cloud-sync-vs-backup.mp4
+          ffmpeg -y -i out/cloud-sync-picture.mp4 -i out/cloud-sync-sfx.wav -map 0:v:0 -map 1:a:0 -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -color_range tv -c:a aac -b:a 160k -af "loudnorm=I=-20:TP=-2:LRA=9" -t 15 -movflags +faststart out/cloud-sync-vs-backup.mp4
       - name: Probe final video and audio
         run: |
           ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,nb_read_frames -show_entries format=duration -of json out/cloud-sync-vs-backup.mp4 > out/ffprobe.json

@@ -23,8 +23,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Verify FFmpeg and install image QA dependency
         run: |
-          ffmpeg -version
-          python3 -m pip install --user --break-system-packages pillow
+          sudo apt-get install -y ffmpeg python3-pil
       - name: Prepare browser
         run: npx remotion browser ensure
       - name: Validate TypeScript and tests

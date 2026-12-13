@@ -83,4 +83,9 @@ const SceneContent:React.FC<{scene:Scene}> = ({scene}) => {
   default: return <KitStage seed={1}><KTitle eyebrow="معلومة تقنية مهمة" before={scene.title} highlight={scene.highlight} top={220}/><div style={{position:"absolute",top:650,left:0,right:0,display:"flex",justifyContent:"center"}}><KPhone app="CLOUD SYNC" title="ملفاتك على أجهزتك" rows={["هاتفك","حاسوبك","جهازك اللوحي"]}/></div><KGlass title="مزامنة ≠ نسخة احتياطية" detail="وظيفتان مختلفتان تماماً" icon="☁" width={780}/><KCaptions words={scene.caption} framesPerWord={18}/><KProgress steps={["المزامنة","الخطر","الحماية"]} active={0}/></KitStage>;
  }
 };
+const SceneView:React.FC<{scene:Scene}> = ({scene}) => {
+ const f=useCurrentFrame();
+ const opacity=interpolate(f,[0,8,scene.duration-8,scene.duration],[0,1,1,0],clamp);
+ return <AbsoluteFill style={{opacity}}><SceneContent scene={scene}/></AbsoluteFill>;
+};
 export const CloudSyncVideo:React.FC = () => <AbsoluteFill>{scenes.map(scene=><Sequence key={scene.id} from={scene.start} durationInFrames={scene.duration}><SceneView scene={scene}/></Sequence>)}</AbsoluteFill>;

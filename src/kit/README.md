@@ -13,6 +13,7 @@ Reusable, 2D Remotion-ready primitives for Arabic-first motion graphics. This la
 - `KConnector`: animated SVG connector path.
 - `KFocus`, `KScan`, `KZoom`: focus corners, moving scan beam and detail magnifier.
 - `KBeforeAfter`, `KWarning`, `KEnding`: comparison, warning and closing treatments.
+- `KTransition`: frame-driven fade or wipe overlay.
 
 ## Usage
 
@@ -25,4 +26,4 @@ Import from `src/kit/ProductionKit.tsx` inside a Remotion composition. Component
 - Avoid simultaneous reveal of all elements.
 - Do not use the reference clips' topics, creator identity, marks, or exact compositions.
 - Render QC must inspect a contact sheet at 0.5-second intervals for a 15-second proof (30 frames), then fix issues before delivery.
-- Sound remains disabled for the proof unless explicitly approved later.
+- Proof uses original procedural sound effects only; no voiceover or third-party audio.

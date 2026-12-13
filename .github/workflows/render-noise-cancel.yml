@@ -47,7 +47,7 @@ jobs:
         run: python3 scripts/generate_noise_cancel_sfx.py
       - name: Mix effects to -16 LUFS
         run: |
-          ffmpeg -y -i out/noise-cancel-picture.mp4 -i out/noise-cancel-sfx.wav -map 0:v:0 -map 1:a:0 -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -af "loudnorm=I=-16:TP=-1.5:LRA=8:print_format=summary" -t 40 -movflags +faststart out/noise-cancel-40s.mp4
+          ffmpeg -y -i out/noise-cancel-picture.mp4 -i out/noise-cancel-sfx.wav -map 0:v:0 -map 1:a:0 -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -af "loudnorm=I=-16:TP=-1.5:LRA=8:print_format=summary,volume=1.4dB" -t 40 -movflags +faststart out/noise-cancel-40s.mp4
       - name: Probe video and verify loudness
         run: |
           ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,nb_read_frames -show_entries format=duration -of json out/noise-cancel-40s.mp4 > out/ffprobe.json
@@ -65,7 +65,7 @@ jobs:
           assert int(v["nb_read_frames"]) == 1200,v
           assert a["codec_name"] == "aac",a
           assert 39.95 <= duration <= 40.05,duration
-          assert integrated is not None and -17.2 <= integrated <= -14.8,integrated
+          assert integrated is not None and -16.6 <= integrated <= -15.4,integrated
           print({"duration":duration,"frames":v["nb_read_frames"],"integrated_lufs":integrated})
           PY
       - name: Extract 80 frames and create contact sheet

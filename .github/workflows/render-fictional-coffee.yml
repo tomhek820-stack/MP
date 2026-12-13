@@ -1,6 +1,14 @@
 name: MP — Fictional Coffee
 on:
   workflow_call:
+  push:
+    branches:
+      - engine/core
+    paths:
+      - src/FictionalCoffeeVideo.tsx
+      - scripts/generate_fictional_coffee_sfx.py
+      - videos/fictional-coffee/**
+      - .github/workflows/render-fictional-coffee.yml
 permissions:
   contents: read
 jobs:

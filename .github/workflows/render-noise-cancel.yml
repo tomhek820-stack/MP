@@ -1,0 +1,86 @@
+name: MP — Active Noise Cancellation (30s)
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - engine/core
+    paths:
+      - src/NoiseCancelVideo.tsx
+      - src/index.tsx
+      - scripts/generate_noise_cancel_sfx.py
+      - projects/noise-cancel/**
+      - .github/workflows/render-noise-cancel.yml
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install FFmpeg and Pillow
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+      - name: TypeScript and tests
+        run: npm run typecheck && npm test
+      - name: Render 30-second vertical picture
+        run: |
+          mkdir -p out
+          npx remotion render src/index.tsx MPNoiseCancel out/noise-cancel-picture.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p
+      - name: Generate original sound effects
+        run: python3 scripts/generate_noise_cancel_sfx.py
+      - name: Mix effects into final MP4
+        run: |
+          ffmpeg -y -i out/noise-cancel-picture.mp4 -i out/noise-cancel-sfx.wav -map 0:v:0 -map 1:a:0 -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -color_range tv -c:a aac -b:a 160k -af "loudnorm=I=-20:TP=-2:LRA=9" -t 30 -movflags +faststart out/noise-cancel.mp4
+      - name: Probe final video and audio
+        run: |
+          ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,nb_read_frames -show_entries format=duration -of json out/noise-cancel.mp4 > out/ffprobe.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open("out/ffprobe.json"))
+          v=next(s for s in d["streams"] if s.get("codec_type")=="video")
+          a=next(s for s in d["streams"] if s.get("codec_type")=="audio")
+          duration=float(d["format"]["duration"])
+          assert (v["codec_name"],v["width"],v["height"],v["r_frame_rate"],v["pix_fmt"]) == ("h264",1080,1920,"30/1","yuv420p"), v
+          assert int(v["nb_read_frames"]) == 900, v
+          assert a["codec_name"] == "aac", a
+          assert 29.95 <= duration <= 30.05, duration
+          print("PASS",duration,v,a)
+          PY
+      - name: Extract one frame every half second and create contact sheet
+        run: |
+          mkdir -p out/frames
+          ffmpeg -y -i out/noise-cancel.mp4 -vf "fps=2,scale=216:384" -q:v 2 out/frames/frame-%02d.jpg
+          test "$(find out/frames -name 'frame-*.jpg' | wc -l)" -eq 60
+          ffmpeg -y -framerate 1 -pattern_type glob -i 'out/frames/frame-*.jpg' -vf "tile=6x10:padding=12:margin=12:color=0x07111e" -frames:v 1 out/contact-sheet.jpg
+          ffmpeg -y -ss 0.5 -i out/noise-cancel.mp4 -frames:v 1 -q:v 2 out/cover.jpg
+      - name: Check all 60 half-second samples
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageStat
+          from pathlib import Path
+          frames=sorted(Path("out/frames").glob("frame-*.jpg"))
+          assert len(frames)==60, len(frames)
+          for p in frames:
+              im=Image.open(p).convert("RGB")
+              assert im.size==(216,384), (p,im.size)
+              assert max(ImageStat.Stat(im).stddev)>12, (p,ImageStat.Stat(im).stddev)
+          print("PASS: 60 sampled frames checked")
+          PY
+      - name: Upload MP4, cover, contact sheet and frame samples
+        uses: actions/upload-artifact@v4
+        with:
+          name: mp-active-noise-cancellation-30s
+          path: |
+            out/noise-cancel.mp4
+            out/cover.jpg
+            out/contact-sheet.jpg
+            out/frames/
+            out/ffprobe.json
+          retention-days: 14

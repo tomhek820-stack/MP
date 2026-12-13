@@ -6,6 +6,7 @@ on:
       - engine/core
     paths:
       - src/FictionalCoffeeVideo.tsx
+      - qa/production_motion_qa.py
       - scripts/generate_fictional_coffee_sfx.py
       - videos/fictional-coffee/**
       - .github/workflows/render-fictional-coffee.yml
@@ -36,7 +37,11 @@ jobs:
         run: python3 scripts/generate_fictional_coffee_sfx.py
       - name: Mix synchronized sound effects
         run: |
-          ffmpeg -y -i out/fictional-coffee-remotion.mp4 -i out/fictional-coffee-sfx.wav -map 0:v:0 -map 1:a:0 -vf format=yuv420p -c:v libx264 -crf 18 -preset veryfast -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -t 15 -movflags +faststart out/fictional-coffee.mp4
+          ffmpeg -y -i out/fictional-coffee-remotion.mp4 -i out/fictional-coffee-sfx.wav -map 0:v:0 -map 1:a:0 -vf format=yuv420p -c:v libx264 -crf 18 -preset veryfast -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -t 15 -af loudnorm=I=-16:TP=-1.5:LRA=11 -movflags +faststart out/fictional-coffee.mp4
+      - name: Semantic motion and final audio loudness QA
+        run: |
+          python3 qa/production_motion_qa.py --self-test
+          python3 qa/production_motion_qa.py --coffee-source src/FictionalCoffeeVideo.tsx --video out/fictional-coffee.mp4
       - name: Verify vertical 15-second delivery
         run: |
           ffprobe -v error -count_frames -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_read_frames,sample_rate -show_entries format=duration -of json out/fictional-coffee.mp4 > out/fictional-coffee-ffprobe.json

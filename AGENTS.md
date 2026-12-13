@@ -29,3 +29,12 @@
 - Pin direct npm versions. Generate a lockfile before production release.
 - Remotion uses its own license; Three.js is MIT; Blender is GPL. Review transitive licenses and FFmpeg build obligations.
 - Do not use stock footage or unlicensed music. Use original procedural visuals or assets with documented licenses.
+
+
+## Visual direction and delivery lessons (mandatory)
+- Every scene must explain its idea through visible action and imagery, not a static illustration with text laid over it.
+- Give every scene a distinct composition, camera distance, and visual rhythm; carry one meaningful visual element across scene transitions to connect the story.
+- Never place captions or titles over a face, the product, or the scene's primary action.
+- Every claim made by on-screen text must be visibly demonstrated by the artwork and motion in that scene.
+- Before delivery, extract a frame at every whole second, inspect the complete contact sheet, and fix visual defects before publishing the artifact.
+- Treat the contact sheet / storyboard as a required delivery artifact alongside the rendered video.

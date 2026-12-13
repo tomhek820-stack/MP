@@ -7,6 +7,15 @@ D=40.0
 t=np.arange(int(SR*D),dtype=np.float32)/SR
 mix=np.zeros_like(t)
 rng=np.random.default_rng(241213)
+# Very quiet non-musical electronic room tone: filtered air + a faint device hum.
+# This bridges intentional visual beats without turning the effects-only track into music.
+air=rng.normal(0,1,len(t)).astype(np.float32)
+air=np.convolve(air,np.ones(96,dtype=np.float32)/96,mode="same")
+mix += air * 0.018
+mix += np.sin(2*np.pi*72*t).astype(np.float32) * (0.0035 + 0.0015*np.sin(2*np.pi*0.22*t))
+# Sparse micro-interface ticks keep the sound design alive between major events.
+for at in np.arange(0.75, D, 1.35):
+    click(float(at))
 def add(at,dur,signal,gain=0.2):
     start=int(at*SR); end=min(len(mix),start+len(signal))
     if end>start: mix[start:end]+=gain*signal[:end-start]

@@ -6,6 +6,7 @@ on:
       - engine/core
     paths:
       - src/BlueSkyVideo.tsx
+      - qa/production_motion_qa.py
       - .github/workflows/render-blue-sky.yml
 permissions:
   contents: read
@@ -38,7 +39,7 @@ jobs:
         run: python3 scripts/generate_blue_sky_sfx.py
       - name: Mux sound effects and normalize delivery
         run: |
-          ffmpeg -y -i out/blue-sky-remotion.mp4 -i out/blue-sky-sfx.wav -map 0:v:0 -map 1:a:0 -c:v libx264 -vf format=yuv420p -crf 18 -preset veryfast -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -shortest -movflags +faststart out/blue-sky.mp4
+          ffmpeg -y -i out/blue-sky-remotion.mp4 -i out/blue-sky-sfx.wav -map 0:v:0 -map 1:a:0 -c:v libx264 -vf format=yuv420p -crf 18 -preset veryfast -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -shortest -af loudnorm=I=-16:TP=-1.5:LRA=11 -movflags +faststart out/blue-sky.mp4
       - name: Verify vertical 15-second delivery
         run: |
           ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,nb_read_frames -show_entries format=duration -of json out/blue-sky.mp4 > out/blue-sky-ffprobe.json
@@ -54,6 +55,8 @@ jobs:
           assert 14.95<=duration<=15.1,duration
           print("VERTICAL_15S_AUDIO_QC_PASS",duration,v,a)
           PY
+      - name: Final audio loudness QA
+        run: python3 qa/production_motion_qa.py --video out/blue-sky.mp4
       - name: Blue Sky motion, typography and audio QA
         run: python3 qa/blue_sky_qa.py out/blue-sky.mp4
       - uses: actions/upload-artifact@v4

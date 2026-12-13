@@ -3,7 +3,7 @@
   "width": 1080,
   "height": 1920,
   "durationInFrames": 450,
-  "audio": "none",
+  "audio": "original_sfx_only",
   "identity": {
     "background": "#050914",
     "blue": "#278BFF",

@@ -25,6 +25,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Install FFmpeg and Pillow
         run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil
+      - name: Fetch and verify licensed visual assets
+        run: python3 scripts/fetch_noise_cancel_assets.py
       - name: Ensure Remotion browser
         run: npx remotion browser ensure
       - name: TypeScript and tests

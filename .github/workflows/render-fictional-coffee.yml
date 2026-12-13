@@ -24,7 +24,7 @@ jobs:
       - name: Install Remotion dependencies
         run: npm install --no-audit --no-fund
       - name: Install FFmpeg verification tools
-        run: ffmpeg -version >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+        run: ffmpeg -version
       - name: Prepare browser
         run: npx remotion browser ensure
       - name: Validate TypeScript and tests

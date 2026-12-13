@@ -9,25 +9,26 @@
     "durationInFrames": 900,
     "audio": "original_sfx_only"
   },
-  "message": "الإلغاء النشط للضوضاء يرصد الصوت المحيط بميكروفونات، ثم يولد إشارة معاكسة في الطور لتقليل المحصلة عند الأذن. التقنية فعالة خصوصاً مع الضوضاء المستمرة منخفضة التردد، لكنها لا تحقق صمتاً مثالياً.",
+  "message": "الإلغاء النشط للضوضاء يرصد الصوت المحيط بميكروفونات، ثم يولد إشارة معاكسة في الطور لتقليل المحصلة قرب الأذن. التقنية فعالة خصوصاً مع الضوضاء المستمرة منخفضة التردد، لكنها لا تحقق صمتاً مثالياً.",
   "artDirection": {
-    "visualPrinciple": "Realistic 3D-rendered headphone imagery is the recurring visual subject in every scene. Scientific waveforms and callouts are attached to the product action, never substituted for the product.",
+    "visualPrinciple": "The licensed 3D headphone render is the continuous hero object. Motion overlays explain cause and effect around it; the render is not presented as a real-time 3D model or an exact internal teardown.",
     "sceneGrammar": [
-      "مشهد افتتاحي: نموذج سماعة ثلاثي الأبعاد تحيط به موجات ضوضاء متحركة",
-      "لقطة استشعار: تقريب إلى كوب السماعة مع نقطة ميكروفون ومسار إشارة",
-      "مقارنة الطور: مرجع تشريحي عام لمكبر الصوت مع موجتين متعاكستين",
-      "التداخل: موجتان تلتقيان عند السماعة ثم تظهر المحصلة منخفضة السعة",
-      "الحدود: استمرار نموذج السماعة مع تمييز الضوضاء المستمرة عن الأصوات المفاجئة"
+      "افتتاحية: موجات ضوضاء متحركة تعبر الكادر وتطوّق صورة السماعة مع دفع كاميرا واضح",
+      "استشعار: اقتراب بصري من كوب السماعة، مع نقطة استشعار توضيحية ومسار إشارة متحرك؛ لا ندعي تحديد موضع ميكروفون في طراز بعينه",
+      "معالجة: عرض متزامن للموجة الأصلية والموجة المعاكسة مع إظهار فرق الطور 180 درجة",
+      "تداخل: ربط الموجتين بمنطقة الأذن ثم إظهار محصلة أقل سعة",
+      "حدود التقنية: مقارنة الضوضاء المستمرة بالأصوات المفاجئة مع بقاء السماعة عنصراً رئيسياً"
     ],
-    "motion": "تحريك النموذج الحقيقي كعنصر رئيسي عبر لقطات وتقريبات وانتقالات؛ تتحرك الإشارات من البيئة إلى الحساس ثم تعود كموجة مضادة. لا تستخدم الأصول كزينة أو كصورة ختامية ثابتة.",
+    "motion": "تغيير حجم وموقع وزاوية صورة السماعة بين اللقطات، تحريك موجات وإشارات ومسارات ضوئية، وإظهار مراحل الاستشعار والمعالجة والتداخل بترتيب سببي. الأصل PNG وليس ملف GLB؛ لذلك لا ندعي دوراناً حقيقياً ثلاثي الأبعاد أو تفكيكاً داخلياً.",
     "sound": "مؤثرات أصلية مولدة محلياً بسكربت Python، دون موسيقى أو تعليق صوتي.",
-    "typography": "عربية RTL واضحة، Cairo عند توفر الخط، نصوص كبيرة عالية التباين.",
-    "assetPolicy": "Use Mint CC0 realistic 3D headphone render throughout all five scenes and the Wikimedia CC BY-SA 4.0 speaker-parts SVG only as a generic driver anatomy reference. Never claim it is the exact internal construction of the pictured headset."
+    "typography": "عربية RTL واضحة، عناوين كبيرة، وتقليل ازدحام النصوص الثانوية.",
+    "assetPolicy": "Mint headphone render CC0 1.0. Wikimedia speaker-parts SVG remains documented as a generic reference only and is not presented as a specific headset teardown."
   },
   "editorialNotes": [
     "لا تصف النتيجة بأنها صمت كامل.",
     "الإلغاء النشط يختلف عن العزل السلبي بمواد الوسادات.",
-    "الأداء يعتمد على التردد والملاءمة والتوقيت."
+    "الأداء يعتمد على التردد والملاءمة والتوقيت.",
+    "موضع الميكروفونات يختلف حسب طراز السماعة؛ العلامة البصرية في الفيديو توضيحية."
   ],
   "status": "production"
-}\n
+}

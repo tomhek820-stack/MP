@@ -31,7 +31,7 @@ const SyncScene:React.FC<{scene:Scene}> = ({scene}) => {
   </div>
   <KConnector x1={540} y1={1020} x2={540} y2={1100}/>
   <div style={{position:"absolute",top:1110,left:0,right:0,display:"flex",justifyContent:"center"}}><KGlass title="سحابة المزامنة" detail="تنقل التغييرات إلى الأجهزة المرتبطة" icon="☁" width={760}/></div>
-  <div style={{position:"absolute",top:1370,left:100,right:100,height:8,borderRadius:9,background:"#17314A",overflow:"hidden"}}><div style={{height:"100%",width:`${p*100}%`,background:"linear-gradient(90deg,#278BFF,#48E7FF)",boxShadow:"0 0 20px #48E7FF"}}/></div>
+  <div style={{position:"absolute",top:1320,left:100,right:100,height:8,borderRadius:9,background:"#17314A",overflow:"hidden"}}><div style={{height:"100%",width:`${p*100}%`,background:"linear-gradient(90deg,#278BFF,#48E7FF)",boxShadow:"0 0 20px #48E7FF"}}/></div>
   <KCaptions words={scene.caption} startFrame={0} framesPerWord={18}/>
   <KProgress steps={["تعديل","مزامنة","أجهزة"]} active={Math.min(2,Math.floor(f/30))}/>
  </KitStage>;

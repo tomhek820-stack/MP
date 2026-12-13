@@ -1,12 +1,21 @@
-from hashlib import sha1
 from pathlib import Path
 from urllib.request import Request, urlopen
+from io import BytesIO
+import xml.etree.ElementTree as ET
+from PIL import Image
 
 ASSETS = [
     {
-        "path": "public/assets/noise-cancel/aurvana-anc-headset.jpg",
-        "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Aurvana_ANC_Headset.jpg",
-        "sha1": "b7d3051349caa96b858ecfc88c4f234eb764e418",
+        "path": "public/assets/noise-cancel/over-ear-headphones.png",
+        "url": "https://mint.gg/free-3d-models/png/over-ear-headphones.png?v=2026-12-02",
+        "kind": "png",
+        "minimum_bytes": 100_000,
+    },
+    {
+        "path": "public/assets/noise-cancel/speaker-parts.svg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Speaker_parts.svg",
+        "kind": "svg",
+        "sha1": "948519ee03c6cb52abdce715c6f47f8a76f7e27b",
     },
 ]
 
@@ -16,8 +25,21 @@ for asset in ASSETS:
     request = Request(asset["url"], headers={"User-Agent": "MP-Video-Renderer/1.0"})
     with urlopen(request, timeout=30) as response:
         data = response.read()
-    digest = sha1(data).hexdigest()
-    if digest != asset["sha1"]:
-        raise SystemExit(f"Checksum mismatch for {target}: {digest}")
+    if asset["kind"] == "png":
+        if len(data) < asset["minimum_bytes"]:
+            raise SystemExit(f"Unexpectedly small image: {target} ({len(data)} bytes)")
+        image = Image.open(BytesIO(data))
+        image.verify()
+        image = Image.open(BytesIO(data))
+        if image.format != "PNG" or image.size != (1200, 1200) or image.mode != "RGBA":
+            raise SystemExit(f"Unexpected 3D render properties for {target}: {image.format}, {image.size}, {image.mode}")
+    else:
+        from hashlib import sha1
+        digest = sha1(data).hexdigest()
+        if digest != asset["sha1"]:
+            raise SystemExit(f"Checksum mismatch for {target}: {digest}")
+        root = ET.fromstring(data)
+        if not root.tag.endswith("svg"):
+            raise SystemExit(f"Invalid SVG asset: {target}")
     target.write_bytes(data)
-    print(f"Fetched and verified {target} ({len(data)} bytes, sha1={digest})")
+    print(f"Fetched and verified {target} ({len(data)} bytes)")

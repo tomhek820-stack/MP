@@ -1,0 +1,74 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>
+body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#04112b;font-family:'DejaVu Sans',sans-serif}
+svg{display:block;direction:rtl;font-family:'DejaVu Sans'}
+</style><svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg><script>
+const Y='#ffd21f',C='#45c8ff',O='#ff8a3d',W='#f4f8ff';
+const cl=x=>Math.max(0,Math.min(1,x)), io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const p=(t,a,d=.5)=>cl((t-a)/d);
+const g=(o,tx=0,ty=0,sc=1,body='')=>`<g opacity="${cl(o)}" transform="translate(${tx} ${ty}) scale(${sc})">${body}</g>`;
+const txt=(x,y,s,sz,fill=W,extra='')=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${fill}" font-weight="bold" text-anchor="middle" direction="rtl" ${extra}>${s}</text>`;
+const card=(x,y,w,h,stroke=C)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="30" fill="url(#glass)" stroke="${stroke}" stroke-opacity=".7" stroke-width="3"/>`;
+
+function caption(t,s,a,b){if(t<a||t>=b)return'';const w=s.split(' '),k=Math.min(w.length-1,Math.floor((t-a)/((b-a-.9)/w.length)));
+ const h=w.map((x,i)=>`<span style="padding:2px 9px;border-radius:14px;${i==k?`background:${Y};color:#06122e`:`color:${i<k?W:'#8ba0cc'}`}">${x}</span>`).join(' ');
+ return `<foreignObject x="90" y="1350" width="820" height="200"><div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" style="text-align:center;font:bold 42px/1.75 'DejaVu Sans'"><span style="display:inline-block;background:#020a1ce0;border-radius:24px;padding:10px 18px">${h}</span></div></foreignObject>`}
+const R=(x,y,w,h,f,r=24,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const pin=(x,y,s,c=Y)=>`<g transform="translate(${x} ${y}) scale(${Math.max(0,s)})"><path d="M0 0C-12-30-50-55-50-92A50 50 0 1 1 50-92C50-55 12-30 0 0Z" fill="${c}"/><circle cy="-92" r="19" fill="#06122e"/></g>`;
+function photo(){return `${R(-280,-250,560,500,'#f4f8ff',34)}<g>${R(-256,-226,512,400,'url(#sky)',18)}<circle cx="150" cy="-140" r="46" fill="#ffd978"/>
+ <path d="M-256 90Q-90 10 60 80T256 60V174H-256Z" fill="#3e8b63"/>${R(-140,-30,220,150,'#f2d7b0',6)}<path d="M-170-20L-30-140L110-20Z" fill="#c0563f"/>${R(-60,40,60,80,'#6b4130',6)}${R(-118,5,48,48,'#8fd0f5',6)}${R(20,5,42,48,'#8fd0f5',6)}
+ <path d="M150 120V10" stroke="#5b3b25" stroke-width="16"/><circle cx="150" cy="0" r="56" fill="#2f7650"/></g>${txt(0,222,'صورة من أمام البيت',34,'#16305c')}`}
+function map(x,y,w,h){let o=R(x,y,w,h,'#0d2a55',28,'stroke="#45c8ff" stroke-opacity=".6" stroke-width="3"');
+ for(let i=1;i<5;i++)o+=`<path d="M${x+i*w/5} ${y+10}l${i%2?30:-30} ${h-20}" stroke="#2d5590" stroke-width="10"/>`;
+ for(let i=1;i<3;i++)o+=`<path d="M${x+10} ${y+i*h/3}l${w-20} ${i%2?-26:22}" stroke="#2d5590" stroke-width="14"/>`;return o}
+function phone(body){return `${R(210,540,580,790,'#0a1122',76,'stroke="#8fa9da" stroke-width="7"')}${R(232,562,536,746,'#eef3fc',56)}${R(420,578,160,38,'#050a14',19)}${body}`}
+const tap=(x,y,t,a)=>{const q=p(t,a,.6);return q>0&&q<1?`<circle cx="${x}" cy="${y}" r="${25+75*q}" fill="#ffd21f" opacity="${.55*(1-q)}"/>`:''};
+const row=(y,label,on,extra='')=>`${R(256,y,488,96,on?'#fff3c2':'#ffffff',22,on?`stroke="${Y}" stroke-width="6"`:'')}<text x="716" y="${y+61}" font-size="32" font-weight="bold" fill="#10213f" direction="rtl" text-anchor="start">${label}</text>${extra}`;
+const scenes=[
+ [0,6,'صورة واحدة','قد تكشف بيتك','الصورة التي ترسلها قد تحمل معها مكان التقاطها',t=>{
+   const i=back(p(t,.05,.7)),up=io(p(t,2.6,.8));let o=g(1,500,900-170*up,(.6+.4*i)*(1-.2*up),`<g transform="rotate(${-4+Math.sin(t*1.6)*1.5})">${photo()}</g>`);
+   const s=p(t,1.2,1.4);if(s>0&&s<1)o+=R(210,650+500*s,580,10,C,5,'opacity=".9"')+R(210,590+500*s,580,60,C,0,'opacity=".14"');
+   const m=back(p(t,2.9,.6));o+=g(p(t,2.9,.3),0,(1-m)*300,1,map(150,990,700,310)+pin(500,1195,back(p(t,3.6,.5))));
+   for(let j=0;j<2;j++){const f=(t*1.1+j/2)%1;if(t>3.9)o+=`<ellipse cx="500" cy="1195" rx="${140*f}" ry="${50*f}" fill="none" stroke="${Y}" stroke-width="5" opacity="${1-f}"/>`}return o}],
+ [6,12.5,'داخل الملف','بيانات مخفية','قد تحفظ الكاميرا التاريخ ونوع الهاتف وموقع التصوير',t=>{
+   let o=g(1,500,700,.55,photo());
+   o+=`<path d="M500 850V920" stroke="${Y}" stroke-width="8" stroke-dasharray="14 12" stroke-dashoffset="${-t*50}"/>`;
+   [['التاريخ','12 ديسمبر · 4:20 م',.6],['الجهاز','نوع الهاتف والكاميرا',1.3],['الموقع','24.7136 , 46.6753',2.2]].forEach(([k,v,a],j)=>{
+     const i=back(p(t,a,.55)),y=930+j*128,hot=j==2&&t>3;
+     o+=g(p(t,a,.2),(1-i)*-500,0,1,card(130,y,740,108,hot?Y:C)+`<text x="830" y="${y+68}" font-size="38" font-weight="bold" fill="${hot?Y:C}" direction="rtl" text-anchor="start">${k}</text><text x="170" y="${y+68}" font-size="32" font-weight="bold" fill="#f4f8ff" direction="${j==2?'ltr':'rtl'}" text-anchor="${j==2?'start':'end'}">${v}</text>`)});
+   return o+g(p(t,3.2,.3),0,0,1,txt(500,1330,'إحداثيات توضيحية',26,'#8ba0cc'))}],
+ [12.5,18,'متى ينتقل','الموقع معك؟','منصات كثيرة تحذفه لكن لا تعتمد على ذلك',t=>{
+   const a=back(p(t,.2,.6)),b=back(p(t,1.6,.6));let o='';
+   o+=g(p(t,.2,.25),(1-a)*600,0,1,card(130,590,740,310,O)+txt(500,660,'ترسل الملف الأصلي',42,O)+g(1,330,752,.26,photo())+pin(690,850,1,O)+txt(500,875,'الموقع قد يذهب معه',34));
+   o+=g(p(t,1.6,.25),(1-b)*-600,0,1,card(130,940,740,310,C)+txt(500,1010,'تنشر في منصة',42,C)+g(1,330,1102,.26,photo())+pin(690,1190,1-.6*io(p(t,2.8,1)),'#6d85b8')+txt(500,1225,'قد تحذفه المنصة… وقد لا تفعل',32));
+   const f=p(t,.9,1.4);if(f>0&&f<1)o+=`<circle cx="${400+260*f}" cy="780" r="14" fill="${Y}"/>`;return o}],
+ [18,25.5,'قبل المشاركة','أطفئ الموقع','في آيفون اضغط مشاركة ثم خيارات ثم أطفئ الموقع',t=>{
+   const sheet=io(p(t,.9,.6)),opt=io(p(t,2.6,.5)),off=io(p(t,4.3,.35));let body=g(1-opt,500,850,.68,photo());
+   body+=R(440,1180,120,92,'#2f7cf6',28)+txt(500,1240,'مشاركة',30,'#fff');
+   body+=g(1-opt,0,(1-sheet)*520,1,sheet>0?R(232,990,536,318,'#dbe4f5',44)+txt(500,1050,'صورة واحدة محددة',30,'#10213f')+row(1085,'خيارات',t>2)+row(1200,'إرسال',false):'');
+   if(opt>0){const sx=288+off*0;body+=g(opt,(1-opt)*-120,0,1,R(232,630,536,678,'#dbe4f5',40)+txt(500,710,'خيارات المشاركة',38,'#10213f')+row(770,'الموقع',true,R(286,792,104,52,off>.5?'#9aa8c4':'#2fbf6b',26)+`<circle cx="${364-52*off}" cy="818" r="22" fill="#fff"/>`)+txt(500,940,off>.5?'لن يُرسل الموقع':'الموقع سيُرسل مع الصورة',32,off>.5?'#147a45':'#b4442a'))}
+   let o=g(1,0,(1-back(p(t,0,.6)))*600,1,phone(body));o+=tap(500,1225,t,.6)+tap(620,1133,t,2.1)+tap(338,818,t,4.1);
+   const ok=back(p(t,4.9,.5));return o+g(p(t,4.9,.2),500,1100,ok,R(-200,-55,400,110,'#4dffa6',55)+txt(0,15,'✓ شاركها الآن',40,'#05251a'))}],
+ [25.5,32,'أوقفه','من الأصل','ومن الإعدادات تمنع الكاميرا من تسجيل موقعك',t=>{
+   const step=Math.min(3,Math.floor(p(t,.6,4)*4));const names=['الخصوصية والأمن','خدمات الموقع','الكاميرا','أبداً'];
+   let body=txt(500,690,'الإعدادات',44,'#10213f');
+   names.forEach((n,j)=>{const i=back(p(t,.2+j*.18,.45));body+=g(p(t,.2+j*.18,.2),(1-i)*300,0,1,row(730+j*128,(j+1)+'. '+n,t>.6&&j==step,t>.6&&j<step?txt(300,792+j*128,'✓',40,'#147a45'):''))});
+   body+=txt(500,1285,'في أندرويد: من إعدادات الكاميرا',26,'#44567c');
+   let o=phone(body);if(t>.6)o+=tap(500,778+step*128,t,.6+step);return o}],
+ [32,38,'وانتبه','لما في الصورة','اللوحات والمعالم في الصورة قد تكشف مكانك أيضاً',t=>{
+   const z=back(p(t,.1,.6));let o=g(1,500,830,(.7+.3*z),photo()+R(-236,70,150,66,'#fff',8)+txt(-161,113,'حي ١٢',30,'#16305c'));
+   const k=io(p(t,.9,1)),mx=620-280*k,my=740+195*k;
+   o+=g(p(t,.8,.2),mx,my,1,`<circle r="100" fill="#9fdcff" fill-opacity=".14" stroke="${Y}" stroke-width="14"/><path d="M72 72L140 140" stroke="${Y}" stroke-width="26" stroke-linecap="round"/>`);
+   [['احفظ المقطع',290,2.6],['شاركه مع أهلك',710,3.1]].forEach(([n,x,a])=>{o+=g(p(t,a,.2),x,1215,back(p(t,a,.5)),R(-190,-60,380,120,Y,60)+txt(0,14,n,36,'#06122e'))});return o}]];
+window.render=t=>{
+ let o=`<defs><radialGradient id="bg" cx="50%" cy="48%" r="65%"><stop offset="0" stop-color="#123b7a"/><stop offset="1" stop-color="#030c22"/></radialGradient><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb4ee"/><stop offset="1" stop-color="#cdeefc"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b4282" stop-opacity=".94"/><stop offset="1" stop-color="#0a1d45" stop-opacity=".94"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#bg)"/>`;
+ for(let i=0;i<70;i++){const x=(i*397)%1080,y=(((i*761)%1920)-t*(12+i%5*7)+3840)%1920;o+=`<circle cx="${x}" cy="${y}" r="${1.5+i%3}" fill="#9ccfff" opacity="${.12+.2*Math.abs(Math.sin(t+i))}"/>`}
+ scenes.forEach(([a,b,l1,l2,cap,draw],n)=>{
+  o+=R(130+(5-n)*125,120,112,10,'#24406f',5)+R(130+(5-n)*125+112*(1-cl((t-a)/(b-a))),120,112*cl((t-a)/(b-a)),10,Y,5);
+  if(t<a||t>=b)return;const x=t-a,i=io(p(x,0,.4)),q=io(p(t,b-.35,.35))*(n<5);
+  const u=io(p(x,.35,.6));
+  o+=g(i*(1-q),q*500-(1-i)*260,0,1,txt(500,310,l1,58)+txt(500,430,l2,88,Y)+(u?`<path d="M780 470Q500 494 ${780-560*u} 472" fill="none" stroke="${Y}" stroke-width="10" stroke-linecap="round"/>`:'')+draw(x))+caption(t,cap,a,b);
+ });
+ o+=R(330,160,340,60,Y,30)+txt(500,202,'أبو محمد تك',30,'#06122e');
+ document.getElementById('s').innerHTML=o;};
+</script></html>

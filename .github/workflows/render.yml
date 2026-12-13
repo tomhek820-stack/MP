@@ -9,6 +9,7 @@ on:
         default: gps-location
         options:
           - gps-location
+          - photo-location
           - three-ai-tools
           - luxury-gold
           - motion-showcase
@@ -23,6 +24,38 @@ jobs:
   gps-location:
     if: inputs.video == 'gps-location'
     uses: ./.github/workflows/gps-render.yml
+  photo-location:
+    if: inputs.video == 'photo-location'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout engine/core
+        uses: actions/checkout@v4
+        with:
+          ref: engine/core
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install ffmpeg and DejaVu fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu
+      - name: Install numpy and Playwright
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy playwright
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Render photo-location
+        run: python reference/photo/photo-make.py
+      - name: Upload photo-location artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: photo-location
+          path: reference/photo/out/
+          if-no-files-found: error
+          retention-days: 14
   three-ai-tools:
     if: inputs.video == 'three-ai-tools'
     uses: ./.github/workflows/render-three-ai-tools.yml

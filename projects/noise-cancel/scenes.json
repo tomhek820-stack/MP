@@ -1,60 +1,17 @@
 {
-  "fps": 30,
-  "width": 1080,
-  "height": 1920,
-  "durationInFrames": 900,
-  "audio": "original_sfx_only",
-  "identity": {
-    "channel": "أبو محمد تك",
-    "background": "#050914",
-    "palette": ["#398BFF", "#54E8FF", "#FFB86B", "#FF6C82"],
-    "font": "Cairo, Arial, sans-serif"
-  },
-  "scenes": [
-    {
-      "id": "noise",
-      "start": 0,
-      "duration": 180,
-      "viewerMustUnderstand": "الضوضاء المحيطة تصل للأذن كموجات متداخلة حول سماعة مألوفة",
-      "visualGrammar": "صورة سماعة ثلاثية الأبعاد مرخّصة كعنصر رئيسي، وموجات ضوضاء كبيرة تعبر الكادر",
-      "action": "دفع بصري للكاميرا عبر تكبير وتحريك السماعة، مع موجات وجسيمات تتحرك نحوها",
-      "why": "خطاف بصري يربط مشكلة يومية بجهاز حقيقي بدلاً من لوحة ثابتة"
-    },
-    {
-      "id": "mic",
-      "start": 180,
-      "duration": 180,
-      "viewerMustUnderstand": "ميكروفونات السماعة ترصد الصوت المحيط قبل المعالجة",
-      "visualGrammar": "لقطة مقربة لكوب السماعة مع نقطة استشعار ومسار إشارة وعلامة توضيحية",
-      "action": "تحرك مسار ضوئي من موجة الضوضاء إلى نقطة الاستشعار ثم باتجاه المعالجة",
-      "why": "شرح وظيفة الاستشعار مع تجنب الادعاء بأن موضع الميكروفون الظاهر مطابق لكل طراز"
-    },
-    {
-      "id": "invert",
-      "start": 360,
-      "duration": 180,
-      "viewerMustUnderstand": "المعالج يولد موجة معاكسة في الطور",
-      "visualGrammar": "مقارنة متزامنة بين موجة أصلية برتقالية وموجة معاكسة سماوية على محورين واضحين",
-      "action": "تتحول الإشارة الثانية تدريجياً إلى فرق طور 180 درجة مع حركة طور مستمرة",
-      "why": "توضيح المبدأ الفيزيائي بصرياً دون إظهار مخطط داخلي غير موثق للسماعة"
-    },
-    {
-      "id": "cancel",
-      "start": 540,
-      "duration": 180,
-      "viewerMustUnderstand": "التداخل الهدام يخفض المحصلة الصوتية قرب الأذن",
-      "visualGrammar": "السماعة تربط الموجتين بمنطقة الأذن، ثم تظهر موجة محصلة أصغر",
-      "action": "تتحرك الموجات في طبقات متعاقبة وتنخفض سعة المحصلة تدريجياً",
-      "why": "إظهار النتيجة السببية مع التأكيد أن الإلغاء محلي وليس صمتاً في المكان كله"
-    },
-    {
-      "id": "limits",
-      "start": 720,
-      "duration": 180,
-      "viewerMustUnderstand": "الإلغاء النشط أكثر فاعلية مع الضوضاء المستمرة وأقل فاعلية مع الأصوات المفاجئة",
-      "visualGrammar": "السماعة مع لوحتين متحركتين تقارنان موجة مستمرة بنبضات مفاجئة",
-      "action": "تخفت الموجة المستمرة وتبقى النبضات الحادة ظاهرة، ثم تظهر هوية القناة",
-      "why": "خاتمة دقيقة علمياً لا تعد بصمت مطلق"
-    }
-  ]
+ "fps":30,"width":1080,"height":1920,"durationInFrames":1200,"durationSeconds":40,
+ "reference":"reference/noise-sample-scene.html",
+ "timeline":[
+  {"id":"reference-hook","start":0,"duration":4,"mustUnderstand":"Environmental noise surrounds the headset","motion":"Large orange waves, moving headset, source cards and brief impact"},
+  {"id":"reference-microphone","start":4,"duration":4,"mustUnderstand":"The microphone detects the surrounding sound","motion":"Camera push, focus brackets, expanding pickup rings, dashed signal path and waveform card"},
+  {"id":"reference-phase","start":8,"duration":4,"mustUnderstand":"An opposite-phase signal reduces the resultant","motion":"Stacked orange and cyan wave cards converge into a green reduced resultant"},
+  {"id":"frequency-response","start":12,"duration":4,"mustUnderstand":"Steady low frequencies are easier to cancel than abrupt high-frequency transients","motion":"Two separate animated waveform panels with distinct frequencies"},
+  {"id":"adaptive-control","start":16,"duration":4,"mustUnderstand":"The system continuously monitors and updates its signal","motion":"Animated monitoring path, pulse rings and a changing inverse waveform"},
+  {"id":"passive-isolation","start":20,"duration":4,"mustUnderstand":"Ear pads provide passive isolation in addition to ANC","motion":"Layered cushion cross-section and incoming sound attenuation"},
+  {"id":"local-cancellation","start":24,"duration":4,"mustUnderstand":"Cancellation is localized around the listener's ear","motion":"Headset-centered expanding field and localized listening-zone marker"},
+  {"id":"fit-and-leakage","start":28,"duration":4,"mustUnderstand":"A poor seal lets sound leak and weakens perceived performance","motion":"Layered ear-pad cross-section, leak paths close as the seal improves"},
+  {"id":"limits-and-ending","start":32,"duration":8,"mustUnderstand":"ANC is not perfect; close with an accurate promise and channel identity","motion":"Contrast steady rumble with abrupt transients, then a restrained branded resolution"}
+ ],
+ "audio":{"voiceover":false,"music":false,"sfx":"original locally synthesized effects, synced to scene events","targetIntegratedLoudnessLUFS":-16,"truePeakTargetDBTP":-1.5},
+ "qa":{"frameSamples":80,"sampleRateFPS":2,"expectedVideoFrames":1200,"expectedAudioDurationSeconds":40,"expectedIntegratedLoudnessRangeLUFS":[-17.2,-14.8]}
 }

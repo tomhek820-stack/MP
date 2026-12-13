@@ -80,7 +80,7 @@ const SceneContent:React.FC<{scene:Scene}> = ({scene}) => {
   case "delete": return <DeleteScene scene={scene}/>;
   case "backup": return <BackupScene scene={scene}/>;
   case "close": return <CloseScene scene={scene}/>;
-  default: return <KitStage seed={1}><KTitle eyebrow="معلومة تقنية مهمة" before={scene.title} highlight={scene.highlight} top={220}/><div style={{position:"absolute",top:650,left:0,right:0,display:"flex",justifyContent:"center"}}><KPhone app="CLOUD SYNC" title="ملفاتك على أجهزتك" rows={["هاتفك","حاسوبك","جهازك اللوحي"]}/></div><KGlass title="مزامنة ≠ نسخة احتياطية" detail="وظيفتان مختلفتان تماماً" icon="☁" width={780}/><KCaptions words={scene.caption} framesPerWord={18}/><KProgress steps={["المزامنة","الخطر","الحماية"]} active={0}/></KitStage>;
+  default: return <KitStage seed={1}><KTitle eyebrow="معلومة تقنية مهمة" before={scene.title} highlight={scene.highlight} top={220}/><div style={{position:"absolute",top:650,left:0,right:0,display:"flex",justifyContent:"center"}}><KPhone app="CLOUD SYNC" title="ملفاتك على أجهزتك" rows={["هاتفك","حاسوبك","جهازك اللوحي"]}/></div><div style={{position:"absolute",top:1290,left:0,right:0,display:"flex",justifyContent:"center"}}><KGlass title="مزامنة ≠ نسخة احتياطية" detail="وظيفتان مختلفتان تماماً" icon="☁" width={780}/></div><KCaptions words={scene.caption} framesPerWord={18}/><KProgress steps={["المزامنة","الخطر","الحماية"]} active={0}/></KitStage>;
  }
 };
 const SceneView:React.FC<{scene:Scene}> = ({scene}) => {

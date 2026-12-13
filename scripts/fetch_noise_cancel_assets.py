@@ -33,6 +33,18 @@ for asset in ASSETS:
         image = Image.open(BytesIO(data))
         if image.format != "PNG" or image.size != (1200, 1200) or image.mode != "RGBA":
             raise SystemExit(f"Unexpected 3D render properties for {target}: {image.format}, {image.size}, {image.mode}")
+        bounds = image.getchannel("A").getbbox()
+        if not bounds:
+            raise SystemExit(f"3D render has no visible pixels: {target}")
+        subject = image.crop(bounds)
+        side = max(subject.size)
+        padding = max(12, round(side * 0.055))
+        canvas = Image.new("RGBA", (side + padding * 2, side + padding * 2), (0, 0, 0, 0))
+        canvas.alpha_composite(subject, ((canvas.width - subject.width) // 2, (canvas.height - subject.height) // 2))
+        canvas = canvas.resize((1200, 1200), Image.Resampling.LANCZOS)
+        output = BytesIO()
+        canvas.save(output, format="PNG", optimize=True)
+        data = output.getvalue()
     else:
         from hashlib import sha1
         digest = sha1(data).hexdigest()

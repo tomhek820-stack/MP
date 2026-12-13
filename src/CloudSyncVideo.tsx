@@ -1,6 +1,6 @@
 import React from "react";
 import {AbsoluteFill,Sequence,useCurrentFrame,interpolate} from "remotion";
-import {KitStage,KTitle,KCaptions,KProgress,KConnector,KFocus,KZoom,KBeforeAfter,KWarning,KEnding} from "./kit/ProductionKit";
+import {KitStage,KTitle,KCaptions,KProgress,KFocus,KWarning,KEnding} from "./kit/ProductionKit";
 import sceneData from "../projects/kit-proof/scenes.json";
 
 type Scene={id:string;start:number;duration:number;kind:string;title:string;highlight:string;caption:string[];event:string};
@@ -134,7 +134,6 @@ const BackupScene:React.FC<{scene:Scene}> = ({scene})=>{
    <div style={{fontSize:26,fontWeight:900,color:cyan}}>نسخة مستقلة = فرصة للرجوع</div>
    <div style={{fontSize:19,color:"#B9D0E4",marginTop:9}}>احتفظ بإصدارات متعددة، ولا تجعل النسخة الاحتياطية متصلة بمسار الحذف نفسه.</div>
   </div>
-  <KZoom label="نقطة استعادة"/>
   <KCaptions words={scene.caption} framesPerWord={18}/>
   <KProgress steps={["حفظ إصدار","اختيار تاريخ","استعادة"]} active={Math.min(2,Math.floor(f/27))}/>
  </KitStage>;

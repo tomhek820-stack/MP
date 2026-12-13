@@ -32,6 +32,28 @@
         "espresso-pour|liquid-ribbon|dark-stone-bar",
         "brand-moment|product-dolly-out|amber-window-table"
       ]
+    },
+    {
+      "name": "nfc-payment",
+      "type": "technical-payment-explainer",
+      "composition": "MPNFCPayment",
+      "backgroundFingerprint": "dark-product-studio|reflective-metal|cyan-near-field-glow",
+      "motionSequence": [
+        "tap-punch",
+        "wave-iris",
+        "card-flip",
+        "lock-shutter",
+        "data-rail",
+        "approval-bloom"
+      ],
+      "sceneSignatures": [
+        "phone-pos-product-pair|contact-gap|low-angle-studio",
+        "nfc-air-gap|concentric-field|macro-crop",
+        "pan-to-device-token|rotating-card|silver-cyan-stage",
+        "authentication-lock|dynamic-cryptogram|split-security-panels",
+        "token-authorization-rail|network-issuer|return-response",
+        "terminal-approved|radial-green-confirmation|product-close"
+      ]
     }
   ],
   "similarityPolicy": {

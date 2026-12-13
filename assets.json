@@ -3,13 +3,20 @@
   "sourceRepository": "https://github.com/tomhek820-stack/fdhl",
   "sourceBranch": "main",
   "sourceCommit": "c7bbf7684191593d91d13afbb12b002f2da16e80",
-  "copiedAssets": [],
+  "copiedAssets": [
+    "public/assets/nfc/icons/smartphone.svg",
+    "public/assets/nfc/icons/credit-card.svg",
+    "public/assets/nfc/icons/lock-keyhole.svg",
+    "public/assets/nfc/icons/shield-check.svg",
+    "public/assets/nfc/icons/landmark.svg",
+    "public/assets/nfc/icons/network.svg"
+  ],
   "reviewedSources": [
     "catalog/motion__remotion-dev__remotion.txt",
     "catalog/motion__animate-css__animate.css.txt",
     "catalog/motion__greensock__GSAP.txt"
   ],
-  "rationale": "Noise-cancel scenes use licensed, realistic 3D-rendered product imagery and a speaker-driver anatomy reference throughout the explanation, not as an end-card decoration. Mint headphone render is CC0; Wikimedia speaker-parts SVG is CC BY-SA 4.0 and is explicitly a generic driver anatomy reference, not a manufacturer-specific ANC teardown.",
+  "rationale": "Noise-cancel scenes use licensed, realistic 3D-rendered product imagery and a speaker-driver anatomy reference throughout the explanation, not as an end-card decoration. Mint headphone render is CC0; Wikimedia speaker-parts SVG is CC BY-SA 4.0 and is explicitly a generic driver anatomy reference, not a manufacturer-specific ANC teardown. NFC payment explainer uses six unmodified Lucide SVG icons copied from fdhl under ISC; per-video attribution and license notice are in videos/nfc-payment/assets.json and LICENSES-lucide.txt.",
   "visualAssets": [
     {
       "id": "over-ear-headphones-3d-render",
@@ -33,6 +40,66 @@
       "sha1": "948519ee03c6cb52abdce715c6f47f8a76f7e27b",
       "usage": "Generic speaker-driver anatomy visual reference in the phase-inversion explanation; not claimed to be an exact ANC headphone teardown.",
       "changes": "None."
+    },
+    {
+      "id": "fdhl-lucide-smartphone",
+      "path": "public/assets/nfc/icons/smartphone.svg",
+      "source": "https://github.com/tomhek820-stack/fdhl/blob/main/vendor/icons/lucide-icons__lucide/icons/smartphone.svg",
+      "creator": "Lucide Icons contributors",
+      "license": "ISC",
+      "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+      "usage": "NFC payment explainer: smartphone pictogram.",
+      "changes": "Copied unchanged from fdhl; currentColor is styled by the video."
+    },
+    {
+      "id": "fdhl-lucide-credit-card",
+      "path": "public/assets/nfc/icons/credit-card.svg",
+      "source": "https://github.com/tomhek820-stack/fdhl/blob/main/vendor/icons/lucide-icons__lucide/icons/credit-card.svg",
+      "creator": "Lucide Icons contributors",
+      "license": "ISC",
+      "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+      "usage": "NFC payment explainer: credit-card pictogram.",
+      "changes": "Copied unchanged from fdhl; currentColor is styled by the video."
+    },
+    {
+      "id": "fdhl-lucide-lock-keyhole",
+      "path": "public/assets/nfc/icons/lock-keyhole.svg",
+      "source": "https://github.com/tomhek820-stack/fdhl/blob/main/vendor/icons/lucide-icons__lucide/icons/lock-keyhole.svg",
+      "creator": "Lucide Icons contributors",
+      "license": "ISC",
+      "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+      "usage": "NFC payment explainer: lock-keyhole pictogram.",
+      "changes": "Copied unchanged from fdhl; currentColor is styled by the video."
+    },
+    {
+      "id": "fdhl-lucide-shield-check",
+      "path": "public/assets/nfc/icons/shield-check.svg",
+      "source": "https://github.com/tomhek820-stack/fdhl/blob/main/vendor/icons/lucide-icons__lucide/icons/shield-check.svg",
+      "creator": "Lucide Icons contributors",
+      "license": "ISC",
+      "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+      "usage": "NFC payment explainer: shield-check pictogram.",
+      "changes": "Copied unchanged from fdhl; currentColor is styled by the video."
+    },
+    {
+      "id": "fdhl-lucide-landmark",
+      "path": "public/assets/nfc/icons/landmark.svg",
+      "source": "https://github.com/tomhek820-stack/fdhl/blob/main/vendor/icons/lucide-icons__lucide/icons/landmark.svg",
+      "creator": "Lucide Icons contributors",
+      "license": "ISC",
+      "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+      "usage": "NFC payment explainer: landmark pictogram.",
+      "changes": "Copied unchanged from fdhl; currentColor is styled by the video."
+    },
+    {
+      "id": "fdhl-lucide-network",
+      "path": "public/assets/nfc/icons/network.svg",
+      "source": "https://github.com/tomhek820-stack/fdhl/blob/main/vendor/icons/lucide-icons__lucide/icons/network.svg",
+      "creator": "Lucide Icons contributors",
+      "license": "ISC",
+      "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+      "usage": "NFC payment explainer: network pictogram.",
+      "changes": "Copied unchanged from fdhl; currentColor is styled by the video."
     }
   ]
-}\n
+}

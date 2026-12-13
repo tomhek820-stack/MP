@@ -1,0 +1,14 @@
+{
+  "title": "ماذا يحدث حين تدفع بلمسة هاتفك؟",
+  "format": {"width":1080,"height":1920,"fps":30,"durationSeconds":40,"frames":1200},
+  "audio": "procedural sound effects only; no voiceover or music",
+  "scenes": [
+    {"id":"tap-hook","start":0,"end":6.6667,"understanding":"A tap begins a hidden payment exchange.","visual":"A sculpted smartphone and POS terminal lean toward each other in a dark physical studio.","transition":"tap-punch: the contact point expands into the next scene."},
+    {"id":"nfc-field","start":6.6667,"end":13.3333,"understanding":"NFC exchanges data over a very short range.","visual":"Tight macro of the gap between devices; concentric electromagnetic arcs cross the tiny air gap.","transition":"wave-iris: the final NFC ring becomes a circular reveal."},
+    {"id":"token-replacement","start":13.3333,"end":20,"understanding":"A payment token replaces the primary account number in the transaction.","visual":"A physical card flips, fragments into a device-bound token tile; no real card number is shown.","transition":"card-flip: the card rotates into a shield/token."},
+    {"id":"authentication-cryptogram","start":20,"end":26.6667,"understanding":"User authentication and transaction-specific dynamic security are distinct protections.","visual":"A dimensional lock closes, then a cryptogram glyph pulses separately; explicitly not a user OTP.","transition":"lock-shutter: lock aperture closes to reveal the network."},
+    {"id":"authorization-route","start":26.6667,"end":33.3333,"understanding":"Payment data travels from device to terminal, payment network and issuer; authorization returns.","visual":"A moving token packet follows a physical luminous rail through four nodes; a green response packet returns.","transition":"data-rail: response packet becomes the terminal confirmation light."},
+    {"id":"approved","start":33.3333,"end":40,"understanding":"The terminal displays the issuer response.","visual":"The terminal lights up with an illustrative approval state; green ring expands and settles.","transition":"approval-bloom: radial confirmation and end-card hold."}
+  ],
+  "transitions": ["tap-punch","wave-iris","card-flip","lock-shutter","data-rail","approval-bloom"]
+}

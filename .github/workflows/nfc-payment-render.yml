@@ -1,0 +1,51 @@
+name: MP — NFC payment explainer
+on:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: mp-nfc-payment-render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: engine/core
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install media tools and Arabic fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prepare Remotion Chromium
+        run: npx remotion browser ensure
+      - name: Render only the NFC payment composition
+        run: npx remotion render src/index.tsx MPNFCPayment out/nfc-payment-silent.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+      - name: Generate original sound effects
+        run: python3 videos/nfc-payment/sfx.py
+      - name: Mix SFX and normalize audio
+        run: |
+          ffmpeg -y -i out/nfc-payment-silent.mp4 -i out/nfc-payment-sfx.wav -map 0:v:0 -map 1:a:0 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=8 -c:a aac -b:a 192k -t 40 -movflags +faststart out/nfc-payment.mp4
+      - name: Verify MP4 and create cover/contact sheet
+        run: python3 videos/nfc-payment/qa.py
+      - name: Upload this production only
+        uses: actions/upload-artifact@v4
+        with:
+          name: nfc-payment-production
+          path: |
+            out/nfc-payment.mp4
+            out/nfc-payment-cover.jpg
+            out/nfc-payment-contact-sheet.jpg
+            out/nfc-payment-sfx.wav
+            videos/nfc-payment/direction.md
+            videos/nfc-payment/scenes.json
+            videos/nfc-payment/sources.md
+            videos/nfc-payment/assets.json
+          if-no-files-found: error
+          retention-days: 14

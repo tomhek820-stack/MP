@@ -1,5 +1,12 @@
 name: MP — Render one selected video
 on:
+  push:
+    branches: [engine/core]
+    paths:
+      - 'videos/nfc-payment/**'
+      - 'src/NfcPaymentVideo.tsx'
+      - 'src/index.tsx'
+      - '.github/workflows/render.yml'
   workflow_dispatch:
     inputs:
       video:
@@ -10,6 +17,7 @@ on:
         options:
           - gps-location
           - photo-location
+          - nfc-payment
           - three-ai-tools
           - luxury-gold
           - motion-showcase
@@ -18,7 +26,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mp-selected-render-${{ github.workflow }}-${{ inputs.video }}
+  group: mp-selected-render-${{ github.workflow }}-${{ inputs.video || 'branch-push' }}
   cancel-in-progress: false
 jobs:
   gps-location:
@@ -56,6 +64,9 @@ jobs:
           path: reference/photo/out/
           if-no-files-found: error
           retention-days: 14
+  nfc-payment:
+    if: inputs.video == 'nfc-payment' || (github.event_name == 'push' && github.ref == 'refs/heads/engine/core')
+    uses: ./.github/workflows/nfc-payment-render.yml
   three-ai-tools:
     if: inputs.video == 'three-ai-tools'
     uses: ./.github/workflows/render-three-ai-tools.yml

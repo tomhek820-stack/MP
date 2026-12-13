@@ -38,3 +38,11 @@
 - Every claim made by on-screen text must be visibly demonstrated by the artwork and motion in that scene.
 - Before delivery, extract a frame at every whole second, inspect the complete contact sheet, and fix visual defects before publishing the artifact.
 - Treat the contact sheet / storyboard as a required delivery artifact alongside the rendered video.
+
+## Production delivery constraints (mandatory)
+- For vertical 1080x1920 platform videos, keep all titles/captions inside the safe rectangle x=80..860 and y=160..1500. Keep the bottom 420px and rightmost 220px free of essential text or controls; never cover a face, product, sensor, or primary action.
+- Motion QA must validate the direction and meaning of an action, not merely detect pixel movement. Examples: a cup being filled must show its liquid surface rising and its liquid area increasing; it must not visually drain while the narration says it fills.
+- Audio delivery target is approximately -16 LUFS integrated. Measure the rendered final MP4, not only the source WAV; fail QA outside -18 to -14 LUFS and normalize the final mix toward -16 LUFS.
+- Every production deliverable includes an MP4, a separate cover image, a publish-ready title and description, and a contact sheet made from one inspected frame per second. Upload the video and contact sheet together as one artifact.
+- Do not add reusable motion systems, dependencies, or engine abstractions unless a specific approved video requires them. Prefer the smallest video-scoped change.
+- Episode briefs are editorial approval gates: do not implement or render an episode until the user explicitly approves its brief.

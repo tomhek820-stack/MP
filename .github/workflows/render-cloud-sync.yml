@@ -2,11 +2,14 @@ name: MP — Cloud Sync vs Backup (15s)
 on:
   workflow_dispatch:
   push:
-    branches: [engine/core]
+    branches:
+      - engine/core
     paths:
       - src/CloudSyncVideo.tsx
+      - src/index.tsx
       - src/kit/ProductionKit.tsx
       - projects/kit-proof/scenes.json
+      - scripts/generate_cloud_sync_sfx.py
       - .github/workflows/render-cloud-sync.yml
 permissions:
   contents: read
@@ -19,7 +22,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Install FFmpeg and Pillow
@@ -28,23 +30,29 @@ jobs:
         run: npx remotion browser ensure
       - name: TypeScript and tests
         run: npm run typecheck && npm test
-      - name: Render 15-second vertical MP4
+      - name: Render 15-second vertical picture
         run: |
           mkdir -p out
-          npx remotion render src/index.tsx MPCloudSync out/cloud-sync-vs-backup.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p
-      - name: Probe final video
+          npx remotion render src/index.tsx MPCloudSync out/cloud-sync-picture.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p
+      - name: Generate original synchronized sound effects
+        run: python3 scripts/generate_cloud_sync_sfx.py
+      - name: Mix effects into final MP4
+        run: |
+          ffmpeg -y -i out/cloud-sync-picture.mp4 -i out/cloud-sync-sfx.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -af "loudnorm=I=-20:TP=-2:LRA=9" -t 15 -movflags +faststart out/cloud-sync-vs-backup.mp4
+      - name: Probe final video and audio
         run: |
           ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,nb_read_frames -show_entries format=duration -of json out/cloud-sync-vs-backup.mp4 > out/ffprobe.json
           python3 - <<'PY'
           import json
           d=json.load(open("out/ffprobe.json"))
           v=next(s for s in d["streams"] if s.get("codec_type")=="video")
+          a=next(s for s in d["streams"] if s.get("codec_type")=="audio")
           duration=float(d["format"]["duration"])
-          assert v["codec_name"]=="h264" and v["width"]==1080 and v["height"]==1920
-          assert v["r_frame_rate"]=="30/1" and v["pix_fmt"]=="yuv420p"\n          a=next(s for s in d["streams"] if s.get("codec_type")=="audio")\n          assert a["codec_name"]=="aac",a
-          assert int(v["nb_read_frames"])==450
-          assert 14.95 <= duration <= 15.05
-          print("PASS",duration,v)
+          assert (v["codec_name"],v["width"],v["height"],v["r_frame_rate"],v["pix_fmt"]) == ("h264",1080,1920,"30/1","yuv420p"), v
+          assert int(v["nb_read_frames"]) == 450, v
+          assert a["codec_name"] == "aac", a
+          assert 14.95 <= duration <= 15.05, duration
+          print("PASS",duration,v,a)
           PY
       - name: Extract one frame every half second and create contact sheet
         run: |
@@ -53,21 +61,20 @@ jobs:
           test "$(find out/frames -name 'frame-*.jpg' | wc -l)" -eq 30
           ffmpeg -y -framerate 1 -pattern_type glob -i 'out/frames/frame-*.jpg' -vf "tile=5x6:padding=12:margin=12:color=0x07111e" -frames:v 1 out/contact-sheet.jpg
           ffmpeg -y -ss 0.5 -i out/cloud-sync-vs-backup.mp4 -frames:v 1 -q:v 2 out/cover.jpg
-      - name: Frame sample sanity checks
+      - name: Check all 30 half-second samples
         run: |
           python3 - <<'PY'
-          from PIL import Image,ImageStat
+          from PIL import Image, ImageStat
           from pathlib import Path
           frames=sorted(Path("out/frames").glob("frame-*.jpg"))
-          assert len(frames)==30
+          assert len(frames)==30, len(frames)
           for p in frames:
               im=Image.open(p).convert("RGB")
               assert im.size==(216,384), (p,im.size)
-              stat=ImageStat.Stat(im)
-              assert max(stat.stddev)>12, (p,stat.stddev)
-          print("PASS: inspected 30 half-second samples; no near-uniform blank frame")
+              assert max(ImageStat.Stat(im).stddev)>12, (p,ImageStat.Stat(im).stddev)
+          print("PASS: 30 sampled frames checked for blank/near-uniform output")
           PY
-      - name: Upload video, cover, contact sheet and frame samples
+      - name: Upload MP4, cover, contact sheet and frame samples
         uses: actions/upload-artifact@v4
         with:
           name: mp-cloud-sync-vs-backup-15s

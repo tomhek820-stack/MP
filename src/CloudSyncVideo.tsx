@@ -62,7 +62,7 @@ const BackupScene:React.FC<{scene:Scene}> = ({scene}) => {
   </div>
   <KConnector x1={540} y1={1030} x2={540} y2={1160}/>
   
-  <div style={{position:"absolute",top:1120,right:90}}><KZoom label="نسخة منفصلة"/></div>
+  <KZoom label="نسخة منفصلة"/>
   <KCaptions words={scene.caption} framesPerWord={18}/>
   <KProgress steps={["حفظ","أرشفة","استعادة"]} active={Math.min(2,Math.floor(f/30))}/>
  </KitStage>;
@@ -80,7 +80,7 @@ const SceneContent:React.FC<{scene:Scene}> = ({scene}) => {
   case "delete": return <DeleteScene scene={scene}/>;
   case "backup": return <BackupScene scene={scene}/>;
   case "close": return <CloseScene scene={scene}/>;
-  default: return <KitStage seed={1}><KTitle eyebrow="معلومة تقنية مهمة" before={scene.title} highlight={scene.highlight} top={220}/><div style={{position:"absolute",top:560,left:0,right:0,display:"flex",justifyContent:"center"}}><KPhone app="CLOUD SYNC" title="ملفاتك على أجهزتك" rows={["هاتفك","حاسوبك","جهازك اللوحي"]}/></div><div style={{position:"absolute",top:1290,left:0,right:0,display:"flex",justifyContent:"center"}}></div><KCaptions words={scene.caption} framesPerWord={18}/><KProgress steps={["المزامنة","الخطر","الحماية"]} active={0}/></KitStage>;
+  default: return <KitStage seed={1}><KTitle eyebrow="معلومة تقنية مهمة" before={scene.title} highlight={scene.highlight} top={220}/><div style={{position:"absolute",top:560,left:0,right:0,display:"flex",justifyContent:"center"}}><KPhone app="CLOUD SYNC" title="ملفاتك على أجهزتك" rows={["هاتفك","حاسوبك","جهازك اللوحي"]}/></div><KCaptions words={scene.caption} framesPerWord={18}/><KProgress steps={["المزامنة","الخطر","الحماية"]} active={0}/></KitStage>;
  }
 };
 const SceneView:React.FC<{scene:Scene}> = ({scene}) => {

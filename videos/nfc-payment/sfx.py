@@ -29,9 +29,6 @@ def click(at):
 for at in [0.18,6.72,13.35,20.02,26.68,33.35,38.1]: sweep(at,.42)
 for at,f in [(1.2,520),(4.8,760),(7.1,640),(9.3,820),(13.7,480),(16.1,900),(20.7,550),(23.2,690),(27.0,660),(30.1,880),(35.5,740),(37.4,1040)]: tone(at,f,.22,.14,120)
 for at in [2.0,8.4,14.8,17.1,21.4,24.0,28.3,31.5,36.2]: click(at)
-# Soft low-frequency bed; no melody and no voice.
-bed=sum(np.sin(2*np.pi*f*t+phase) for f,phase in [(55,0),(82.4,.8),(110,1.7)])
-mix += .012*bed*(.65+.35*np.sin(2*np.pi*.07*t))
 peak=np.max(np.abs(mix))
 if peak: mix=np.tanh(mix/peak*1.8)*.7
 out=Path("out/nfc-payment-sfx.wav"); out.parent.mkdir(parents=True,exist_ok=True)

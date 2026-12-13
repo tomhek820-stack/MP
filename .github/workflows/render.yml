@@ -27,7 +27,7 @@ permissions:
   contents: read
 concurrency:
   group: mp-selected-render-${{ github.workflow }}-${{ inputs.video || 'branch-push' }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   gps-location:
     if: inputs.video == 'gps-location'

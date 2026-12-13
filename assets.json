@@ -1,9 +1,39 @@
 {
- "schemaVersion":1,
- "sourceRepository":"https://github.com/tomhek820-stack/fdhl",
- "sourceBranch":"main",
- "sourceCommit":"c7bbf7684191593d91d13afbb12b002f2da16e80",
- "copiedAssets":[],
- "reviewedSources":["catalog/motion__remotion-dev__remotion.txt","catalog/motion__animate-css__animate.css.txt","catalog/motion__greensock__GSAP.txt"],
- "rationale":"fdhl was read-only and used as a design reference. No third-party motion code, icons, fonts, sounds or media were copied. All 60 effects and GPS graphics/audio are original MP code. Existing Remotion 4.0.300 runtime is reused."
+  "schemaVersion": 1,
+  "sourceRepository": "https://github.com/tomhek820-stack/fdhl",
+  "sourceBranch": "main",
+  "sourceCommit": "c7bbf7684191593d91d13afbb12b002f2da16e80",
+  "copiedAssets": [],
+  "reviewedSources": [
+    "catalog/motion__remotion-dev__remotion.txt",
+    "catalog/motion__animate-css__animate.css.txt",
+    "catalog/motion__greensock__GSAP.txt"
+  ],
+  "rationale": "fdhl was read-only and used as a design reference. No third-party motion code, icons, fonts, sounds or media were copied. All 60 effects and GPS graphics/audio are original MP code. Existing Remotion 4.0.300 runtime is reused. Noise-cancel visual assets are fetched from verified Wikimedia Commons originals during CI and SHA-1 checked before rendering; per-file author/license/usage are recorded in visualAssets.",
+  "visualAssets": [
+    {
+      "id": "aurvana-anc-headset-photo",
+      "path": "public/assets/noise-cancel/aurvana-anc-headset.jpg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Aurvana_ANC_Headset.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Aurvana_ANC_Headset.jpg",
+      "creator": "Dinopkk",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sha1": "b7d3051349caa96b858ecfc88c4f234eb764e418",
+      "usage": "Final scene: real photographic example of an ANC headset; no endorsement implied.",
+      "changes": "Cropped/contained in video; attribution shown in source credits."
+    },
+    {
+      "id": "speaker-driver-anatomy-svg",
+      "path": "public/assets/noise-cancel/speaker-parts.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/5/52/Speaker_parts.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Speaker_parts.svg",
+      "creator": "ItzaGarciaOrdonez",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sha1": "948519ee03c6cb52abdce715c6f47f8a76f7e27b",
+      "usage": "Reference asset for future close-up of the speaker driver; not presented as an ANC microphone diagram.",
+      "changes": "None yet."
+    }
+  ]
 }

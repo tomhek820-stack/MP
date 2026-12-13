@@ -14,7 +14,7 @@ checks={
  "pixel_format":v["pix_fmt"]=="yuv420p",
  "frames":int(v["nb_read_frames"])==1200,
  "duration":abs(duration-40)<.15,
- "audio":a["codec_name"]=="aac" and int(a["sample_rate"])==48000,
+ "audio":a["codec_name"]=="aac" and int(a["sample_rate"])==48000 and int(a["channels"])==1,
  "file_size":int(meta["format"]["size"])>500000
 }
 for k,val in checks.items(): print(("PASS" if val else "FAIL"),k,val)
@@ -25,7 +25,18 @@ if not match: raise SystemExit("FAIL loudness measurement: no loudnorm JSON foun
 integrated=float(json.loads(match.group())["input_i"])
 print("FINAL_INTEGRATED_LUFS",integrated)
 if not -18 <= integrated <= -14: raise SystemExit(f"FAIL loudness outside -18..-14 LUFS: {integrated}")
+if not integrated < 0: raise SystemExit("FAIL silent audio: integrated loudness is invalid")
+silence=subprocess.run(["ffmpeg","-hide_banner","-i",str(video),"-af","silencedetect=noise=-48dB:d=2.0","-f","null","-"],capture_output=True,text=True)
+if "silence_start" in silence.stderr:
+    print("WARN audio contains a >2s quiet interval; review SFX pacing")
+else:
+    print("PASS no >2s digital silence")
 subprocess.run(["ffmpeg","-y","-v","error","-i",str(video),"-vf","fps=1,scale=270:480,tile=4x10","-frames:v","1","out/nfc-payment-contact-sheet.jpg"],check=True)
 subprocess.run(["ffmpeg","-y","-v","error","-ss","00:00:03","-i",str(video),"-frames:v","1","out/nfc-payment-cover.jpg"],check=True)
 print("PASS contact sheet: 40 samples at 1 fps")
 print("PASS cover frame: 00:00:03")
+freeze=subprocess.run(["ffmpeg","-hide_banner","-i",str(video),"-vf","freezedetect=n=-58dB:d=2.0","-an","-f","null","-"],capture_output=True,text=True)
+if "freeze_start" in freeze.stderr:
+    print("WARN potential >2s frozen visual interval; inspect contact sheet")
+else:
+    print("PASS no detected >2s frozen interval")

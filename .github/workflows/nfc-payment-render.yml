@@ -26,12 +26,12 @@ jobs:
       - name: Prepare Remotion Chromium
         run: npx remotion browser ensure
       - name: Render only the NFC payment composition
-        run: npx remotion render src/index.tsx MPNFCPayment out/nfc-payment-silent.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+        run: npx remotion render src/index.tsx MPNFCPayment out/nfc-payment-silent.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --color-space=bt709
       - name: Generate original sound effects
         run: python3 videos/nfc-payment/sfx.py
       - name: Mix SFX and normalize audio
         run: |
-          ffmpeg -y -i out/nfc-payment-silent.mp4 -i out/nfc-payment-sfx.wav -map 0:v:0 -map 1:a:0 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=8 -c:a aac -b:a 192k -t 40 -movflags +faststart out/nfc-payment.mp4
+          ffmpeg -y -i out/nfc-payment-silent.mp4 -i out/nfc-payment-sfx.wav -map 0:v:0 -map 1:a:0 -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -af loudnorm=I=-16:TP=-1.5:LRA=8 -c:a aac -b:a 192k -ar 48000 -t 40 -movflags +faststart out/nfc-payment.mp4
       - name: Verify MP4 and create cover/contact sheet
         run: python3 videos/nfc-payment/qa.py
       - name: Upload this production only

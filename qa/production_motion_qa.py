@@ -31,10 +31,10 @@ def integrated_loudness(path: str) -> float:
          "-filter_complex", "ebur128=framelog=verbose", "-f", "null", "-"],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=True
     )
-    match = re.search(r"Integrated loudness:\\s*\\n\\s*I:\\s*(-?[0-9.]+) LUFS", result.stdout)
+    match = re.search(r"Integrated loudness:\s*\n\s*I:\s*(-?[0-9.]+) LUFS", result.stdout)
     if not match:
         # FFmpeg versions may emit the summary with spacing on separate lines.
-        match = re.search(r"\\bI:\\s*(-?[0-9.]+) LUFS", result.stdout)
+        match = re.search(r"\bI:\s*(-?[0-9.]+) LUFS", result.stdout)
     require(match is not None, "could not read integrated loudness (EBU R128) from final MP4")
     value = float(match.group(1))
     require(-18.0 <= value <= -14.0, f"integrated loudness must be near -16 LUFS; measured {value:.1f} LUFS")

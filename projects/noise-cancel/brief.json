@@ -1,34 +1,18 @@
 {
-  "title": "كيف تعزل سماعاتك الضوضاء؟",
-  "slug": "active-noise-cancellation",
-  "format": {
-    "width": 1080,
-    "height": 1920,
-    "fps": 30,
-    "durationSeconds": 30,
-    "durationInFrames": 900,
-    "audio": "original_sfx_only"
-  },
-  "message": "الإلغاء النشط للضوضاء يرصد الصوت المحيط بميكروفونات، ثم يولد إشارة معاكسة في الطور لتقليل المحصلة قرب الأذن. التقنية فعالة خصوصاً مع الضوضاء المستمرة منخفضة التردد، لكنها لا تحقق صمتاً مثالياً.",
+  "title": "كيف تلغي السماعات الضوضاء؟",
+  "slug": "active-noise-cancellation-reference-cut",
+  "format": {"width":1080,"height":1920,"fps":30,"durationSeconds":40,"durationInFrames":1200,"voiceover":false,"audio":"original_sfx_only","targetIntegratedLoudnessLUFS":-16},
+  "reference": "reference/noise-sample-scene.html",
+  "referenceReadCompletely": true,
+  "message": "تلتقط الميكروفونات الضوضاء، ويولد المعالج موجة معاكسة تقلل المحصلة الصوتية قرب الأذن. يعمل الإلغاء بصورة أفضل مع الضوضاء المنخفضة المستمرة، وتساعد الوسادات المحكمة على العزل، لكنه لا يحقق صمتاً مطلقاً.",
+  "reusableComponents": ["Title","Caption","Card","Wave","Focus","Headphones"],
+  "typography": {"family":"Cairo","license":"SIL Open Font License 1.1","asset":"projects/three-ai-tools/assets/Cairo.ttf.base64","safeTextArea":{"left":80,"right":180,"captionTop":1350,"captionHeight":190}},
   "artDirection": {
-    "visualPrinciple": "The licensed 3D headphone render is the continuous hero object. Motion overlays explain cause and effect around it; the render is not presented as a real-time 3D model or an exact internal teardown.",
-    "sceneGrammar": [
-      "افتتاحية: موجات ضوضاء متحركة تعبر الكادر وتطوّق صورة السماعة مع دفع كاميرا واضح",
-      "استشعار: اقتراب بصري من كوب السماعة، مع نقطة استشعار توضيحية ومسار إشارة متحرك؛ لا ندعي تحديد موضع ميكروفون في طراز بعينه",
-      "معالجة: عرض متزامن للموجة الأصلية والموجة المعاكسة مع إظهار فرق الطور 180 درجة",
-      "تداخل: ربط الموجتين بمنطقة الأذن ثم إظهار محصلة أقل سعة",
-      "حدود التقنية: مقارنة الضوضاء المستمرة بالأصوات المفاجئة مع بقاء السماعة عنصراً رئيسياً"
-    ],
-    "motion": "تغيير حجم وموقع وزاوية صورة السماعة بين اللقطات، تحريك موجات وإشارات ومسارات ضوئية، وإظهار مراحل الاستشعار والمعالجة والتداخل بترتيب سببي. الأصل PNG وليس ملف GLB؛ لذلك لا ندعي دوراناً حقيقياً ثلاثي الأبعاد أو تفكيكاً داخلياً.",
-    "sound": "مؤثرات أصلية مولدة محلياً بسكربت Python، دون موسيقى أو تعليق صوتي.",
-    "typography": "عربية RTL واضحة، عناوين كبيرة، وتقليل ازدحام النصوص الثانوية.",
-    "assetPolicy": "Mint headphone render CC0 1.0. Wikimedia speaker-parts SVG remains documented as a generic reference only and is not presented as a specific headset teardown."
+    "first12Seconds": "Port the reference's navy radial background, floating particles, top progress and channel capsule, metallic illustrated headset, moving environmental waves, three source cards, microphone focus brackets and ripple rings, signal path, stacked original/inverted wave cards, and reduced green resultant. Preserve the reference's 0-4, 4-8, and 8-12 second beat timing.",
+    "remaining28Seconds": "Seven distinct four-second visual beats: frequency response contrast; adaptive monitoring and phase updates; passive ear-pad isolation; local cancellation zone; seal/fit leakage; limitations for abrupt speech and impacts; branded resolution. Avoid repeating the old static PNG-led scene layouts.",
+    "safeArea": "Keep all readable copy inside x=80..900 and captions at y=1350..1540; no text against the bottom or right edge.",
+    "sound": "Locally synthesized synchronized effects only. No narration and no music. FFmpeg loudnorm target -16 LUFS, true peak -1.5 dBTP."
   },
-  "editorialNotes": [
-    "لا تصف النتيجة بأنها صمت كامل.",
-    "الإلغاء النشط يختلف عن العزل السلبي بمواد الوسادات.",
-    "الأداء يعتمد على التردد والملاءمة والتوقيت.",
-    "موضع الميكروفونات يختلف حسب طراز السماعة؛ العلامة البصرية في الفيديو توضيحية."
-  ],
-  "status": "production"
+  "technicalHonesty": ["The headset is a custom vector illustration inspired by the reference design, not a photograph or a verified teardown of a commercial model.","The microphone marker is illustrative; actual mic placement varies by headset model.","ANC reduces sound pressure locally near the ear; it does not mute the room.","ANC is generally more effective on steady low-frequency noise than abrupt transients."],
+  "status": "render_requested"
 }

@@ -9,19 +9,18 @@
     "catalog/motion__animate-css__animate.css.txt",
     "catalog/motion__greensock__GSAP.txt"
   ],
-  "rationale": "fdhl was read-only and used as a design reference. No third-party motion code, icons, fonts, sounds or media were copied. All 60 effects and GPS graphics/audio are original MP code. Existing Remotion 4.0.300 runtime is reused. Noise-cancel visual assets are fetched from verified Wikimedia Commons originals during CI and SHA-1 checked before rendering; per-file author/license/usage are recorded in visualAssets.",
+  "rationale": "Noise-cancel scenes use licensed, realistic 3D-rendered product imagery and a speaker-driver anatomy reference throughout the explanation, not as an end-card decoration. Mint headphone render is CC0; Wikimedia speaker-parts SVG is CC BY-SA 4.0 and is explicitly a generic driver anatomy reference, not a manufacturer-specific ANC teardown.",
   "visualAssets": [
     {
-      "id": "aurvana-anc-headset-photo",
-      "path": "public/assets/noise-cancel/aurvana-anc-headset.jpg",
-      "source": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Aurvana_ANC_Headset.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Aurvana_ANC_Headset.jpg",
-      "creator": "Dinopkk",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "sha1": "b7d3051349caa96b858ecfc88c4f234eb764e418",
-      "usage": "Final scene: real photographic example of an ANC headset; no endorsement implied.",
-      "changes": "Cropped/contained in video; attribution shown in source credits."
+      "id": "over-ear-headphones-3d-render",
+      "path": "public/assets/noise-cancel/over-ear-headphones.png",
+      "source": "https://mint.gg/free-3d-models/png/over-ear-headphones.png?v=2026-12-02",
+      "sourcePage": "https://mint.gg/free-3d-models/over-ear-headphones",
+      "creator": "Mint original 3D asset",
+      "license": "CC0 1.0 Universal",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usage": "Recurring visual subject in scenes 1–5: real 3D-rendered over-ear headphones, used with motion and explanatory callouts.",
+      "changes": "Transparent 1200x1200 cut-out used with animated scale, position and composited scientific overlays."
     },
     {
       "id": "speaker-driver-anatomy-svg",
@@ -32,8 +31,8 @@
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "sha1": "948519ee03c6cb52abdce715c6f47f8a76f7e27b",
-      "usage": "Reference asset for future close-up of the speaker driver; not presented as an ANC microphone diagram.",
-      "changes": "None yet."
+      "usage": "Generic speaker-driver anatomy visual reference in the phase-inversion explanation; not claimed to be an exact ANC headphone teardown.",
+      "changes": "None."
     }
   ]
-}
+}\n

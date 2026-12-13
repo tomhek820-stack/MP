@@ -1,0 +1,17 @@
+{
+  "id": "MPTouchScreen",
+  "title": "كيف تشعر شاشة هاتفك بلمستك؟",
+  "durationInFrames": 900,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "voiceover": false,
+  "music": false,
+  "soundEffects": "original generated effects only",
+  "deliverables": [
+    "out/episode-05-touch.mp4",
+    "out/episode-05-cover.jpg",
+    "out/episode-05-storyboard.jpg",
+    "out/episode-05-frames/"
+  ]
+}

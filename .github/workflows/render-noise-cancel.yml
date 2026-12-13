@@ -10,8 +10,12 @@ on:
       - scripts/generate_noise_cancel_sfx.py
       - scripts/fetch_noise_cancel_assets.py
       - assets.json
+      - public/assets/noise-cancel/**
       - projects/noise-cancel/**
       - .github/workflows/render-noise-cancel.yml
+concurrency:
+  group: mp-anc-production-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

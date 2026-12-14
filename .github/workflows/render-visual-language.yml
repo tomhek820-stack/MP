@@ -1,0 +1,57 @@
+name: MP — Visual Language Proof
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mp-visual-language-proof
+  cancel-in-progress: false
+jobs:
+  render-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: engine/core
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prepare Remotion browser
+        run: npx remotion browser ensure
+      - name: Validate source and tests
+        run: npm run typecheck && npm test
+      - name: Render vertical visual language proof
+        run: npx remotion render src/index.tsx MPVisualLanguage out/mp-visual-language-proof.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+      - name: Verify render and create contact sheet
+        run: |
+          test -s out/mp-visual-language-proof.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt -show_entries format=duration -of json out/mp-visual-language-proof.mp4 > out/mp-visual-language-ffprobe.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open("out/mp-visual-language-ffprobe.json",encoding="utf-8"))
+          s=next(x for x in d["streams"] if x["codec_type"]=="video")
+          assert (s["codec_name"],s["width"],s["height"],s["r_frame_rate"],s["pix_fmt"]) == ("h264",1080,1920,"30/1","yuv420p"), s
+          assert abs(float(d["format"]["duration"])-15) < .25, d["format"]
+          print("MP_VISUAL_LANGUAGE_RENDER_PASS",s,d["format"]["duration"])
+          PY
+          ffmpeg -y -i out/mp-visual-language-proof.mp4 -vf "fps=1,scale=216:384,tile=5x3" -frames:v 1 out/mp-visual-language-contact-sheet.jpg
+          ffmpeg -y -i out/mp-visual-language-proof.mp4 -frames:v 1 out/mp-visual-language-cover.jpg
+          test -s out/mp-visual-language-contact-sheet.jpg
+          test -s out/mp-visual-language-cover.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mp-visual-language-proof
+          path: |
+            out/mp-visual-language-proof.mp4
+            out/mp-visual-language-contact-sheet.jpg
+            out/mp-visual-language-cover.jpg
+            out/mp-visual-language-ffprobe.json
+          if-no-files-found: error
+          retention-days: 14

@@ -98,7 +98,7 @@ jobs:
           assert a[0]["codec_name"]=="aac" and int(a[0]["sample_rate"])==48000,a[0]
           duration=float(p["format"]["duration"]);assert 49.85<=duration<=50.05,duration
           log=open("out/three-ai-tools/ebur128.txt").read()
-          vals=re.findall(r"I:\\s*(-?\\d+(?:\\.\\d+)?) LUFS",log)
+          vals=re.findall(r"I:\s*(-?\d+(?:\.\d+)?) LUFS",log)
           loud=float(vals[-1]) if vals else None
           assert loud is not None and -18<=loud<=-14,loud
           print("FINAL_MEDIA_QA_PASS",{"duration":duration,"frames":s["nb_read_frames"],"integrated_lufs":loud})

@@ -10,5 +10,6 @@
   "visualDirection": "مختبر طاقة ثلاثي الأبعاد بطبقات بطارية واقعية، موصل USB-C، دائرة إدارة طاقة، أيقونات حرارية، وكروت بيانات زجاجية؛ انتقالات تتبع مسار الطاقة",
   "voice": "ar-SA-HamedNeural",
   "voiceStyle": "شاب تقني واضح وحيوي",
-  "audioTargetLUFS": -16
+  "audioTargetLUFS": -16,
+  "productionRevision": 2
 }

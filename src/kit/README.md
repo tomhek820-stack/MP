@@ -1,29 +1,27 @@
 # Production Kit
 
-Reusable, 2D Remotion-ready primitives for Arabic-first motion graphics. This layer is deliberately separate from the existing episode compositions.
+Reusable, frame-driven Remotion primitives for Arabic-first motion graphics. Components are visual building blocks, not a substitute for a scene's story.
 
-## Components
+## Core primitives
+- `KitStage`, `KTitle`, `KCaptions`, `KProgress`: scene atmosphere, typography, timed captions and progress.
+- `KPhone`, `KGlass`, `KConnector`, `KFocus`, `KScan`, `KZoom`: interface and explanatory overlays.
+- `KBeforeAfter`, `KWarning`, `KEnding`, `KTransition`: editorial devices for comparison, alerts and transitions.
 
-- `KitStage`: deep layered background, subtle grid, parallax particles and vignette.
-- `KTitle`: large Arabic title with a sequentially drawn underline on the highlighted word.
-- `KCaptions`: sequential word emphasis for a bottom-safe caption line.
-- `KProgress`: progressive multi-step strip.
-- `KPhone`: detailed phone shell and staggered app-interface rows.
-- `KGlass`: frosted glass information card with icon, border and restrained glow.
-- `KConnector`: animated SVG connector path.
-- `KFocus`, `KScan`, `KZoom`: focus corners, moving scan beam and detail magnifier.
-- `KBeforeAfter`, `KWarning`, `KEnding`: comparison, warning and closing treatments.
-- `KTransition`: frame-driven fade or wipe overlay.
+## Scene-level visual grammar
+Import `SceneVisuals.tsx` for reusable scene visuals:
+- `DataFlowVisual`: moving packet follows a visible source-to-destination path.
+- `ProcessVisual`: sequentially activated stages with directional progression.
+- `ComparisonVisual`: matched before/after panels with animated values.
+- `MetricsVisual`: normalized, baseline-driven data bars with animated values.
+- `DeviceVisual`: dimensional device silhouette with a live screen and staggered interface rows.
 
-## Usage
+Use `visual-language.ts` to select a treatment based on the information being explained. Its keyword router is a deterministic helper, not an LLM. Each brief must still specify what viewers should understand, what visibly changes and why the camera moves.
 
-Import from `src/kit/ProductionKit.tsx` inside a Remotion composition. Components use `useCurrentFrame()`, no external API, no network assets, and no added dependencies. Keep all essential Arabic text within the platform-safe area and use scene-specific compositions rather than placing every primitive in every shot.
-
-## Quality constraints
-
-- Components are visual building blocks, not a substitute for a scene's story.
-- Every entrance should be staggered and motivated by the preceding action.
-- Avoid simultaneous reveal of all elements.
-- Do not use the reference clips' topics, creator identity, marks, or exact compositions.
-- Render QC must inspect a contact sheet at 0.5-second intervals for a 15-second proof (30 frames), then fix issues before delivery.
-- Proof uses original procedural sound effects only; no voiceover or third-party audio.
+## Production rules
+- Every scene demonstrates its claim through visible action; never rely on text over a static background.
+- Change composition and camera distance when the information type changes.
+- Carry one meaningful object or signal across transitions.
+- Keep captions away from the product, faces and primary action; preserve platform-safe areas.
+- Use official product marks only when the actual brand asset and its license/source are documented. Procedural mockups are not genuine product interfaces or logos.
+- Drive animation from `useCurrentFrame()`; avoid wall-clock timers, random motion and external API calls.
+- Render and inspect a contact sheet before delivery; validate narration, SFX and final-mix loudness in the MP4.

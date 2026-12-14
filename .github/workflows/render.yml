@@ -26,6 +26,7 @@ on:
           - fictional-coffee
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: mp-selected-render-${{ github.workflow }}-${{ inputs.video || 'branch-push' }}
   cancel-in-progress: true

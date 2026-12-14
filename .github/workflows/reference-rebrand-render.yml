@@ -27,15 +27,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - name: Install system fonts and FFmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-core fonts-dejavu
       - name: Install project dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
       - name: Render 9:16 master
-        run: npx remotion render reference-rebrand/index.tsx MPReferenceRebrand out/reference-rebrand.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p --concurrency=2
+        run: |
+          mkdir -p out
+          npx remotion render reference-rebrand/index.tsx MPReferenceRebrand out/reference-rebrand.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p --concurrency=2
       - name: Validate technical output
         run: |
           test -s out/reference-rebrand.mp4

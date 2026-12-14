@@ -10,11 +10,18 @@ A CLI-first video production system. This is not a website or dashboard.
 ## Director capability and limits
 The built-in offline Director accepts an English or Arabic creative brief encoded in the project JSON contract, validates it, builds a frame-accurate shot timeline, writes storyboard.json / storyboard.md, and generates executable per-shot React modules plus Blender shot manifests. It is deterministic rule-based software, **not an LLM**: it does not independently interpret arbitrary free-form prose or call an AI model. No API key or paid service is needed.
 
+## Scene-level visual language
+The production kit includes a deterministic visual-treatment selector and reusable Remotion scene visuals for data flow, sequential processes, before/after comparisons, metrics and dimensional device explainers. These are procedural explanatory graphics, not authentic third-party product interfaces. Choose a treatment from the information being explained; keep camera movement motivated by the action and preserve frame-deterministic animation.
+
+## Delivery formats
+Existing landscape projects remain 1920×1080 at 30 FPS. Social-video compositions use 1080×1920 at 30 FPS. Each delivery should include the MP4, cover, publish-ready copy and an inspected contact sheet. Vertical safe areas and final-mix loudness are checked independently of TypeScript success.
+
 ## Layout
 - src/director: schema, timeline, compiler and CLI.
 - src/runtime: shared executable 2D / Three.js scene renderer.
 - src/effects: reusable transition and film effects.
 - src/qc: ffprobe-based MP4 verification.
+- src/kit: Arabic-first production primitives and scene-level visual language.
 - blender: offline 3D scene renderer.
 - projects/<slug>: isolated creative brief, scenes, Blender, assets, audio and storyboard.
 - out/: local render outputs (gitignored).

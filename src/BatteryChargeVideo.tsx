@@ -52,7 +52,7 @@ const Visual:React.FC<{scene:Scene}> = ({scene})=>{
  return <><div style={{position:"absolute",top:560,left:320}}><Battery frame={f} level={Math.min(100,86+f*.9)}/></div><div style={{position:"absolute",top:1320,left:100,right:100,display:"flex",justifyContent:"center"}}><KEnding title="أبو محمد تك" subtitle="تقنية تفهمها، لا تحفظها فقط"/></div></>;
 };
 const SceneView:React.FC<{scene:Scene}> = ({scene})=>{
- const f=useCurrentFrame(),fade=interpolate(f,[0,8,scene.duration-8,scene.duration],[0,1,1,0],clamp);
+ const f=useCurrentFrame(),fade=interpolate(f,[0,8,scene.duration*30-8,scene.duration*30],[0,1,1,0],clamp);
  return <AbsoluteFill style={{opacity:fade}}><KitStage seed={scene.start+7}><KTitle eyebrow="مختبر البطارية" before={scene.title} highlight={scene.id==="hook"?"الشحن":scene.id==="controller"?"يراقب":scene.id==="constant-current"?"تيار ثابت":scene.id==="constant-voltage"?"جهد ثابت":scene.id==="thermal"?"الحرارة":"الامتلاء"} top={150}/><Visual scene={scene}/><KCaptions words={words(scene.message)} framesPerWord={Math.max(7,Math.floor(scene.duration*30/words(scene.message).length))}/>{scene.id!=="close"&&<KProgress steps={["مراقبة","تيار ثابت","جهد ثابت"]} active={scene.id==="constant-current"?1:scene.id==="constant-voltage"?2:0}/>}<KScan/></KitStage></AbsoluteFill>;
 };
 export const BatteryChargeVideo:React.FC=()=> <AbsoluteFill>{scenes.map(scene=><Sequence key={scene.id} from={scene.start*30} durationInFrames={scene.duration*30}><SceneView scene={scene}/></Sequence>)}</AbsoluteFill>;

@@ -54,6 +54,26 @@
         "token-authorization-rail|network-issuer|return-response",
         "terminal-approved|radial-green-confirmation|product-close"
       ]
+    },
+    {
+      "name": "on-device-ai",
+      "type": "technical-ai-explainer",
+      "composition": "MPOnDeviceAI",
+      "backgroundFingerprint": "light-ceramic-product-lab|exploded-smartphone|mint-neural-chip",
+      "motionSequence": [
+        "airplane-mode-proof",
+        "mechanical-device-explode",
+        "npu-macro-pulse",
+        "dual-path-comparison-cards",
+        "stacked-condition-cards"
+      ],
+      "sceneSignatures": [
+        "offline-phone-task|status-proof-card|bright-product-stage",
+        "exploded-phone-layers|chip-reveal|mechanical-depth",
+        "neural-accelerator-macro|pulse-circuit|mint-chip-stage",
+        "on-device-vs-cloud|two-explanatory-cards|side-by-side",
+        "compatibility-checklist|hybrid-summary-card|stacked-editorial-layout"
+      ]
     }
   ],
   "similarityPolicy": {

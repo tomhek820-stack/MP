@@ -13,7 +13,7 @@ export function getVisualTreatment(intent:VisualIntent):VisualTreatment{return T
 export function visualIntentFromKeywords(text:string):VisualIntent{
  const value=text.toLocaleLowerCase();
  if(/(مقارنة|قبل|بعد|vs|versus|compare|difference)/i.test(value))return "comparison";
- if(/(نسبة|إحصاء|رقم|زيادة|انخفاض|معدل|chart|metric|statistics|percent)/i.test(value))return "metrics";
+ if(/(نسبة|إحصائ|إحصاء|رقم|زيادة|انخفاض|معدل|chart|metric|statistics|percent)/i.test(value))return "metrics";
  if(/(خطوة|مراحل|عملية|كيف يعمل|process|workflow|step)/i.test(value))return "process";
  if(/(شبكة|اتصال|حزمة بيانات|تدفق|مسار|server|network|data flow|packet)/i.test(value))return "data-flow";
  if(/(هاتف|جهاز|حاسوب|شاشة|معالج|device|phone|laptop|hardware)/i.test(value))return "device";

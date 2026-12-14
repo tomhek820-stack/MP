@@ -25,7 +25,8 @@ jobs:
           npm install --no-audit --no-fund
           sudo apt-get update
           sudo apt-get install -y ffmpeg python3-pil
-          python -m pip install --user edge-tts
+          python3 -m venv .venv
+          .venv/bin/pip install --no-cache-dir edge-tts
       - name: Prepare Cairo font
         run: |
           mkdir -p public/fonts
@@ -41,7 +42,7 @@ jobs:
           npx remotion render src/index.tsx MPBatteryCharge out/battery-charge-picture.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p
       - name: Generate Arabic voiceover
         run: |
-          python -m edge_tts --voice ar-SA-HamedNeural --rate=+8% --text "لماذا يبطؤ شحن هاتفك كلما اقتربت البطارية من الامتلاء؟ السر ليس في الشاحن وحده. داخل الهاتف دائرة إدارة طاقة تراقب الجهد والتيار ودرجة الحرارة. في البداية، تسمح بمرور تيار مضبوط، فترتفع فولتية الخلية تدريجياً. وعندما تقترب من حد الجهد المسموح، تبدأ المرحلة الثانية: يثبت الجهد، بينما ينخفض التيار شيئاً فشيئاً. وإذا ارتفعت الحرارة، قد يخفض النظام سرعة الشحن لحماية البطارية. لذلك يتباطأ الشحن قرب الامتلاء؛ إنها إدارة ذكية للطاقة، وليست عطلاً. احفظ المعلومة وشاركها." --write-media out/voice.mp3
+          .venv/bin/python -m edge_tts --voice ar-SA-HamedNeural --rate=+8% --text "لماذا يبطؤ شحن هاتفك كلما اقتربت البطارية من الامتلاء؟ السر ليس في الشاحن وحده. داخل الهاتف دائرة إدارة طاقة تراقب الجهد والتيار ودرجة الحرارة. في البداية، تسمح بمرور تيار مضبوط، فترتفع فولتية الخلية تدريجياً. وعندما تقترب من حد الجهد المسموح، تبدأ المرحلة الثانية: يثبت الجهد، بينما ينخفض التيار شيئاً فشيئاً. وإذا ارتفعت الحرارة، قد يخفض النظام سرعة الشحن لحماية البطارية. لذلك يتباطأ الشحن قرب الامتلاء؛ إنها إدارة ذكية للطاقة، وليست عطلاً. احفظ المعلومة وشاركها." --write-media out/voice.mp3
           ffmpeg -y -i out/voice.mp3 -af "apad=pad_dur=30,atrim=0:30, loudnorm=I=-16:TP=-1.5:LRA=8" -ar 48000 -ac 2 out/voice.wav
       - name: Generate original synchronized sound effects
         run: python3 scripts/generate_battery_charge_sfx.py

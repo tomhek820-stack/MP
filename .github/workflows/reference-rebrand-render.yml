@@ -1,0 +1,72 @@
+name: MP — Reference Rebrand Render
+on:
+  push:
+    branches: [video/reference-rebrand-engine]
+    paths:
+      - 'reference/input/reference.mp4'
+      - 'reference-rebrand/**'
+      - 'videos/reference-rebrand/**'
+      - '.github/workflows/reference-rebrand-render.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mp-reference-rebrand
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout dedicated production branch
+        uses: actions/checkout@v4
+        with:
+          ref: video/reference-rebrand-engine
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install system fonts and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-dejavu
+      - name: Install project dependencies
+        run: npm ci
+      - name: Render 9:16 master
+        run: npx remotion render reference-rebrand/index.tsx MPReferenceRebrand out/reference-rebrand.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p --concurrency=2
+      - name: Validate technical output
+        run: |
+          test -s out/reference-rebrand.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,pix_fmt -of json out/reference-rebrand.mp4 | tee out/probe.json
+          python - <<'PY'
+          import json
+          d=json.load(open('out/probe.json'))
+          v=next(s for s in d['streams'] if s['codec_name']=='h264')
+          duration=float(d['format']['duration'])
+          assert (v['width'],v['height'],v['r_frame_rate'],v['pix_fmt'])==(1080,1920,'30/1','yuv420p'),v
+          assert abs(duration-132.7)<0.25,duration
+          print(f'PASS: {duration:.3f}s, 1080x1920, 30fps, H.264, yuv420p')
+          PY
+          ffmpeg -hide_banner -i out/reference-rebrand.mp4 -vf "freezedetect=n=-60dB:d=2" -an -f null - 2> out/freeze.log
+      - name: Create cover and contact sheet
+        run: |
+          ffmpeg -y -ss 5 -i out/reference-rebrand.mp4 -frames:v 1 -update 1 -q:v 2 out/cover.jpg
+          mkdir -p out/frames
+          for t in $(seq 0 2 132); do
+            ffmpeg -y -ss "$t" -i out/reference-rebrand.mp4 -frames:v 1 -vf "scale=180:320" "out/frames/$(printf '%03d' "$t").jpg" -loglevel error
+          done
+          ffmpeg -y -pattern_type glob -i 'out/frames/*.jpg' -vf "tile=6x11:padding=8:margin=8" -frames:v 1 out/contact-sheet.jpg
+      - name: Upload deliverables
+        uses: actions/upload-artifact@v4
+        with:
+          name: MP-Reference-Rebrand
+          path: |
+            out/reference-rebrand.mp4
+            out/cover.jpg
+            out/contact-sheet.jpg
+            out/probe.json
+            out/freeze.log
+          if-no-files-found: error
+          retention-days: 14

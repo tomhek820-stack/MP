@@ -1,6 +1,6 @@
 import React from "react";
 import {AbsoluteFill,Sequence,useCurrentFrame,interpolate} from "remotion";
-import {ComparisonVisual,DataFlowVisual,DeviceVisual,ProcessVisual} from "./kit/SceneVisuals";
+import {DeviceVisual,ProcessVisual} from "./kit/SceneVisuals";
 
 const ink="#030811",white="#F4F8FF",cyan="#45E5F5",green="#65E0B0",amber="#FFC36D";
 const rtl:React.CSSProperties={fontFamily:"Cairo,Arial,sans-serif",direction:"rtl",color:white,textAlign:"center",textShadow:"0 4px 18px #000"};
@@ -35,7 +35,7 @@ const Signature:React.FC=()=>{const f=useCurrentFrame(),p=interpolate(f,[0,90],[
  </AbsoluteFill>};
 const Scene:React.FC<{tag:string;title:string;detail:string;visual:React.ReactNode}>=({tag,title,detail,visual})=><AbsoluteFill style={{background:ink,overflow:"hidden"}}>{visual}<Header tag={tag} title={title} detail={detail}/><div style={{position:"absolute",bottom:74,left:0,right:0,textAlign:"center",fontFamily:"Cairo,Arial,sans-serif",fontSize:20,color:"#8195A9"}}>أبو محمد تك · التقنية ببساطة</div></AbsoluteFill>;
 export const PasskeysExplainer:React.FC=()=> <AbsoluteFill style={{background:ink}}>
- <Sequence from={0} durationInFrames={180}><Scene tag="01 / THE PROBLEM" title="كلمة المرور نقطة ضعف" detail="قد تُسرق أو تُعاد استخدامها أو تقع في صفحة تصيّد مزيفة." visual={<ComparisonVisual before="كلمة مرور" after="Passkey" beforeValue={28} afterValue={92} unit=""/>}/></Sequence>
+ <Sequence from={0} durationInFrames={180}><Scene tag="01 / THE PROBLEM" title="كلمة المرور نقطة ضعف" detail="قد تُسرق أو تُعاد استخدامها أو تقع في صفحة تصيّد مزيفة." visual={<ProcessVisual steps={["إعادة استخدام كلمة المرور","تسريب بيانات تسجيل الدخول","صفحة تصيّد تنتحل الموقع"]}/>}/></Sequence>
  <Sequence from={180} durationInFrames={180}><Scene tag="02 / KEY PAIR" title="بدلاً منها: مفتاحان" detail="جهازك ينشئ زوج مفاتيح تشفير: خاص لا يغادر جهازك، وعام تحفظه الخدمة." visual={<KeyPair/>}/></Sequence>
  <Sequence from={360} durationInFrames={180}><Scene tag="03 / CHALLENGE" title="الخدمة ترسل تحدياً" detail="عند تسجيل الدخول، يطلب الموقع توقيعاً رقمياً لتحدٍ جديد." visual={<Signature/>}/></Sequence>
  <Sequence from={540} durationInFrames={180}><Scene tag="04 / LOCAL UNLOCK" title="أثبت هويتك على جهازك" detail="بالبصمة أو الوجه أو رمز الجهاز، تسمح لجهازك باستخدام المفتاح الخاص محلياً." visual={<DeviceVisual name="PASSKEY" screenTitle="تأكيد هويتك" rows={["بصمة أو وجه","فتح المفتاح محلياً","توقيع التحدي"]}/>}/></Sequence>

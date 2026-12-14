@@ -3,6 +3,7 @@ on:
   workflow_call:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: mp-nfc-payment-render
   cancel-in-progress: true
@@ -25,6 +26,26 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Prepare Remotion Chromium
         run: npx remotion browser ensure
+      - name: Prove blackdetect rejects the previous NFC master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/tomhek820-stack/MP/actions/artifacts/16695268581/zip -o /tmp/nfc-previous.zip; then
+            mkdir -p /tmp/nfc-previous
+            unzip -q /tmp/nfc-previous.zip -d /tmp/nfc-previous
+            old_mp4=$(find /tmp/nfc-previous -type f -name 'nfc-payment.mp4' -print -quit)
+            test -n "$old_mp4"
+            ffmpeg -hide_banner -i "$old_mp4" -vf "blackdetect=d=0.001:pix_th=0.10" -an -f null - 2>&1 | tee /tmp/nfc-old-blackdetect.log || true
+            if grep -q 'black_start:' /tmp/nfc-old-blackdetect.log; then
+              echo 'PASS regression proof: blackdetect rejects the previous production master.'
+            else
+              echo 'FAIL regression proof: previous master unexpectedly contains no detected black.'
+              exit 1
+            fi
+          else
+            echo '::warning::Previous production artifact expired; historical proof skipped. Current render remains protected by strict blackdetect QA.'
+          fi
       - name: Render only the NFC payment composition
         run: npx remotion render src/index.tsx MPNFCPayment out/nfc-payment-silent.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --color-space=bt709
       - name: Generate original sound effects

@@ -1,0 +1,105 @@
+name: MP — How Your Phone Knows the Battery Is Full (30s)
+on:
+  workflow_dispatch:
+  push:
+    branches: [engine/core]
+    paths:
+      - src/BatteryChargeVideo.tsx
+      - src/index.tsx
+      - projects/battery-charge/**
+      - scripts/generate_battery_charge_sfx.py
+      - .github/workflows/render-battery-charge.yml
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies and media tools
+        run: |
+          npm install --no-audit --no-fund
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pil
+          python -m pip install --user edge-tts
+      - name: Prepare Cairo font
+        run: |
+          mkdir -p public/fonts
+          base64 -d projects/three-ai-tools/assets/Cairo.ttf.base64 > public/fonts/Cairo.ttf
+          test -s public/fonts/Cairo.ttf
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+      - name: TypeScript and tests
+        run: npm run typecheck && npm test
+      - name: Render 30-second vertical picture
+        run: |
+          mkdir -p out
+          npx remotion render src/index.tsx MPBatteryCharge out/battery-charge-picture.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p
+      - name: Generate Arabic voiceover
+        run: |
+          python -m edge_tts --voice ar-SA-HamedNeural --rate=+8% --text "لماذا يبطؤ شحن هاتفك كلما اقتربت البطارية من الامتلاء؟ السر ليس في الشاحن وحده. داخل الهاتف دائرة إدارة طاقة تراقب الجهد والتيار ودرجة الحرارة. في البداية، تسمح بمرور تيار مضبوط، فترتفع فولتية الخلية تدريجياً. وعندما تقترب من حد الجهد المسموح، تبدأ المرحلة الثانية: يثبت الجهد، بينما ينخفض التيار شيئاً فشيئاً. وإذا ارتفعت الحرارة، قد يخفض النظام سرعة الشحن لحماية البطارية. لذلك يتباطأ الشحن قرب الامتلاء؛ إنها إدارة ذكية للطاقة، وليست عطلاً. احفظ المعلومة وشاركها." --write-media out/voice.mp3
+          ffmpeg -y -i out/voice.mp3 -af "apad=pad_dur=30,atrim=0:30, loudnorm=I=-16:TP=-1.5:LRA=8" -ar 48000 -ac 2 out/voice.wav
+      - name: Generate original synchronized sound effects
+        run: python3 scripts/generate_battery_charge_sfx.py
+      - name: Mix narration and effects below voice
+        run: |
+          ffmpeg -y -i out/battery-charge-picture.mp4 -i out/voice.wav -i out/battery-charge-sfx.wav -filter_complex "[1:a]volume=1.0[voice];[2:a]volume=0.14[sfx];[voice][sfx]amix=inputs=2:duration=longest:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=8[a]" -map 0:v:0 -map "[a]" -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -t 30 -movflags +faststart out/battery-charge-30s.mp4
+      - name: Probe video, audio and loudness
+        run: |
+          ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,nb_read_frames -show_entries format=duration -of json out/battery-charge-30s.mp4 > out/ffprobe.json
+          ffmpeg -hide_banner -i out/battery-charge-30s.mp4 -filter_complex ebur128=peak=true -f null - 2> out/ebur128.txt
+          python3 - <<'PY'
+          import json,re
+          d=json.load(open("out/ffprobe.json"))
+          v=next(s for s in d["streams"] if s.get("codec_type")=="video")
+          a=next(s for s in d["streams"] if s.get("codec_type")=="audio")
+          duration=float(d["format"]["duration"])
+          log=open("out/ebur128.txt").read()
+          vals=re.findall(r"I:\s*(-?\d+(?:\.\d+)?) LUFS",log)
+          loud=float(vals[-1]) if vals else None
+          assert (v["codec_name"],v["width"],v["height"],v["r_frame_rate"],v["pix_fmt"])==("h264",1080,1920,"30/1","yuv420p"),v
+          assert int(v["nb_read_frames"])==900,v
+          assert a["codec_name"]=="aac",a
+          assert 29.95<=duration<=30.05,duration
+          assert loud is not None and -17.2<=loud<=-14.8,loud
+          print({"duration":duration,"frames":v["nb_read_frames"],"integrated_lufs":loud})
+          PY
+      - name: Extract samples, cover and contact sheet
+        run: |
+          mkdir -p out/frames
+          ffmpeg -y -i out/battery-charge-30s.mp4 -vf "fps=2,scale=216:384" -q:v 2 out/frames/frame-%02d.jpg
+          test "$(find out/frames -name 'frame-*.jpg' | wc -l)" -eq 60
+          ffmpeg -y -framerate 1 -pattern_type glob -i 'out/frames/frame-*.jpg' -vf "tile=6x10:padding=12:margin=12:color=0x07111e" -frames:v 1 out/contact-sheet.jpg
+          ffmpeg -y -ss 0.5 -i out/battery-charge-30s.mp4 -frames:v 1 -q:v 2 out/cover.jpg
+      - name: Validate every sampled frame and audio presence
+        run: |
+          python3 - <<'PY'
+          from PIL import Image,ImageStat
+          from pathlib import Path
+          fs=sorted(Path("out/frames").glob("frame-*.jpg"))
+          assert len(fs)==60,len(fs)
+          for f in fs:
+              im=Image.open(f).convert("RGB")
+              assert im.size==(216,384),(f,im.size)
+              assert max(ImageStat.Stat(im).stddev)>12,(f,ImageStat.Stat(im).stddev)
+          print("PASS: 60 image samples checked")
+          PY
+          ffmpeg -hide_banner -i out/battery-charge-30s.mp4 -af "volumedetect" -f null - 2> out/audio-levels.txt
+          grep -q "mean_volume" out/audio-levels.txt
+      - name: Upload final video and QA artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mp-battery-charge-30s
+          path: |
+            out/battery-charge-30s.mp4
+            out/cover.jpg
+            out/contact-sheet.jpg
+            out/frames/
+            out/ffprobe.json
+            out/ebur128.txt
+            out/audio-levels.txt
+          retention-days: 14

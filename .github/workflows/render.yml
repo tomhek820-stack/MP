@@ -113,3 +113,116 @@ jobs:
     needs: validate-selection
     if: inputs.video == 'three-ai-tools'
     uses: ./.github/workflows/render-three-ai-tools.yml
+
+  production-quality-gates:
+    name: Independent production QA gates
+    needs:
+      - validate-selection
+      - battery-charge
+      - blue-sky
+      - fictional-coffee
+      - gps-location
+      - kit-proof
+      - luxury-gold
+      - motion-showcase
+      - nfc-payment
+      - noise-cancel
+      - phone-inside
+      - three-ai-tools
+    if: always() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout engine/core
+        uses: actions/checkout@v4
+        with:
+          ref: engine/core
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install FFmpeg and Python QA dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --disable-pip-version-check Pillow playwright
+          python -m playwright install --with-deps chromium
+      - name: Prepare project assets and Cairo
+        run: |
+          npm ci --no-audit --no-fund
+          npm run assets:verify
+      - name: Download render artifacts from selected reusable workflow
+        uses: actions/download-artifact@v4
+        with:
+          path: out/incoming
+          merge-multiple: true
+      - name: Identify final render, voice source and effects
+        id: inputs
+        run: |
+          python3 - <<'PY'
+          import json, shutil
+          from pathlib import Path
+          root=Path("out/incoming")
+          videos=[p for p in root.rglob("*.mp4") if "picture" not in p.name.lower() and "preview" not in p.name.lower()]
+          pictures=[p for p in root.rglob("*.mp4") if "picture" in p.name.lower()]
+          effects=[p for p in root.rglob("*.wav") if any(k in p.name.lower() for k in ("sfx","effect","music"))]
+          if not videos: raise SystemExit("No final MP4 found in the selected render artifact")
+          if not pictures: raise SystemExit("Missing original picture render; cannot isolate narration before mastering")
+          if not effects: raise SystemExit("Missing effects/music stem; sidechain ducking cannot be verified")
+          final=max(videos,key=lambda p:p.stat().st_size)
+          picture=max(pictures,key=lambda p:p.stat().st_size)
+          effect=max(effects,key=lambda p:p.stat().st_size)
+          Path("out").mkdir(exist_ok=True)
+          shutil.copy2(final,"out/source-final.mp4")
+          shutil.copy2(picture,"out/source-picture.mp4")
+          shutil.copy2(effect,"out/source-effects.wav")
+          covers=list(root.rglob("cover.*"))
+          if covers: shutil.copy2(covers[0],"out/cover"+covers[0].suffix.lower())
+          print(json.dumps({"final":str(final),"picture":str(picture),"effects":str(effect)}))
+          PY
+      - name: Extract clean narration stem from original picture render
+        run: |
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_type -of csv=p=0 out/source-picture.mp4 | grep -q audio
+          ffmpeg -y -i out/source-picture.mp4 -vn -ac 2 -ar 48000 -c:a pcm_s16le out/voice-only.wav
+      - name: Apply narration-controlled dynamic sidechain ducking
+        run: |
+          python3 qa/production_motion_qa.py --mix-voice out/voice-only.wav --music out/source-effects.wav --mix-output out/sidechain-mix.m4a --out out/qa
+          ffmpeg -y -i out/source-final.mp4 -i out/sidechain-mix.m4a -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart out/video.mp4
+      - name: Generate cover when source artifact omitted it
+        run: |
+          if ! find out -maxdepth 1 -iname 'cover.*' | grep -q .; then
+            ffmpeg -y -ss 0.5 -i out/video.mp4 -frames:v 1 out/cover.jpg
+          fi
+      - name: Run real Chromium Cairo RTL and bounding-box audit
+        run: python3 qa/chromium_visual_audit.py
+      - name: Run all three mandatory QA gates and preserve reports on failure
+        id: qa
+        continue-on-error: true
+        run: |
+          set +e
+          python3 qa/production_motion_qa.py --video out/video.mp4 --voice out/voice-only.wav --browser-report out/qa/chromium-report.json --run-project-gates --out out/qa
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Upload MP4, cover, numbered review sheets and independent reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mp-production-qa-${{ inputs.video }}
+          path: |
+            out/video.mp4
+            out/cover.*
+            out/qa/technical-qa-report.json
+            out/qa/visual-qa-report.json
+            out/qa/audio-qa-report.json
+            out/qa/qa-summary.txt
+            out/qa/contact-sheet-*.png
+            out/qa/chromium-report.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Fail render if any mandatory QA gate failed
+        if: always()
+        run: |
+          test "${{ steps.qa.outputs.exit_code }}" = "0"

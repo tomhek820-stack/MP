@@ -107,7 +107,7 @@ def main():
                 }""", {"frame":frame_number,"total":timeline["totalFrames"]})
                 if not seek["ok"]:
                     raise RuntimeError(f"Cannot seek actual composition to frame {frame_number}; timeline controls={seek['controls']}")
-                preview.evaluate("() => document.fonts.ready")
+                preview.evaluate("async () => { await document.fonts.ready; return true; }")
                 page.wait_for_timeout(150)
                 result = preview.evaluate("""(args) => {
                   let root=null;

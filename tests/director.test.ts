@@ -106,3 +106,18 @@ test("compiles independent executable scene modules and storyboard", async () =>
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("normalizes real approved legacy project and video files without rewriting their source layouts", async () => {
+  const battery = normalizeProject(JSON.parse(await readFile("projects/battery-charge/scenes.json", "utf8")), "battery-charge");
+  const gps = normalizeProject(JSON.parse(await readFile("projects/gps-location/project.json", "utf8")), "gps-location");
+  const luxury = normalizeProject(JSON.parse(await readFile("projects/luxury-gold/project.json", "utf8")), "luxury-gold");
+  const nfc = normalizeProject(JSON.parse(await readFile("videos/nfc-payment/scenes.json", "utf8")), "nfc-payment");
+  assert.equal(totalFrames(battery), 900);
+  assert.equal(totalFrames(gps), 900);
+  assert.equal(totalFrames(luxury), 1350);
+  assert.equal(totalFrames(nfc), 1200);
+  assert.ok(buildTimeline(nfc).some((shot, index, all) => index > 0 && shot.from < all[index - 1].endExclusive));
+  for (const project of [battery, gps, luxury, nfc]) {
+    assert.ok(project.scenes.every(scene => scene.id && scene.visualMetaphor && scene.visualStyle && scene.cameraMotivation && scene.transitionOut && scene.narrationSegment && Array.isArray(scene.assets) && scene.qaExpectations.length > 0));
+  }
+});

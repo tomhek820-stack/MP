@@ -15,7 +15,7 @@ export const CairoFontLoader: React.FC = () => {
     });
     font.load()
       .then(loaded => {
-        document.fonts.add(loaded);
+        (document.fonts as FontFaceSet & {add: (face: FontFace) => void}).add(loaded);
         return document.fonts.load('400 16px "Cairo"');
       })
       .then(() => document.fonts.ready)

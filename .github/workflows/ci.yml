@@ -83,14 +83,16 @@ jobs:
         run: npm run director:history
       - name: Existing text bounds, overlap and reading-speed QA
         run: npm run qa:layout
+      - name: Event marker extraction tests
+        run: python3 -m unittest qa.test_event_contact_sheet
       - name: Negative QA tests
         run: python3 qa/production_motion_qa.py --self-test
-      - name: Real Chromium Cairo RTL and geometry audit
-        run: python3 qa/chromium_visual_audit.py
+      - name: Real Chromium audit of the selected Remotion Composition
+        run: python3 qa/chromium_visual_audit.py --video noise-cancel --out out/qa/chromium-report.json
       - name: Verify independent QA reports against a four-second synthetic fixture
         run: |
           python3 qa/create_qa_fixture.py --negative
-          python3 qa/production_motion_qa.py --video out/qa-fixture/fixture.mp4 --voice out/qa-fixture/voice.wav --browser-report out/qa/chromium-report.json --project-gates-passed --out out/qa-fixture/reports
+          python3 qa/production_motion_qa.py --video out/qa-fixture/fixture.mp4 --voice out/qa-fixture/voice.wav --browser-report out/qa/chromium-report.json --timeline-contract projects/noise-cancel/scenes.json --project-gates-passed --out out/qa-fixture/reports
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -108,7 +110,7 @@ jobs:
             if [ "$case" = clipping ]; then voice=out/qa-fixture/clipped.wav; fi
             if [ "$case" = quiet ]; then voice=out/qa-fixture/quiet.wav; fi
             set +e
-            python3 qa/production_motion_qa.py --video "out/qa-fixture/$case.mp4" --voice "$voice" --browser-report out/qa/chromium-report.json --project-gates-passed --out "out/qa-fixture/negative-$case"
+            python3 qa/production_motion_qa.py --video "out/qa-fixture/$case.mp4" --voice "$voice" --browser-report out/qa/chromium-report.json --timeline-contract projects/noise-cancel/scenes.json --project-gates-passed --out "out/qa-fixture/negative-$case"
             code=$?
             set -e
             test "$code" -ne 0

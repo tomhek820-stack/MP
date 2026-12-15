@@ -71,6 +71,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Install QA browser dependencies
         run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
           python -m pip install --disable-pip-version-check Pillow playwright
           python -m playwright install --with-deps chromium
       - name: TypeScript
@@ -85,14 +87,19 @@ jobs:
         run: python3 qa/production_motion_qa.py --self-test
       - name: Real Chromium Cairo RTL and geometry audit
         run: python3 qa/chromium_visual_audit.py
-      - name: Verify independent QA report generation contract
+      - name: Verify independent QA reports against a four-second synthetic fixture
         run: |
+          python3 qa/create_qa_fixture.py
+          python3 qa/production_motion_qa.py --video out/qa-fixture/fixture.mp4 --voice out/qa-fixture/voice.wav --browser-report out/qa/chromium-report.json --project-gates-passed --out out/qa-fixture/reports
           python3 - <<'PY'
-          import ast, json
+          import json
           from pathlib import Path
-          ast.parse(Path("qa/production_motion_qa.py").read_text())
-          config=json.loads(Path("qa/audio-quality.json").read_text())
-          assert config["sidechain"]["ratio"] > 1
-          assert config["true_peak_dbtp_max"] < 0
-          print("QA_CONTRACT_PASS: three reports, EBU R128, sidechain profile")
+          root=Path("out/qa-fixture/reports")
+          names=["technical-qa-report.json","visual-qa-report.json","audio-qa-report.json"]
+          for name in names:
+              report=json.loads((root/name).read_text())
+              assert report["status"]=="PASS",(name,report)
+          assert list(root.glob("contact-sheet-*.png")), "contact sheet missing"
+          assert "Overall: PASS" in (root/"qa-summary.txt").read_text()
+          print("QA_REPORTS_PASS: technical + visual + audio JSON and numbered contact sheets")
           PY

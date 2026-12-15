@@ -22,7 +22,7 @@ jobs:
           ffmpeg -version | head -n 1
           blender --version
       - name: Install JavaScript dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Prepare Remotion browser
         run: npx remotion browser ensure
       - name: Compile creative brief into independent scene modules

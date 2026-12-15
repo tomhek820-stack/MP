@@ -75,7 +75,16 @@ def main():
                         pass
                 raise RuntimeError("Actual Remotion composition DOM container was not found; Studio did not mount the selected composition")
 
-            preview, preview_info = locate_preview()
+            preview = None; preview_info = None; preview_error = None
+            for _ in range(60):
+                try:
+                    preview, preview_info = locate_preview()
+                    break
+                except Exception as exc:
+                    preview_error = exc
+                    page.wait_for_timeout(1000)
+            if preview is None:
+                raise RuntimeError(f"Selected Composition did not mount in Chromium: {preview_error}")
 
             def audit_frame(frame_number: int):
                 seek = preview.evaluate("""(args) => {
@@ -98,7 +107,8 @@ def main():
                 }""", {"frame":frame_number,"total":timeline["totalFrames"]})
                 if not seek["ok"]:
                     raise RuntimeError(f"Cannot seek actual composition to frame {frame_number}; timeline controls={seek['controls']}")
-                page.wait_for_timeout(90)
+                preview.evaluate("() => document.fonts.ready")
+                page.wait_for_timeout(150)
                 result = preview.evaluate("""(args) => {
                   let root=null;
                   for(const selector of args.selectors){root=document.querySelector(selector);if(root)break;}
@@ -135,7 +145,7 @@ def main():
                     textCount:boxes.length,arabicCount:arabic.length,boxes,violations,overlaps};
                 }""", {"selectors":ROOT_SELECTORS,"width":width,"height":height,"safe":safe})
                 result["frame"] = frame_number
-                result["status"] = "PASS" if result.get("cairoReady") and not result.get("violations") and not result.get("overlaps") else "FAIL"
+                result["status"] = "PASS" if result.get("cairoReady") and result.get("textCount",0)>0 and not result.get("violations") and not result.get("overlaps") else "FAIL"
                 try:
                     preview.locator(ROOT_SELECTORS[0]).screenshot(path=str(out.parent/f"chromium-composition-frame-{frame_number:05d}.png"), timeout=10000)
                 except Exception:

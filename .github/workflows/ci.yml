@@ -79,6 +79,8 @@ jobs:
         run: npm test
       - name: Creative history duplicate warnings
         run: npm run director:history
+      - name: Existing text bounds, overlap and reading-speed QA
+        run: npm run qa:layout
       - name: Negative QA tests
         run: python3 qa/production_motion_qa.py --self-test
       - name: Real Chromium Cairo RTL and geometry audit

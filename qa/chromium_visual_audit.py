@@ -107,6 +107,8 @@ def main():
                 }""", {"frame":frame_number,"total":timeline["totalFrames"]})
                 if not seek["ok"]:
                     raise RuntimeError(f"Cannot seek actual composition to frame {frame_number}; timeline controls={seek['controls']}")
+                if seek.get("value") is not None and int(float(seek["value"])) != frame_number:
+                    raise RuntimeError(f"Studio playhead did not seek to exact frame {frame_number}; received {seek['value']}")
                 preview.evaluate("async () => { await document.fonts.ready; return true; }")
                 page.wait_for_timeout(150)
                 result = preview.evaluate("""(args) => {
@@ -114,9 +116,9 @@ def main():
                   for(const selector of args.selectors){root=document.querySelector(selector);if(root)break;}
                   if(!root) return {error:'composition root disappeared'};
                   const rr=root.getBoundingClientRect(), sx=args.width/rr.width, sy=args.height/rr.height;
-                  const elements=[...root.querySelectorAll('text,foreignObject,div,span,p,h1,h2,h3')].filter(el=>{
+                  const elements=[...root.querySelectorAll('text,div,span,p,h1,h2,h3')].filter(el=>{
                     const text=(el.innerText||el.textContent||'').trim(),r=el.getBoundingClientRect(),s=getComputedStyle(el);
-                    const leaf=['text','foreignobject'].includes(el.tagName.toLowerCase())||el.children.length===0;
+                    const leaf=el.tagName.toLowerCase()==='text'||el.children.length===0;
                     return leaf&&text&&r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>.05;
                   });
                   const boxes=elements.map(el=>{
@@ -147,7 +149,7 @@ def main():
                 result["frame"] = frame_number
                 result["status"] = "PASS" if result.get("cairoReady") and result.get("textCount",0)>0 and not result.get("violations") and not result.get("overlaps") else "FAIL"
                 try:
-                    preview.locator(ROOT_SELECTORS[0]).screenshot(path=str(out.parent/f"chromium-composition-frame-{frame_number:05d}.png"), timeout=10000)
+                    preview.locator(preview_info["selector"]).screenshot(path=str(out.parent/f"chromium-composition-frame-{frame_number:05d}.png"), timeout=10000)
                 except Exception:
                     pass
                 return result

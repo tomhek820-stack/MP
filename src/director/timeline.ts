@@ -9,19 +9,21 @@ export interface TimelineShot {
   scene: SceneSpec;
 }
 
-/** Builds from the canonical half-open frame ranges validated in schema.ts. */
+/** Builds an ordered timeline; intentional overlaps are preserved for transition staging. */
 export function buildTimeline(project: ProjectSpec): TimelineShot[] {
-  let cursor = 0;
+  let coveredUntil = 0;
+  let previousStart = -1;
   const shots = project.scenes.map((scene, index) => {
     const durationInFrames = scene.endFrame - scene.startFrame;
-    if (scene.startFrame !== cursor || durationInFrames !== Math.round(scene.duration * project.fps)) {
-      throw new Error(`Timeline frame conflict at ${scene.id}: expected start ${cursor} and duration ${Math.round(scene.duration * project.fps)}, received ${scene.startFrame}–${scene.endFrame}`);
+    const expectedFrames = Math.round(scene.duration * project.fps);
+    if (scene.startFrame < previousStart || scene.startFrame > coveredUntil || durationInFrames !== expectedFrames) {
+      throw new Error(`Timeline frame conflict at ${scene.id}: expected ordered, gap-free ${expectedFrames}-frame range within covered frames 0–${coveredUntil}, received ${scene.startFrame}–${scene.endFrame}`);
     }
-    const shot = { id: scene.id, index, from: scene.startFrame, durationInFrames, endExclusive: scene.endFrame, scene };
-    cursor = scene.endFrame;
-    return shot;
+    previousStart = scene.startFrame;
+    coveredUntil = Math.max(coveredUntil, scene.endFrame);
+    return { id: scene.id, index, from: scene.startFrame, durationInFrames, endExclusive: scene.endFrame, scene };
   });
-  if (cursor !== totalFrames(project)) throw new Error("Timeline frame accounting mismatch");
+  if (coveredUntil !== totalFrames(project)) throw new Error("Timeline frame accounting mismatch");
   for (const shot of shots) {
     if (shot.durationInFrames < 1 || shot.endExclusive !== shot.from + shot.durationInFrames) {
       throw new Error(`Invalid frame range for scene ${shot.id}`);

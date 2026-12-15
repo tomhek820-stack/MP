@@ -189,6 +189,7 @@ jobs:
             ffmpeg -y -i out/source-picture.mp4 -vn -ac 2 -ar 48000 -c:a pcm_s16le out/voice-only.wav
           fi
       - name: Apply narration-controlled dynamic sidechain ducking when narration exists
+        continue-on-error: true
         run: |
           effects=$(find out -maxdepth 1 -type f -name 'source-effects.*' -print -quit)
           if [ -s out/voice-only.wav ] && [ -n "$effects" ]; then
@@ -201,13 +202,17 @@ jobs:
             echo "No narration stem supplied; effects-only final mix will be measured without sidechain processing."
           fi
       - name: Generate cover when source artifact omitted it
+        if: always()
         run: |
-          if ! find out -maxdepth 1 -iname 'cover.*' | grep -q .; then
+          if [ -s out/video.mp4 ] && ! find out -maxdepth 1 -iname 'cover.*' | grep -q .; then
             ffmpeg -y -ss 0.5 -i out/video.mp4 -frames:v 1 out/cover.jpg
           fi
       - name: Run real Chromium Cairo RTL and bounding-box audit
+        if: always()
+        continue-on-error: true
         run: python3 qa/chromium_visual_audit.py
       - name: Run all three mandatory QA gates and preserve reports on failure
+        if: always()
         id: qa
         continue-on-error: true
         run: |

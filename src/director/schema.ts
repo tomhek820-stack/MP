@@ -28,7 +28,7 @@ export interface SceneSpec {
 }
 export interface SoundEffectSpec { src: string; startFrame: number; durationFrames: number; volume: number }
 export interface ProjectAudio { voiceover?: string; soundtrack?: string; soundEffects?: SoundEffectSpec[] }
-export interface ProjectSpec extends DeliveryProfile {
+export type ProjectSpec = DeliveryProfile & {
   slug: string;
   title: string;
   creativeBrief: string;
@@ -36,7 +36,7 @@ export interface ProjectSpec extends DeliveryProfile {
   fps: 30;
   scenes: SceneSpec[];
   audio?: ProjectAudio;
-}
+};
 
 const presets: ScenePreset[] = ["luxury-title", "product-reveal", "kinetic-type", "feature-orbit", "material-closeup", "hero-endcard"];
 const engines: SceneEngine[] = ["2d", "threejs", "blender"];

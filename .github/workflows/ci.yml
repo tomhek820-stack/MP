@@ -22,7 +22,8 @@ jobs:
         with:
           python-version: "3.x"
       - name: Validate workflow YAML
-        run: ruby -e 'require "yaml"; Dir.glob(".github/workflows/*.yml").sort.each { |file| YAML.load_file(file, aliases: true); puts "YAML_OK #{file}" }'
+        run: |
+          ruby -e 'require "yaml"; Dir.glob(".github/workflows/*.yml").sort.each { |file| YAML.load_file(file, aliases: true); puts "YAML_OK #{file}" }'
       - name: Enforce manual-only render workflow policy
         run: |
           python3 - <<'PY'

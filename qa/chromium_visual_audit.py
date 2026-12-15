@@ -32,8 +32,11 @@ def main():
     shutil.copyfile("qa/composition-player.html",public_qa/"composition-player.html")
     esbuild=Path("node_modules/.bin/esbuild")
     if not esbuild.exists(): raise RuntimeError("esbuild executable is missing after npm ci")
-    subprocess.run([str(esbuild),"qa/composition-player.tsx","--bundle","--platform=browser","--format=iife",
-        "--target=es2020","--outfile=public/qa/composition-player.js"],check=True)
+    bundle_dir=public_qa/"player-bundle"
+    if bundle_dir.exists(): shutil.rmtree(bundle_dir)
+    bundle_dir.mkdir(parents=True,exist_ok=True)
+    subprocess.run([str(esbuild),"qa/composition-player.tsx","--bundle","--splitting","--platform=browser","--format=esm",
+        "--target=es2020",f"--outdir={bundle_dir}","--entry-names=composition-player"],check=True)
     server_log=out.parent/"composition-player-server.log"
     with server_log.open("w",encoding="utf-8") as log:
         server=subprocess.Popen(["python3","-m","http.server",str(args.port),"--bind","127.0.0.1","--directory","public"],

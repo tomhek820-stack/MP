@@ -69,7 +69,7 @@ jobs:
           a=next(s for s in d["streams"] if s.get("codec_type")=="audio")
           duration=float(d["format"]["duration"])
           log=open("out/passkeys-loudness.txt").read()
-          vals=re.findall(r"I:\\s*(-?\\d+(?:\\.\\d+)?) LUFS",log)
+          vals=re.findall(r"I:\s*(-?\d+(?:\.\d+)?) LUFS",log)
           integrated=float(vals[-1]) if vals else None
           assert (v["codec_name"],v["width"],v["height"],v["r_frame_rate"],v["pix_fmt"]) == ("h264",1080,1920,"30/1","yuv420p"),v
           assert int(v["nb_read_frames"]) == 900,v

@@ -66,9 +66,19 @@ const App: React.FC = () => {
       ref.current.seekTo(frame);
       return true;
     };
-    window.__MP_QA_CURRENT_FRAME = 0;
-    window.__MP_QA_READY = Boolean(entry && ref.current);
-    return () => { window.__MP_QA_READY = false; };
+    const player = ref.current;
+    if (!player) return;
+    const onFrameUpdate = (event: any) => { window.__MP_QA_CURRENT_FRAME = event.detail.frame; };
+    const onPlayerError = (event: any) => { window.__MP_QA_ERROR = String(event.detail.error); };
+    player.addEventListener("frameupdate", onFrameUpdate);
+    player.addEventListener("error", onPlayerError);
+    window.__MP_QA_CURRENT_FRAME = player.getCurrentFrame();
+    window.__MP_QA_READY = true;
+    return () => {
+      player.removeEventListener("frameupdate", onFrameUpdate);
+      player.removeEventListener("error", onPlayerError);
+      window.__MP_QA_READY = false;
+    };
   }, []);
   if (!entry) return <div data-qa-error="unknown-video">Unknown selected video: {selected}</div>;
   return <div data-qa-player-root style={{width:entry.width>entry.height?1200:540,height:entry.width>entry.height?675:960,position:"relative",overflow:"hidden"}}>
@@ -84,9 +94,7 @@ const App: React.FC = () => {
       autoPlay={false}
       loop={false}
       initialFrame={0}
-      onFrameUpdate={(frame:number)=>{window.__MP_QA_CURRENT_FRAME=frame;}}
-      onError={(error:Error)=>{window.__MP_QA_ERROR=String(error);}}
-      style={{width:"100%",height:"100%"}}
+       style={{width:"100%",height:"100%"}}
     />
   </div>;
 };

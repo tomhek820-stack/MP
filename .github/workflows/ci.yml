@@ -30,7 +30,7 @@ jobs:
           from pathlib import Path
 
           workflows = sorted(p for p in Path(".github/workflows").glob("*.yml") if p.name != "ci.yml")
-          assert len(workflows) == 14, f"Expected 14 render workflows, found {len(workflows)}"
+          assert len(workflows) == 15, f"Expected 15 render workflows, found {len(workflows)}"
           for path in workflows:
               content = path.read_text(encoding="utf-8")
               assert "  push:" not in content, f"{path}: automatic push trigger remains"

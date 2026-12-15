@@ -96,7 +96,7 @@ def main():
                   const root=document.querySelector(args.selector);
                   if(!root) return {error:'composition root not found'};
                   const rr=root.getBoundingClientRect(),sx=args.width/rr.width,sy=args.height/rr.height;
-                  const effectiveOpacity=(el)=>{let opacity=1;for(let n=el;n;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden')return 0;const value=Number(s.opacity);if(Number.isFinite(value))opacity*=value;if(n===root)break;}return opacity;};
+                  const effectiveOpacity=(el)=>{let opacity=1;for(let n=el;n;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden')return 0;const attr=n.getAttribute&&n.getAttribute('opacity');const value=attr!==null?Number(attr):Number(s.opacity);if(Number.isFinite(value))opacity*=value;if(n===root)break;}return opacity;};
                   const elements=[...root.querySelectorAll('text,div,span,p,h1,h2,h3')].filter(el=>{
                     const text=(el.innerText||el.textContent||'').trim(),r=el.getBoundingClientRect();
                     const leaf=el.tagName.toLowerCase()==='text'||el.children.length===0;
@@ -139,6 +139,7 @@ def main():
                     boxes,visualBoxes,violations,overlaps};
                 }""",{"selector":preview_selector,"width":width,"height":height,"safe":safe})
                 audit["frame"]=frame_number
+                for overlap in audit.get("overlaps",[]): overlap["frame"]=frame_number
                 audit["status"]="PASS" if audit.get("cairoReady") and audit.get("textCount",0)>0 and not audit.get("violations") and not audit.get("overlaps") else "FAIL"
                 report["frameAudits"].append(audit)
                 try: page.locator(preview_selector).screenshot(path=str(out.parent/f"chromium-composition-frame-{frame_number:05d}.png"),timeout=10000)

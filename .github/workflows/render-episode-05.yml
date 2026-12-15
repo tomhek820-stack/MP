@@ -1,5 +1,7 @@
 name: MP — Episode 05 Touchscreen
 on:
+  workflow_call:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

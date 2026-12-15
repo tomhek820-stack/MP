@@ -13,9 +13,12 @@
     "qc:video": "tsx src/qc/validateVideo.ts",
     "qa:layout": "tsx qa/check-layout.ts qa/showcase-layout.json",
     "test": "tsx --test tests/*.test.ts",
-    "pretypecheck": "python3 projects/three-ai-tools/build_motion_timing.py",
+    "pretypecheck": "python3 projects/three-ai-tools/build_motion_timing.py && python3 scripts/prepare-cairo-font.py && python3 scripts/verify-brand-assets.py",
     "qa:gps": "tsx --test tests/gps.test.ts",
-    "sfx:gps": "python3 scripts/generate_gps_sfx.py"
+    "sfx:gps": "python3 scripts/generate_gps_sfx.py",
+    "prepare": "python3 scripts/prepare-cairo-font.py",
+    "assets:verify": "python3 scripts/prepare-cairo-font.py && python3 scripts/verify-brand-assets.py",
+    "pretest": "python3 scripts/prepare-cairo-font.py && python3 scripts/verify-brand-assets.py"
   },
   "dependencies": {
     "@react-three/fiber": "8.17.10",

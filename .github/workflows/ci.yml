@@ -72,6 +72,11 @@ jobs:
               contract = contracts[name]
               assert contract["composition"] == composition, f"{name}: wrong Composition in QA contract"
               assert contract["entryPoint"] == source, f"{name}: wrong entry point in QA contract"
+              entry_source = Path(source).read_text(encoding="utf-8")
+              player_source = Path("qa/composition-player.tsx").read_text(encoding="utf-8")
+              assert contract["composition"] in entry_source, f"{name}: Composition ID is not registered in {source}"
+              assert contract["componentExport"] in entry_source, f"{name}: component export is not used by {source}"
+              assert contract["componentExport"] in player_source, f"{name}: Player harness is not rendering the registered component"
               assert Path(contract["timeline"]).is_file(), f"{name}: missing timeline contract {contract['timeline']}"
               if contract.get("metadata"):
                   assert Path(contract["metadata"]).is_file(), f"{name}: missing timeline metadata {contract['metadata']}"

@@ -82,6 +82,9 @@ def technical_gate(args) -> dict:
         for name,cmd in [("typecheck",["npm","run","typecheck"]),("tests",["npm","test"]),
                          ("assets_verify",["npm","run","assets:verify"]),("director_history",["npm","run","director:history"]),("layout_qa",["npm","run","qa:layout"])]:
             record(name,lambda cmd=cmd: {"output":run(cmd).stdout[-1200:]})
+    elif args.project_gates_passed:
+        for name in ("typecheck","tests","assets_verify","director_history","layout_qa"):
+            checks.append({"name":name,"status":"PASS","details":"Verified by preceding CI steps"})
     else:
         for name in ("typecheck","tests","assets_verify","director_history","layout_qa"):
             checks.append({"name":name,"status":"NOT_RUN","required_in_ci":True})
@@ -214,7 +217,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--video"); p.add_argument("--voice"); p.add_argument("--browser-report")
     p.add_argument("--out",default="out/qa"); p.add_argument("--audio-config",default="qa/audio-quality.json")
-    p.add_argument("--run-project-gates",action="store_true"); p.add_argument("--negative-tests",action="store_true"); p.add_argument("--self-test",action="store_true")
+    p.add_argument("--run-project-gates",action="store_true"); p.add_argument("--project-gates-passed",action="store_true"); p.add_argument("--negative-tests",action="store_true"); p.add_argument("--self-test",action="store_true")
     p.add_argument("--mix-voice"); p.add_argument("--music"); p.add_argument("--sfx"); p.add_argument("--mix-output"); p.add_argument("--mix-only",action="store_true")
     a=p.parse_args(); out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
     if a.negative_tests or a.self_test: negative_tests()

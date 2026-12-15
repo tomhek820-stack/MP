@@ -1,0 +1,19 @@
+{
+  "fps": 30,
+  "durationInFrames": 120,
+  "scenes": [
+    {
+      "id": "fixture-intro",
+      "startFrame": 0,
+      "endFrame": 60,
+      "assets": ["assets/brands/github.svg"],
+      "brandMotion": {"type": "reveal", "durationFrames": 12},
+      "transition": {"durationFrames": 12}
+    },
+    {
+      "id": "fixture-outro",
+      "startFrame": 60,
+      "endFrame": 120
+    }
+  ]
+}

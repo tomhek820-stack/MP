@@ -6,3 +6,5 @@ export {BrandConnection} from "./BrandConnection";
 export type {BrandConnectionNode, BrandConnectionProps} from "./BrandConnection";
 export {BrandExit} from "./BrandExit";
 export type {BrandExitProps, BrandExitDirection} from "./BrandExit";
+export {LucideConceptIcon} from "./LucideConceptIcon";
+export type {LucideConceptIconProps, LucideConceptName} from "./LucideConceptIcon";

@@ -92,7 +92,7 @@ jobs:
       - name: Verify independent QA reports against a four-second synthetic fixture
         run: |
           python3 qa/create_qa_fixture.py --negative
-          python3 qa/production_motion_qa.py --video out/qa-fixture/fixture.mp4 --voice out/qa-fixture/voice.wav --browser-report out/qa/chromium-report.json --timeline-contract projects/noise-cancel/scenes.json --project-gates-passed --out out/qa-fixture/reports
+          python3 qa/production_motion_qa.py --video out/qa-fixture/fixture.mp4 --voice out/qa-fixture/voice.wav --browser-report out/qa/chromium-report.json --timeline-contract qa/fixtures/contact-sheet-timeline.json --project-gates-passed --out out/qa-fixture/reports
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -110,7 +110,7 @@ jobs:
             if [ "$case" = clipping ]; then voice=out/qa-fixture/clipped.wav; fi
             if [ "$case" = quiet ]; then voice=out/qa-fixture/quiet.wav; fi
             set +e
-            python3 qa/production_motion_qa.py --video "out/qa-fixture/$case.mp4" --voice "$voice" --browser-report out/qa/chromium-report.json --timeline-contract projects/noise-cancel/scenes.json --project-gates-passed --out "out/qa-fixture/negative-$case"
+            python3 qa/production_motion_qa.py --video "out/qa-fixture/$case.mp4" --voice "$voice" --browser-report out/qa/chromium-report.json --timeline-contract qa/fixtures/contact-sheet-timeline.json --project-gates-passed --out "out/qa-fixture/negative-$case"
             code=$?
             set -e
             test "$code" -ne 0

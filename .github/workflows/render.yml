@@ -29,6 +29,7 @@ jobs:
   validate-selection:
     name: Validate selected project and Composition ID
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - name: Checkout engine/core
         uses: actions/checkout@v4
@@ -69,6 +70,19 @@ jobs:
               )
           print(f"SELECTION_VALID: {selected} -> {composition} ({source}; {project_dir})")
           PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Prepare Cairo and Chromium before rendering
+        run: |
+          npm ci --no-audit --no-fund
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install --with-deps chromium
+      - name: Pre-render Cairo, Arabic RTL and safe-area audit
+        run: python3 qa/chromium_visual_audit.py
   battery-charge:
     needs: validate-selection
     if: inputs.video == 'battery-charge'

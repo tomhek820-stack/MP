@@ -46,7 +46,7 @@
       "visualStyle": "استوديو فاتح بإضاءة باردة، شعارات محلية بنسبها الرسمية، وخطوط بيانات مضيئة.",
       "cameraMotivation": "تتبع أفقي لمسار الحزمة ثم تقريب عند تفعيل كل أداة.",
       "transitionOut": "تنسحب الشعارات نحو العدسة عبر BrandExit ويتحول المسار إلى مخطط معماري.",
-      "narrationSegment": "أداة تساعد في التخطيط، وأخرى في صياغة الكود، وثالثة تفهم السياق، ثم منصة تحفظ العمل وتفحصه.",
+      "narrationSegment": "OpenAI يخطط، Claude يكتب الكود، Gemini يفهم الملفات، وGitHub يحفظ التغييرات ويفحصها.",
       "assets": [
         "public/assets/brands/openai.svg",
         "public/assets/brands/claude.svg",

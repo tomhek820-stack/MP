@@ -27,43 +27,39 @@ jobs:
       - name: Enforce manual-only render workflow policy
         run: |
           python3 - <<'PY'
-          import re
           from pathlib import Path
 
           workflows = sorted(p for p in Path(".github/workflows").glob("*.yml") if p.name != "ci.yml")
           assert len(workflows) == 14, f"Expected 14 render workflows, found {len(workflows)}"
           for path in workflows:
               content = path.read_text(encoding="utf-8")
-              assert not re.search(r"(?m)^  push:", content), f"{path}: automatic push trigger remains"
+              assert "  push:" not in content, f"{path}: automatic push trigger remains"
               assert "npm " + "install" not in content, f"{path}: npm install remains"
               assert not any(token in content.lower() for token in ("git commit", "git push", "gh pr create")), f"{path}: automatic git write command found"
-              assert re.search(r"(?m)^  (?:workflow_dispatch|workflow_call):", content), f"{path}: no supported manual/reusable trigger"
+              assert any(line in ("  workflow_dispatch:", "  workflow_call:") for line in content.splitlines()), f"{path}: no supported trigger"
           print(f"RENDER_WORKFLOW_POLICY_PASS: {len(workflows)} workflows")
           PY
       - name: Validate central render project mappings
         run: |
           python3 - <<'PY'
-          import re
           from pathlib import Path
 
           workflow = Path(".github/workflows/render.yml").read_text(encoding="utf-8")
-          options_block = workflow.split("        options:\\n", 1)[1].split("permissions:\\n", 1)[0]
-          options = set(re.findall(r"(?m)^          - ([a-z0-9-]+)$", options_block))
-          mapping_block = workflow.split("          mapping = {\\n", 1)[1].split("          }\\n", 1)[0]
-          mapping = {
-              name: (composition, source, project_dir)
-              for name, composition, source, project_dir in re.findall(
-                  r'(?m)^              "([^"]+)": \\("([^"]+)", "([^"]+)", "([^"]+)"\\),        run: npm ci --no-audit --no-fund
-      - name: TypeScript
-        run: npm run typecheck
-      - name: Unit tests
-        run: npm test
-      - name: Creative history duplicate warnings
-        run: npm run director:history
-,
-                  mapping_block,
-              )
-          }
+          options_block = workflow.split("        options:\n", 1)[1].split("permissions:\n", 1)[0]
+          options = {line.strip()[2:] for line in options_block.splitlines() if line.strip().startswith("- ")}
+          mapping_block = workflow.split("          mapping = {\n", 1)[1].split("          }\n", 1)[0]
+          mapping = {}
+          for line in mapping_block.splitlines():
+              line = line.strip()
+              if not line:
+                  continue
+              name, values = line.split('": (', 1)
+              name = name.strip('"')
+              parts = values.removesuffix("),").split('", "')
+              composition = parts[0].strip('"')
+              source = parts[1]
+              project_dir = parts[2].strip('"')
+              mapping[name] = (composition, source, project_dir)
           assert options == set(mapping), f"Choice/mapping mismatch: options={options}, mappings={set(mapping)}"
           for name, (composition, source, project_dir) in mapping.items():
               assert Path(project_dir).is_dir(), f"{name}: missing project directory {project_dir}"

@@ -15,6 +15,7 @@ variants = {"light", "dark", "color", "mono"}
 render_modes = {"stroke", "fill", "gradient", "complex", "unsupported"}
 seen = set()
 svg_count = 0
+digest_errors = []
 
 if manifest.get("schemaVersion") != 1 or not isinstance(manifest.get("assets"), list):
     raise SystemExit("Invalid brand manifest header")
@@ -36,7 +37,7 @@ for asset in manifest["assets"]:
     data = path.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     if digest != asset["sha256"]:
-        raise SystemExit(f"SHA-256 mismatch for {asset['name']}: expected {asset['sha256']}, got {digest}")
+        digest_errors.append(f"SHA-256 mismatch for {asset['name']}: expected {asset['sha256']}, got {digest}")
     if not asset["source"].strip() or not asset["license"].strip():
         raise SystemExit(f"Missing source/license attribution for {asset['name']}")
 
@@ -80,5 +81,8 @@ for source in manifest.get("sources", []):
     license_file = source.get("licenseFile")
     if license_file and not (ROOT / license_file).is_file():
         raise SystemExit(f"Missing source license file: {license_file}")
+
+if digest_errors:
+    raise SystemExit("\n".join(digest_errors))
 
 print(f"BRAND_ASSETS_OK assets={len(manifest['assets'])} svg={svg_count} fonts={len(manifest['assets'])-svg_count}")

@@ -257,6 +257,18 @@
       "license": "SIL Open Font License 1.1; see public/assets/fonts/CAIRO-OFL.txt",
       "updatedAt": "2026-12-15",
       "sha256": "80b72c9d8a896132adafc20e7cc6763e34e7eb2d0073b2df87c9593f342478b8"
+    },
+    {
+      "name": "Gradient Signal",
+      "category": "conceptual",
+      "path": "public/assets/brands/gradient-signal.svg",
+      "source": "Original MP conceptual SVG authored for the brand-motion gradient reveal test",
+      "fileType": "svg",
+      "variant": "color",
+      "renderMode": "gradient",
+      "license": "Original MP project asset; repository license applies",
+      "updatedAt": "2026-12-15",
+      "sha256": "e3f32fa15022726bb621953ddb5cdd99bb9d8379bd4e6d0bccb5d5be2aad0805"
     }
   ]
 }

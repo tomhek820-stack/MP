@@ -40,6 +40,37 @@ jobs:
               assert re.search(r"(?m)^  (?:workflow_dispatch|workflow_call):", content), f"{path}: no supported manual/reusable trigger"
           print(f"RENDER_WORKFLOW_POLICY_PASS: {len(workflows)} workflows")
           PY
+      - name: Validate central render project mappings
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          workflow = Path(".github/workflows/render.yml").read_text(encoding="utf-8")
+          options_block = workflow.split("        options:\\n", 1)[1].split("permissions:\\n", 1)[0]
+          options = set(re.findall(r"(?m)^          - ([a-z0-9-]+)$", options_block))
+          mapping_block = workflow.split("          mapping = {\\n", 1)[1].split("          }\\n", 1)[0]
+          mapping = {
+              name: (composition, source, project_dir)
+              for name, composition, source, project_dir in re.findall(
+                  r'(?m)^              "([^"]+)": \\("([^"]+)", "([^"]+)", "([^"]+)"\\),        run: npm ci --no-audit --no-fund
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Creative history duplicate warnings
+        run: npm run director:history
+,
+                  mapping_block,
+              )
+          }
+          assert options == set(mapping), f"Choice/mapping mismatch: options={options}, mappings={set(mapping)}"
+          for name, (composition, source, project_dir) in mapping.items():
+              assert Path(project_dir).is_dir(), f"{name}: missing project directory {project_dir}"
+              source_text = Path(source).read_text(encoding="utf-8")
+              assert f'<Composition id="{composition}"' in source_text, f"{name}: missing Composition {composition} in {source}"
+          print(f"CENTRAL_RENDER_MAPPING_PASS: {len(mapping)} projects")
+          PY
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: TypeScript

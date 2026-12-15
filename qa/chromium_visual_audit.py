@@ -19,7 +19,10 @@ def main():
         #title{position:absolute;top:180px;right:80px;width:920px;font-size:64px;line-height:1.35;text-align:right;direction:rtl}
         #body{position:absolute;top:430px;right:80px;width:900px;font-size:34px;line-height:1.6;text-align:right;direction:rtl}
         </style></head><body><main class="safe"><div id="title">اختبار تشكيل الحروف العربية واتجاه الكتابة</div><div id="body">هذا اختبار آلي لخط القاهرة، واتصال الحروف، واتجاه النص من اليمين إلى اليسار، وحدود العناصر داخل مساحة العرض.</div></main></body></html>"""
-        audit_html=Path("out/qa/chromium-audit.html")\n        audit_html.parent.mkdir(parents=True,exist_ok=True)\n        audit_html.write_text(html.replace("FONT_PATH",str(font)),encoding="utf-8")\n        page.goto(audit_html.resolve().as_uri())
+        audit_html=Path("out/qa/chromium-audit.html")
+        audit_html.parent.mkdir(parents=True,exist_ok=True)
+        audit_html.write_text(html.replace("FONT_PATH",str(font)),encoding="utf-8")
+        page.goto(audit_html.resolve().as_uri())
         result=page.evaluate("""async()=>{await document.fonts.ready;await document.fonts.load('64px Cairo');const ids=['title','body'];const boxes=ids.map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {id,x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,direction:s.direction,font:s.fontFamily,text:e.innerText}});const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');ctx.font='64px Cairo';const shapedWidth=ctx.measureText(document.getElementById('title').innerText).width;const overlap=boxes[0].x<boxes[1].right&&boxes[0].right>boxes[1].x&&boxes[0].y<boxes[1].bottom&&boxes[0].bottom>boxes[1].y;return {fontReady:document.fonts.check('64px Cairo'),direction:getComputedStyle(document.getElementById('title')).direction,boxes,overlap,shapedWidth,viewport:{width:innerWidth,height:innerHeight}}}""")
         browser.close()
     report["checks"]=[

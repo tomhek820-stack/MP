@@ -215,12 +215,13 @@ def main():
     p.add_argument("--video"); p.add_argument("--voice"); p.add_argument("--browser-report")
     p.add_argument("--out",default="out/qa"); p.add_argument("--audio-config",default="qa/audio-quality.json")
     p.add_argument("--run-project-gates",action="store_true"); p.add_argument("--negative-tests",action="store_true"); p.add_argument("--self-test",action="store_true")
-    p.add_argument("--mix-voice"); p.add_argument("--music"); p.add_argument("--sfx"); p.add_argument("--mix-output")
+    p.add_argument("--mix-voice"); p.add_argument("--music"); p.add_argument("--sfx"); p.add_argument("--mix-output"); p.add_argument("--mix-only",action="store_true")
     a=p.parse_args(); out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
     if a.negative_tests or a.self_test: negative_tests()
     if a.self_test: return
     config=json.loads(Path(a.audio_config).read_text()) if Path(a.audio_config).exists() else DEFAULT_AUDIO
     if a.mix_voice and a.music and a.mix_output: sidechain_mix(a.mix_voice,a.music,a.mix_output,config,a.sfx)
+    if a.mix_only: return
     reports={"technical":technical_gate(a),"visual":visual_gate(a,out),"audio":audio_gate(a,config)}
     files={"technical":"technical-qa-report.json","visual":"visual-qa-report.json","audio":"audio-qa-report.json"}
     for key,name in files.items(): (out/name).write_text(json.dumps(reports[key],ensure_ascii=False,indent=2)+"\n")

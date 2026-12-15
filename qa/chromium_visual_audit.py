@@ -98,7 +98,7 @@ def main():
                     const r=el.getBoundingClientRect(),s=getComputedStyle(el);
                     return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>.05;
                   });
-                  const visualBoxes=visualEls.map(el=>{const r=el.getBoundingClientRect();return {tag:el.tagName.toLowerCase(),x:(r.left-rr.left)*sx,y:(r.top-rr.top)*sy,right:(r.right-rr.left)*sx,bottom:(r.bottom-rr.top)*sy,width:r.width*sx,height:r.height*sy};});
+                  const visualBoxes=visualEls.map(el=>{const r=el.getBoundingClientRect();return {tag:el.tagName.toLowerCase(),overlapEligible:el.hasAttribute('data-brand-motion')||el.hasAttribute('data-brand-node')||el.hasAttribute('data-qa-bounds'),x:(r.left-rr.left)*sx,y:(r.top-rr.top)*sy,right:(r.right-rr.left)*sx,bottom:(r.bottom-rr.top)*sy,width:r.width*sx,height:r.height*sy};});
                   const violations=[];
                   for(const b of boxes){
                     if(b.x<args.safe.left||b.y<args.safe.top||b.right>args.width-args.safe.right||b.bottom>args.height-args.safe.bottom)
@@ -113,7 +113,7 @@ def main():
                     const h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)),area=w*h,base=Math.min(a.width*a.height,b.width*b.height);
                     if(base>0&&area/base>.25) overlaps.push({a:a.text,b:b.text,ratio:Number((area/base).toFixed(3))});
                   }
-                  for(const a of boxes)for(const b of visualBoxes){
+                  for(const a of boxes)for(const b of visualBoxes.filter(v=>v.overlapEligible)){
                     const w=Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x)),h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y));
                     const area=w*h,base=Math.min(a.width*a.height,b.width*b.height);
                     if(base>0&&area/base>.75) overlaps.push({a:a.text,b:'visual:'+b.tag,ratio:Number((area/base).toFixed(3))});

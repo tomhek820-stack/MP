@@ -39,11 +39,19 @@ def extract_event_markers(contract_path: str | Path, *, metadata_path: str | Pat
     fmt = data.get("format") if isinstance(data.get("format"), dict) else {}
     total_frames = int(data.get("durationInFrames") or data.get("frames") or fmt.get("durationInFrames") or fmt.get("frames") or inferred_total or 0)
     duration_seconds = data.get("durationSeconds") or fmt.get("durationSeconds")
+    scenes = data.get("scenes") or data.get("timeline")
     if not total_frames and duration_seconds:
         total_frames = round(float(duration_seconds) * fps)
+    if not total_frames and isinstance(scenes, list):
+        durations = []
+        for scene in scenes:
+            if not isinstance(scene, dict): continue
+            if isinstance(scene.get("durationFrames"), (int, float)): durations.append(int(scene["durationFrames"]))
+            elif isinstance(scene.get("durationSeconds"), (int, float)): durations.append(round(float(scene["durationSeconds"]) * fps))
+            elif isinstance(scene.get("duration"), (int, float)): durations.append(round(float(scene["duration"]) * fps))
+        total_frames = sum(durations) + sum(int(g) for g in data.get("gapFramesBetween", [])) + max(0, len(durations)-1) * int(data.get("gapFrames", 0))
     if not total_frames:
         raise ValueError(f"Timeline contract has no total duration: {path}")
-    scenes = data.get("scenes") or data.get("timeline")
     if not isinstance(scenes, list) or not scenes:
         raise ValueError(f"Timeline contract has no scenes: {path}")
 
@@ -153,6 +161,7 @@ def write_event_contact_sheets(video: str | Path, contract_path: str | Path, out
     timeline = extract_event_markers(contract_path, metadata_path=metadata_path, default_transition_frames=default_transition_frames)
     markers = timeline["markers"]
     frames_dir = out / "event-frames"; frames_dir.mkdir(parents=True, exist_ok=True)
+    for old in frames_dir.glob("event-*.png"): old.unlink()
     select = "+".join(f"eq(n\\,{m['frame']})" for m in markers)
     filt = f"select='{select}',scale=320:420:force_original_aspect_ratio=decrease"
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(video), "-vf", filt, "-vsync", "0", "-frames:v", str(len(markers)), str(frames_dir / "event-%04d.png")]

@@ -1,16 +1,6 @@
 name: MP — Active Noise Cancellation (40s reference cut)
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - engine/core
-    paths:
-      - src/NoiseCancelVideo.tsx
-      - src/index.tsx
-      - scripts/generate_noise_cancel_sfx.py
-      - projects/noise-cancel/**
-      - projects/three-ai-tools/assets/Cairo.ttf.base64
-      - .github/workflows/render-noise-cancel.yml
 concurrency:
   group: mp-anc-reference-40s-${{ github.ref }}
   cancel-in-progress: true
@@ -26,7 +16,7 @@ jobs:
         with:
           node-version: 20
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Install FFmpeg and Pillow
         run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil
       - name: Prepare licensed Cairo font

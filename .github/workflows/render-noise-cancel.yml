@@ -1,5 +1,6 @@
 name: MP — Active Noise Cancellation (40s reference cut)
 on:
+  workflow_call:
   workflow_dispatch:
 concurrency:
   group: mp-anc-reference-40s-${{ github.ref }}

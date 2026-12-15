@@ -2,11 +2,76 @@
   "fps": 30,
   "gapFrames": 5,
   "scenes": [
-    {"id":"opening","durationSeconds":7.7,"text":"ثلاث أدوات ذكاء اصطناعي، تختصر ساعات من العمل.","durationFrames":231},
-    {"id":"notebook","durationSeconds":12,"text":"Gemini Notebook يجمع مصادرك، ويجيب عن أسئلتك بإحالات تعود إلى ملفاتك.","durationFrames":360},
-    {"id":"whisper","durationSeconds":10.066667,"text":"Whisper من OpenAI يحوّل التسجيلات إلى نصوص متعددة اللغات، قابلة للبحث والمراجعة.","durationFrames":302},
-    {"id":"ollama","durationSeconds":11.1,"text":"Ollama يسهّل تنزيل النماذج المفتوحة وتشغيلها محلياً، حسب قدرة جهازك.","durationFrames":333},
-    {"id":"summary","durationSeconds":8.333333,"text":"ابحث بمصادرك، فرّغ صوتك، وشغّل نماذجك محلياً. راجع النتائج دائماً.","durationFrames":250}
+    {
+      "id": "opening",
+      "durationSeconds": 7.7,
+      "text": "ثلاث أدوات ذكاء اصطناعي، تختصر ساعات من العمل.",
+      "durationFrames": 231
+    },
+    {
+      "id": "notebook",
+      "durationSeconds": 12,
+      "text": "Gemini Notebook يجمع مصادرك، ويجيب عن أسئلتك بإحالات تعود إلى ملفاتك.",
+      "durationFrames": 360,
+      "assets": [
+        "three-ai-tools/notebooklm.svg",
+        "three-ai-tools/book-open-text.svg"
+      ],
+      "brandMotion": {
+        "type": "reveal",
+        "delayFrames": 4,
+        "durationFrames": 18
+      }
+    },
+    {
+      "id": "whisper",
+      "durationSeconds": 10.066667,
+      "text": "Whisper من OpenAI يحوّل التسجيلات إلى نصوص متعددة اللغات، قابلة للبحث والمراجعة.",
+      "durationFrames": 302,
+      "assets": [
+        "three-ai-tools/audio-waveform.svg"
+      ],
+      "brandMotion": {
+        "type": "reveal",
+        "delayFrames": 4,
+        "durationFrames": 18
+      }
+    },
+    {
+      "id": "ollama",
+      "durationSeconds": 11.1,
+      "text": "Ollama يسهّل تنزيل النماذج المفتوحة وتشغيلها محلياً، حسب قدرة جهازك.",
+      "durationFrames": 333,
+      "assets": [
+        "three-ai-tools/ollama.svg"
+      ],
+      "brandMotion": {
+        "type": "reveal",
+        "delayFrames": 5,
+        "durationFrames": 18
+      }
+    },
+    {
+      "id": "summary",
+      "durationSeconds": 8.333333,
+      "text": "ابحث بمصادرك، فرّغ صوتك، وشغّل نماذجك محلياً. راجع النتائج دائماً.",
+      "durationFrames": 250,
+      "assets": [
+        "three-ai-tools/gemini.svg",
+        "three-ai-tools/audio-waveform.svg",
+        "three-ai-tools/ollama.svg"
+      ],
+      "brandMotion": {
+        "type": "reveal",
+        "delayFrames": 12,
+        "durationFrames": 26
+      }
+    }
   ],
-  "gapFramesBetween":[5,5,6,5]
+  "gapFramesBetween": [
+    5,
+    5,
+    6,
+    5
+  ]
 }

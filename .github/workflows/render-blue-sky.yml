@@ -55,6 +55,8 @@ jobs:
         with:
           name: mp-blue-sky-15s
           path: |
+            out/blue-sky-remotion.mp4
+            out/blue-sky-sfx.wav
             out/blue-sky.mp4
             out/blue-sky-ffprobe.json
             out/blue-sky-qa-probe.json

@@ -189,7 +189,7 @@ def audio_gate(args, config: dict) -> dict:
             return {**m,"speech_silence_samples":silence}
         record("final_mix_ebur128_silence_and_clipping",mix)
     else: checks.append({"name":"final_mix_ebur128_silence_and_clipping","status":"NOT_RUN","required_for_render":True})
-    return {"gate":"audio","status":"FAIL" if any(c["status"]=="FAIL" for c in checks) else ("PASS" if all(c["status"]=="PASS" for c in checks) else "INCOMPLETE"),"checks":checks,"sidechain_config":config["sidechain"]}
+    return {"gate":"audio","status":"FAIL" if any(c["status"]=="FAIL" for c in checks) else ("PASS" if all(c["status"] in ("PASS","NOT_APPLICABLE") for c in checks) else "INCOMPLETE"),"checks":checks,"sidechain_config":config["sidechain"]}
 
 def sidechain_mix(voice: str, music: str, output: str, config: dict, sfx: str|None=None):
     s=config["sidechain"]

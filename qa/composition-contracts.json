@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "fps": 30,
+  "defaultTransitionFrames": 18,
+  "portraitSafeArea": {
+    "top": 120,
+    "bottom": 180,
+    "left": 48,
+    "right": 48
+  },
+  "landscapeSafeArea": {
+    "top": 56,
+    "bottom": 72,
+    "left": 56,
+    "right": 56
+  },
+  "compositions": {
+    "battery-charge": {
+      "composition": "MPBatteryCharge",
+      "entryPoint": "src/index.tsx",
+      "timeline": "projects/battery-charge/scenes.json",
+      "metadata": "projects/battery-charge/brief.json"
+    },
+    "blue-sky": {
+      "composition": "MPBlueSky",
+      "entryPoint": "src/index.tsx",
+      "timeline": "videos/blue-sky/brief.json"
+    },
+    "fictional-coffee": {
+      "composition": "MPFictionalCoffee",
+      "entryPoint": "src/index.tsx",
+      "timeline": "videos/fictional-coffee/brief.json"
+    },
+    "gps-location": {
+      "composition": "MPGPSLocation",
+      "entryPoint": "src/index.tsx",
+      "timeline": "projects/gps-location/project.json"
+    },
+    "kit-proof": {
+      "composition": "MPCloudSync",
+      "entryPoint": "src/index.tsx",
+      "timeline": "projects/kit-proof/scenes.json"
+    },
+    "luxury-gold": {
+      "composition": "MPLuxuryAd",
+      "entryPoint": "src/index.tsx",
+      "timeline": "projects/luxury-gold/project.json"
+    },
+    "motion-showcase": {
+      "composition": "MPMotionAll60",
+      "entryPoint": "src/index.tsx",
+      "timeline": "motion/presets.ts"
+    },
+    "nfc-payment": {
+      "composition": "MPNFCPayment",
+      "entryPoint": "src/index.tsx",
+      "timeline": "videos/nfc-payment/scenes.json"
+    },
+    "noise-cancel": {
+      "composition": "MPNoiseCancel",
+      "entryPoint": "src/index.tsx",
+      "timeline": "projects/noise-cancel/scenes.json"
+    },
+    "phone-inside": {
+      "composition": "MPTouchScreen",
+      "entryPoint": "src/index.tsx",
+      "timeline": "videos/phone-inside/episode-05.md",
+      "metadata": "videos/phone-inside/episode-05.json"
+    },
+    "three-ai-tools": {
+      "composition": "MPThreeAITools",
+      "entryPoint": "src/three-ai-tools-index.tsx",
+      "timeline": "projects/three-ai-tools/scenes.json"
+    }
+  }
+}

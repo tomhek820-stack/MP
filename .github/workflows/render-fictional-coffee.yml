@@ -1,15 +1,6 @@
 name: MP — Fictional Coffee
 on:
   workflow_call:
-  push:
-    branches:
-      - engine/core
-    paths:
-      - src/FictionalCoffeeVideo.tsx
-      - qa/production_motion_qa.py
-      - scripts/generate_fictional_coffee_sfx.py
-      - videos/fictional-coffee/**
-      - .github/workflows/render-fictional-coffee.yml
 permissions:
   contents: read
 jobs:
@@ -22,7 +13,7 @@ jobs:
         with:
           node-version: 20
       - name: Install Remotion dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Install FFmpeg verification tools
         run: sudo apt-get install -y ffmpeg
       - name: Prepare browser

@@ -41,7 +41,7 @@ const Scene:React.FC<{f:number;kind:number}> = props=>{
 export const NoiseCancelVideo:React.FC=()=>{
  const f=useCurrentFrame(),kind=f<360?0:f<480?1:f<600?2:f<720?3:f<840?4:f<960?5:f<1080?6:7;
  return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 48%,#123b7a 0%,#071b43 46%,#030c22 100%)",overflow:"hidden"}}>
- <style>{"@font-face{font-family:Cairo;src:url('"+staticFile("fonts/Cairo.ttf")+"') format('truetype');font-weight:100 900;font-display:block} *{font-family:Cairo,Arial,sans-serif}"}</style>
+ <style>{"@font-face{font-family:Cairo;src:url('"+staticFile("assets/fonts/Cairo.ttf")+"') format('truetype');font-weight:100 900;font-display:block} *{font-family:Cairo,Arial,sans-serif}"}</style>
  <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{position:"absolute"}}><defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#dbe6ff"/><stop offset=".5" stopColor="#6e82ad"/><stop offset="1" stopColor="#aebee0"/></linearGradient><linearGradient id="cup"><stop stopColor="#4a5f8d"/><stop offset="1" stopColor="#0c1528"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#1b4282" stopOpacity=".92"/><stop offset="1" stopColor="#0a1d45" stopOpacity=".94"/></linearGradient></defs>{Array.from({length:68},(_,i)=><circle key={i} cx={(i*397)%1080} cy={(i*761-f*(12+i%5*7)+3840)%1920} r={1.5+i%3} fill="#9ccfff" opacity={.12+.18*Math.abs(Math.sin(f/12+i))}/>)}<rect x="120" y="115" width="720" height="8" rx="4" fill="#24406f"/><rect x={840-720*f/1200} y="115" width={720*f/1200} height="8" fill={Y}/><rect x="310" y="150" width="340" height="62" rx="31" fill={Y}/>{T(480,192,"أبو محمد تك",30,INK)}</svg>
  <Scene f={f} kind={kind}/>
  </AbsoluteFill>;

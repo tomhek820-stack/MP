@@ -93,7 +93,14 @@
         27,
         28,
         29
-      ]
+      ],
+      "assets": [
+        "assets/brands/channel-identity"
+      ],
+      "brandMotion": {
+        "type": "reveal",
+        "durationFrames": 0
+      }
     }
   ],
   "audio": {

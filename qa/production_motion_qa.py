@@ -98,7 +98,7 @@ def technical_gate(args) -> dict:
             duration=float(data["format"]["duration"]); expected=frames/30
             check(abs(duration-expected)<=max(0.08,1/30),f"duration {duration:.3f}s differs from frame count {expected:.3f}s")
             # Decode the entire file; truncated/corrupt tails fail this gate.
-            dec=run(["ffmpeg","-v","error","-i",str(path),"-map","0:v:0","-f","null","-"],check=False)
+            dec=run(["ffmpeg","-v","error","-i",str(path),"-map","0:v:0","-map","0:a?","-f","null","-"],check=False)
             check(dec.returncode==0,"full video decode failed; file may be incomplete")
             return {"bytes":path.stat().st_size,"duration_s":duration,"frames":frames,"size":list(size),"fps":30,"codec":v.get("codec_name")}
         record("final_mp4_integrity",video_check)

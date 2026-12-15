@@ -69,6 +69,7 @@ test("BrandConnection requires multiple tools and synchronizes active role badge
   assert.match(markup, /data-brand-motion="connection"/);
   assert.match(markup, /data-brand-role="source"/);
   assert.match(markup, /data-brand-node="processor"/);
+  assert.match(markup, /preserveAspectRatio="xMidYMid meet"/);
   assert.throws(() => renderToStaticMarkup(createElement(BrandConnection, {nodes: [nodes[0]], frame: 0})), /at least two/);
 });
 

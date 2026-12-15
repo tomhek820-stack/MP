@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Generate a 30-second Arabic narration and original quiet music bed."""
+import asyncio,json,subprocess
+from pathlib import Path
+import numpy as np,soundfile as sf,edge_tts
+ROOT=Path("videos/ai-agent-workflow");OUT=Path("out/ai-agent-workflow");SR=48000
+async def main():
+ spec=json.loads((ROOT/"narration.json").read_text(encoding="utf-8"));OUT.mkdir(parents=True,exist_ok=True);parts=[]
+ for scene in spec["scenes"]:
+  mp3=OUT/(scene["id"]+".mp3");wav=OUT/(scene["id"]+".wav")
+  await edge_tts.Communicate(scene["text"],spec["voice"],rate=spec["rate"],pitch=spec["pitch"],volume="+0%").save(str(mp3))
+  subprocess.run(["ffmpeg","-y","-i",str(mp3),"-af","loudnorm=I=-16:TP=-2:LRA=8,apad=pad_dur=6,atrim=0:6","-ar",str(SR),"-ac","1","-c:a","pcm_s16le",str(wav)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+  x,rate=sf.read(wav,dtype="float32")
+  if rate!=SR or len(x)!=6*SR: raise RuntimeError("Bad voice segment "+scene["id"])
+  parts.append(x)
+ voice=np.concatenate(parts);sf.write(OUT/"voiceover.wav",voice,SR,subtype="PCM_16")
+ t=np.arange(len(voice),dtype=np.float64)/SR;fade=np.minimum(1.0,np.minimum(t/1.2,(30-t)/1.8)).clip(0,1)
+ bed=(.22*np.sin(2*np.pi*110*t)+.12*np.sin(2*np.pi*164.81*t)+.08*np.sin(2*np.pi*220*t))*(.45+.12*np.sin(2*np.pi*.22*t))*fade*.08
+ sf.write(OUT/"music.wav",bed.astype(np.float32),SR,subtype="PCM_16")
+ assert len(voice)==len(bed)==30*SR
+ print("AUDIO_STEMS_OK duration=30s")
+asyncio.run(main())

@@ -14,8 +14,8 @@ const Opening:React.FC=()=>{const f=useCurrentFrame();const {fps}=useVideoConfig
   </div>
  </div>
 </AbsoluteFill>};
-const BrandFlow:React.FC=()=>{const f=useCurrentFrame();const {fps}=useVideoConfig();const raw=[["openai","OpenAI","تحليل وتخطيط","openai.svg",0],["claude","Claude","صياغة الكود","claude.svg",34],["gemini","Gemini","فهم السياق","gemini.svg",68],["github","GitHub","حفظ وفحص","github.svg",102]] as const;
- const nodes=raw.map(([id,name,role,file,at])=>({id,name,role,activeFromFrame:at,activeDurationFrames:26,logo:<BrandReveal frame={f} fps={fps} delay={at} durationFrames={20} background="light"><BrandDrawOn assetName={name} frame={f} fps={fps} delay={at+2} durationFrames={24}><Img src={staticFile("assets/brands/"+file)} style={{width:54,height:54,objectFit:"contain"}}/></BrandDrawOn></BrandReveal>}));
+const BrandFlow:React.FC=()=>{const f=useCurrentFrame();const {fps}=useVideoConfig();const raw=[["openai","OpenAI","تحليل وتخطيط","openai.svg",0],["claude","Claude","صياغة الكود","claude.svg",34],["gemini","Gemini","فهم السياق","three-ai-tools/gemini.svg",68],["github","GitHub","حفظ وفحص","github.svg",102]] as const;
+ const nodes=raw.map(([id,name,role,file,at])=>({id,name,role,activeFromFrame:at,activeDurationFrames:26,logo:<BrandReveal frame={f} fps={fps} delay={at} durationFrames={20} background="light"><BrandDrawOn assetName={name} frame={f} fps={fps} delay={at+2} durationFrames={24}><Img src={staticFile(file.startsWith("three-ai-tools/")?file:"assets/brands/"+file)} style={{width:54,height:54,objectFit:"contain"}}/></BrandDrawOn></BrandReveal>}));
  return <AbsoluteFill style={{background:"radial-gradient(ellipse at 48% 45%,#fff,#e2eaf1 58%,#b8c9d8)"}}>
   <div style={{position:"absolute",top:180,left:60,right:60}}><Text size={56}>كل أداة لها دور واضح</Text><Text size={27} color="#58718a">تنتقل المهمة بينها كحزمة عمل واحدة</Text></div>
   <div style={{position:"absolute",left:42,right:42,top:590}}><BrandExit frame={f} delay={150} durationFrames={30} direction="camera"><BrandConnection nodes={nodes} frame={f} flowDurationFrames={118} flowColor="#267bc4"/></BrandExit></div>

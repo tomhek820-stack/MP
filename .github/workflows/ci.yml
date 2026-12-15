@@ -104,8 +104,12 @@ jobs:
         run: python3 -m unittest qa.test_event_contact_sheet
       - name: Negative QA tests
         run: python3 qa/production_motion_qa.py --self-test
-      - name: Real Chromium audit of the selected Remotion Composition
-        run: python3 qa/chromium_visual_audit.py --video noise-cancel --out out/qa/chromium-report.json
+      - name: Real Chromium audit of the selected Remotion Compositions
+        run: |
+          python3 qa/chromium_visual_audit.py --video noise-cancel --out out/qa/chromium-noise-cancel.json
+          mkdir -p public/three-ai-tools
+          cp projects/three-ai-tools/assets/gemini.svg public/three-ai-tools/gemini.svg
+          python3 qa/chromium_visual_audit.py --video ai-agent-workflow --out out/qa/chromium-ai-agent-workflow.json
       - name: Verify independent QA reports against a four-second synthetic fixture
         run: |
           python3 qa/create_qa_fixture.py --negative

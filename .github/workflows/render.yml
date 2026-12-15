@@ -83,6 +83,8 @@ jobs:
           SELECTED_VIDEO: ${{ inputs.video }}
         run: |
           npm ci --no-audit --no-fund
+          mkdir -p public/three-ai-tools
+          cp projects/three-ai-tools/assets/gemini.svg public/three-ai-tools/gemini.svg
           python -m pip install --disable-pip-version-check playwright Pillow
           python -m playwright install --with-deps chromium
           mkdir -p out/qa

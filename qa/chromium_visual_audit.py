@@ -3,6 +3,7 @@
 import json, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from production_motion_qa import in_bounds
 
 def main():
     root=Path.cwd()
@@ -29,7 +30,7 @@ def main():
       {"name":"cairo_loaded","status":"PASS" if result["fontReady"] else "FAIL"},
       {"name":"rtl_direction","status":"PASS" if result["direction"]=="rtl" and all(b["direction"]=="rtl" for b in result["boxes"]) else "FAIL"},
       {"name":"arabic_shaping","status":"PASS" if result["shapedWidth"]>100 else "FAIL","details":{"measured_width":result["shapedWidth"]}},
-      {"name":"bounding_boxes_safe_area_and_no_overlap","status":"PASS" if all(b["x"]>=0 and b["y"]>=120 and b["right"]<=1080 and b["bottom"]<=1740 for b in result["boxes"]) and not result["overlap"] else "FAIL","details":{"boxes":result["boxes"],"overlap":result["overlap"]}}
+      {"name":"bounding_boxes_safe_area_and_no_overlap","status":"PASS" if all(in_bounds((b["x"],b["y"]-120,b["right"],b["bottom"]-120),(1080,1620)) for b in result["boxes"]) and not result["overlap"] else "FAIL","details":{"boxes":result["boxes"],"overlap":result["overlap"]}}
     ]
     report["status"]="PASS" if all(c["status"]=="PASS" for c in report["checks"]) else "FAIL"
     Path("out/qa").mkdir(parents=True,exist_ok=True)

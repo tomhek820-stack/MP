@@ -1,14 +1,6 @@
 name: MP — How Your Phone Knows the Battery Is Full (30s)
 on:
   workflow_dispatch:
-  push:
-    branches: [engine/core]
-    paths:
-      - src/BatteryChargeVideo.tsx
-      - src/index.tsx
-      - projects/battery-charge/**
-      - scripts/generate_battery_charge_sfx.py
-      - .github/workflows/render-battery-charge.yml
 permissions:
   contents: read
 jobs:
@@ -22,7 +14,7 @@ jobs:
           node-version: 20
       - name: Install dependencies and media tools
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           sudo apt-get update
           sudo apt-get install -y ffmpeg python3-pil
           python3 -m venv .venv

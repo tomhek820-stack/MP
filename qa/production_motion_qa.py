@@ -64,6 +64,15 @@ def ffprobe(path: str) -> dict[str, Any]:
            "-of","json",path])
     return json.loads(p.stdout)
 
+def silence_profile(path: str, threshold_db: float) -> dict:
+    log=run(["ffmpeg","-hide_banner","-i",path,"-af",f"silencedetect=noise={threshold_db}dB:d=0.5","-f","null","-"],check=False).stdout
+    durations=[float(x) for x in re.findall(r"silence_duration:\\s*([0-9.]+)",log)]
+    starts=[float(x) for x in re.findall(r"silence_start:\\s*([0-9.]+)",log)]
+    ends=[float(x) for x in re.findall(r"silence_end:\\s*([0-9.]+)",log)]
+    duration=float(ffprobe(path)["format"]["duration"])
+    silent=min(duration,sum(durations))
+    return {"duration_s":duration,"silence_durations_s":durations,"silence_starts_s":starts,"silence_ends_s":ends,"non_silent_ratio":max(0.0,(duration-silent)/duration)}
+
 def technical_gate(args) -> dict:
     checks=[]; details={}
     def record(name, fn):
@@ -163,7 +172,10 @@ def audio_gate(args, config: dict) -> dict:
             check(lim["min"]<=m["integrated_lufs"]<=lim["max"],f"voice LUFS {m['integrated_lufs']} outside {lim}")
             check(m["true_peak_dbtp"]<=config["true_peak_dbtp_max"],f"voice true peak {m['true_peak_dbtp']} dBTP exceeds limit")
             check(m["lra_lu"]<=config["voice_lra_max"],f"voice LRA {m['lra_lu']} exceeds limit")
-            return m
+            silence=silence_profile(args.voice,config["silence_db"])
+            check(silence["non_silent_ratio"]>=config["minimum_non_silent_voice_ratio"],f"voice has too much silence: {silence['non_silent_ratio']:.2f}")
+            check(not any(d>3.5 for d in silence["silence_durations_s"]),f"voice contains an unintended long silent interval: {silence['silence_durations_s']}")
+            return {**m,"speech_silence_samples":silence}
         record("voice_track_ebur128",voice)
     else: checks.append({"name":"voice_track_ebur128","status":"NOT_APPLICABLE","reason":"This production has no separate narration stem"})
     if args.video:
@@ -172,10 +184,9 @@ def audio_gate(args, config: dict) -> dict:
             check(lim["min"]<=m["integrated_lufs"]<=lim["max"],f"mix LUFS {m['integrated_lufs']} outside {lim}")
             check(m["true_peak_dbtp"]<=config["true_peak_dbtp_max"],f"mix true peak {m['true_peak_dbtp']} dBTP exceeds limit (clipping risk)")
             check(m["lra_lu"]<=config["mix_lra_max"],f"mix LRA {m['lra_lu']} exceeds limit")
-            sil=run(["ffmpeg","-hide_banner","-i",args.video,"-af",f"silencedetect=noise={config['silence_db']}dB:d=1.0","-f","null","-"],check=False).stdout
-            durations=re.findall(r"silence_duration:\s*([0-9.]+)",sil)
-            check(not durations or all(float(d)<=2.5 for d in durations),f"unintended long silence intervals: {durations[:8]}")
-            return {**m,"silence_durations_s":durations}
+            silence=silence_profile(args.video,config["silence_db"])
+            check(not any(d>2.5 for d in silence["silence_durations_s"]),f"unintended long silence intervals: {silence['silence_durations_s'][:8]}")
+            return {**m,"speech_silence_samples":silence}
         record("final_mix_ebur128_silence_and_clipping",mix)
     else: checks.append({"name":"final_mix_ebur128_silence_and_clipping","status":"NOT_RUN","required_for_render":True})
     return {"gate":"audio","status":"FAIL" if any(c["status"]=="FAIL" for c in checks) else ("PASS" if all(c["status"]=="PASS" for c in checks) else "INCOMPLETE"),"checks":checks,"sidechain_config":config["sidechain"]}

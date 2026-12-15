@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from event_contact_sheet import extract_event_markers
 
-ROOT_SELECTORS = ["[data-remotion-container]", "[data-remotion-root]", "[data-testid='remotion-preview']"]
+ROOT_SELECTORS = ["[data-remotion-container]", "[data-remotion-root]", "[data-testid='remotion-preview']", "[data-mp-qa-root]"]
 
 def main():
     parser = argparse.ArgumentParser()
@@ -57,34 +57,53 @@ def main():
                 raise RuntimeError(f"Remotion Studio did not become ready: {last_error}; see {studio_log}")
             page.wait_for_timeout(4000)
 
-            def locate_preview():
+                    def locate_preview():
+                diagnostics=[]
                 for candidate in page.frames:
                     try:
-                        info = candidate.evaluate("""(selectors) => {
-                          for (const selector of selectors) {
+                        info = candidate.evaluate("""(args) => {
+                          for (const selector of args.selectors) {
                             const root=document.querySelector(selector);
                             if (!root) continue;
                             const r=root.getBoundingClientRect();
                             if (r.width>100 && r.height>100) return {selector,width:r.width,height:r.height};
                           }
-                          return null;
-                        }""", ROOT_SELECTORS)
-                        if info:
+                          const ratio=args.width/args.height;
+                          const candidates=[...document.querySelectorAll('div')].map(el=>{
+                            const r=el.getBoundingClientRect(),text=(el.innerText||el.textContent||'').trim();
+                            return {el,r,text,delta:Math.abs(r.width/r.height-ratio)};
+                          }).filter(x=>x.r.width>220&&x.r.height>220&&x.delta<.10&&x.text.length>0)
+                            .sort((a,b)=>a.delta-b.delta || b.r.width*b.r.height-a.r.width*a.r.height);
+                          if(candidates.length){
+                            const item=candidates[0];item.el.setAttribute('data-mp-qa-root','true');
+                            return {selector:'[data-mp-qa-root]',width:item.r.width,height:item.r.height,matchedAspectRatio:true,text:item.text.slice(0,120)};
+                          }
+                          return {diagnostic:{url:location.href,title:document.title,body:(document.body?.innerText||'').slice(0,900),
+                            remotionNodes:document.querySelectorAll('[data-remotion-container],[data-remotion-root]').length,
+                            largeDivs:[...document.querySelectorAll('div')].map(el=>{const r=el.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height),text:(el.innerText||'').slice(0,60)}}).filter(x=>x.w>250&&x.h>250).slice(0,8)}};
+                        }""", {"selectors":ROOT_SELECTORS,"width":width,"height":height})
+                        if info and info.get("selector"):
                             return candidate, info
-                    except Exception:
-                        pass
-                raise RuntimeError("Actual Remotion composition DOM container was not found; Studio did not mount the selected composition")
+                        if info and info.get("diagnostic"): diagnostics.append(info["diagnostic"])
+                    except Exception as exc:
+                        diagnostics.append({"frame":candidate.url,"error":str(exc)})
+                raise RuntimeError("Actual Remotion composition DOM container was not found. Diagnostics: "+json.dumps(diagnostics,ensure_ascii=False)[:5000])
 
             preview = None; preview_info = None; preview_error = None
-            for _ in range(60):
-                try:
-                    preview, preview_info = locate_preview()
-                    break
-                except Exception as exc:
-                    preview_error = exc
-                    page.wait_for_timeout(1000)
+            for route in (url, f"http://127.0.0.1:{args.port}/?composition={composition}"):
+                page.goto(route,wait_until="domcontentloaded",timeout=30000)
+                for _ in range(30):
+                    try:
+                        preview, preview_info = locate_preview()
+                        break
+                    except Exception as exc:
+                        preview_error = exc
+                        page.wait_for_timeout(1000)
+                if preview is not None: break
             if preview is None:
-                raise RuntimeError(f"Selected Composition did not mount in Chromium: {preview_error}")
+                page.screenshot(path=str(out.parent/"remotion-studio-diagnostic.png"),full_page=True)
+                studio_details=studio_log.read_text(encoding="utf-8",errors="replace")[-3000:] if studio_log.exists() else ""
+                raise RuntimeError(f"Selected Composition did not mount in Chromium: {preview_error}; studio={studio_details}")
 
             control_frame = None
             control_info = None

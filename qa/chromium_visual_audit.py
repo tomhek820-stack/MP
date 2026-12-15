@@ -72,7 +72,13 @@ def main():
                 raise RuntimeError(f"Player failed to initialize: {diagnostics}; browserEvents={browser_events[:30]}; wait={wait_error}")
             if page.evaluate("() => window.__MP_QA_ERROR || null"):
                 raise RuntimeError("Actual composition Player error: "+page.evaluate("() => window.__MP_QA_ERROR"))
-            page.evaluate("async () => { await document.fonts.ready; return true; }")
+            font_diagnostics=page.evaluate("""async () => {
+              let loaded=[];
+              try { loaded=await document.fonts.load('32px Cairo'); } catch(error) {}
+              await document.fonts.ready;
+              return {check:document.fonts.check('32px Cairo'),loadedCount:loaded.length,
+                faces:[...document.fonts].map(face=>({family:face.family,status:face.status,weight:face.weight}))};
+            }""")
             preview_selector="[data-remotion-container]"
             if page.locator(preview_selector).count()==0: preview_selector="[data-qa-player-root]"
             if page.locator(preview_selector).count()==0:
@@ -90,22 +96,23 @@ def main():
                   const root=document.querySelector(args.selector);
                   if(!root) return {error:'composition root not found'};
                   const rr=root.getBoundingClientRect(),sx=args.width/rr.width,sy=args.height/rr.height;
+                  const effectiveOpacity=(el)=>{let opacity=1;for(let n=el;n;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden')return 0;const value=Number(s.opacity);if(Number.isFinite(value))opacity*=value;if(n===root)break;}return opacity;};
                   const elements=[...root.querySelectorAll('text,div,span,p,h1,h2,h3')].filter(el=>{
-                    const text=(el.innerText||el.textContent||'').trim(),r=el.getBoundingClientRect(),s=getComputedStyle(el);
+                    const text=(el.innerText||el.textContent||'').trim(),r=el.getBoundingClientRect();
                     const leaf=el.tagName.toLowerCase()==='text'||el.children.length===0;
-                    return leaf&&text&&r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>.05;
+                    return leaf&&text&&r.width>0&&r.height>0&&effectiveOpacity(el)>.05;
                   });
                   const boxes=elements.map(el=>{
                     const r=el.getBoundingClientRect(),text=(el.innerText||el.textContent||'').trim(),s=getComputedStyle(el);
                     const range=document.createRange();range.selectNodeContents(el);const tr=range.getBoundingClientRect();
                     return {tag:el.tagName.toLowerCase(),text:text.slice(0,100),x:(r.left-rr.left)*sx,y:(r.top-rr.top)*sy,
                       right:(r.right-rr.left)*sx,bottom:(r.bottom-rr.top)*sy,width:r.width*sx,height:r.height*sy,
-                      direction:s.direction,font:s.fontFamily,textWidth:tr.width*sx};
+                      direction:s.direction,font:s.fontFamily,opacity:effectiveOpacity(el),textWidth:tr.width*sx};
                   });
                   const arabic=boxes.filter(b=>/[\u0600-\u06ff]/.test(b.text));
                   const visualEls=[...root.querySelectorAll('img,video,canvas,[data-brand-motion],[data-brand-node],[data-qa-bounds]')].filter(el=>{
-                    const r=el.getBoundingClientRect(),s=getComputedStyle(el);
-                    return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>.05;
+                    const r=el.getBoundingClientRect();
+                    return r.width>0&&r.height>0&&effectiveOpacity(el)>.05;
                   });
                   const visualBoxes=visualEls.map(el=>{const r=el.getBoundingClientRect();return {tag:el.tagName.toLowerCase(),overlapEligible:el.hasAttribute('data-brand-motion')||el.hasAttribute('data-brand-node')||el.hasAttribute('data-qa-bounds'),x:(r.left-rr.left)*sx,y:(r.top-rr.top)*sy,right:(r.right-rr.left)*sx,bottom:(r.bottom-rr.top)*sy,width:r.width*sx,height:r.height*sy};});
                   const violations=[];
@@ -140,7 +147,7 @@ def main():
         all_pass=bool(report["frameAudits"]) and all(a["status"]=="PASS" for a in report["frameAudits"])
         report["checks"]=[
             {"name":"selected_real_composition_component_loaded","status":"PASS","details":{"composition":composition,"entryPoint":selected["entryPoint"],"timeline":selected["timeline"],"player":True}},
-            {"name":"cairo_loaded_in_actual_composition","status":"PASS" if all(a.get("cairoReady") for a in report["frameAudits"]) else "FAIL"},
+            {"name":"cairo_loaded_in_actual_composition","status":"PASS" if font_diagnostics.get("check") and all(a.get("cairoReady") for a in report["frameAudits"]) else "FAIL","details":font_diagnostics},
             {"name":"actual_scene_dom_rtl_safe_area_and_overlap","status":"PASS" if all_pass else "FAIL",
              "details":{"audited_frames":len(frames),"arabic_text_nodes":sum(a.get("arabicCount",0) for a in report["frameAudits"]),
                "text_nodes":sum(a.get("textCount",0) for a in report["frameAudits"]),
@@ -148,6 +155,7 @@ def main():
                "violations":[v for a in report["frameAudits"] for v in a.get("violations",[])][:30],
                "overlaps":[v for a in report["frameAudits"] for v in a.get("overlaps",[])][:30]}}
         ]
+        report["fontDiagnostics"]=font_diagnostics
         report["browserEvents"]=browser_events[:50]
         report["status"]="PASS" if all(c["status"]=="PASS" for c in report["checks"]) else "FAIL"
     except Exception as exc:

@@ -69,7 +69,7 @@ const App:React.FC=()=>{
   return <div data-qa-player-root style={{width:entry.width>entry.height?1200:540,height:entry.width>entry.height?675:960,position:"relative",overflow:"hidden"}}>
     <Player ref={ref} component={Component} compositionWidth={entry.width} compositionHeight={entry.height}
       durationInFrames={entry.durationInFrames} fps={entry.fps} inputProps={entry.inputProps||{}}
-      controls={false} autoPlay={false} loop={false} initialFrame={0} style={{width:"100%",height:"100%"}}/>
+      controls={false} autoPlay={false} loop={false} initialFrame={0} acknowledgeRemotionLicense={true} style={{width:"100%",height:"100%"}}/>
   </div>;
 };
 

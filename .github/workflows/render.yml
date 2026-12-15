@@ -29,20 +29,17 @@ jobs:
   validate-selection:
     name: Validate selected project and Composition ID
     runs-on: ubuntu-24.04
-    outputs:
-      selected: ${{ steps.validate.outputs.selected }}
     steps:
       - name: Checkout engine/core
         uses: actions/checkout@v4
         with:
           ref: engine/core
       - name: Verify project directory and exact source Composition
-        id: validate
         env:
           SELECTED_VIDEO: ${{ inputs.video }}
         run: |
           python3 - <<'PY'
-          import os, re
+          import os
           from pathlib import Path
 
           mapping = {
@@ -65,15 +62,12 @@ jobs:
           if not Path(project_dir).is_dir():
               raise SystemExit(f"ERROR: selected project directory is missing: {project_dir}")
           source_text = Path(source).read_text(encoding="utf-8")
-          declared = re.findall(r'<Composition\\b[^>]*\\bid=["\\']([^"\\']+)["\\']', source_text)
-          if composition not in declared:
+          if f'<Composition id="{composition}"' not in source_text:
               raise SystemExit(
-                  f"ERROR: {selected} maps to {composition}, but it is not declared "
-                  f"as a Composition in {source}; found: {declared}"
+                  f"ERROR: {selected} maps to {composition}, but the exact Composition "
+                  f"is not declared in {source}"
               )
           print(f"SELECTION_VALID: {selected} -> {composition} ({source}; {project_dir})")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"selected={selected}\\n")
           PY
   battery-charge:
     needs: validate-selection

@@ -169,8 +169,8 @@ def audio_gate(args, config: dict) -> dict:
     if args.voice:
         def voice():
             m=parse_ebur128(args.voice); lim=config["voice_integrated_lufs"]
-            check(lim["min"]<=m["integrated_lufs"]<=lim["max"],f"voice LUFS {m['integrated_lufs']} outside {lim}")
-            check(m["true_peak_dbtp"]<=config["true_peak_dbtp_max"],f"voice true peak {m['true_peak_dbtp']} dBTP exceeds limit")
+            check(within(m["integrated_lufs"],lim),f"voice LUFS {m['integrated_lufs']} outside {lim}")
+            check(true_peak_ok(m["true_peak_dbtp"],config["true_peak_dbtp_max"]),f"voice true peak {m['true_peak_dbtp']} dBTP exceeds limit")
             check(m["lra_lu"]<=config["voice_lra_max"],f"voice LRA {m['lra_lu']} exceeds limit")
             silence=silence_profile(args.voice,config["silence_db"])
             check(silence["non_silent_ratio"]>=config["minimum_non_silent_voice_ratio"],f"voice has too much silence: {silence['non_silent_ratio']:.2f}")
@@ -181,8 +181,8 @@ def audio_gate(args, config: dict) -> dict:
     if args.video:
         def mix():
             m=parse_ebur128(args.video); lim=config["mix_integrated_lufs"]
-            check(lim["min"]<=m["integrated_lufs"]<=lim["max"],f"mix LUFS {m['integrated_lufs']} outside {lim}")
-            check(m["true_peak_dbtp"]<=config["true_peak_dbtp_max"],f"mix true peak {m['true_peak_dbtp']} dBTP exceeds limit (clipping risk)")
+            check(within(m["integrated_lufs"],lim),f"mix LUFS {m['integrated_lufs']} outside {lim}")
+            check(true_peak_ok(m["true_peak_dbtp"],config["true_peak_dbtp_max"]),f"mix true peak {m['true_peak_dbtp']} dBTP exceeds limit (clipping risk)")
             check(m["lra_lu"]<=config["mix_lra_max"],f"mix LRA {m['lra_lu']} exceeds limit")
             silence=silence_profile(args.video,config["silence_db"])
             check(not any(d>2.5 for d in silence["silence_durations_s"]),f"unintended long silence intervals: {silence['silence_durations_s'][:8]}")

@@ -45,7 +45,7 @@ jobs:
         run: npx remotion render src/index.tsx MPPasskeysExplainer out/passkeys-picture.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p
       - name: Generate Arabic narration without external API keys
         run: |
-          python3 -m edge_tts --voice ar-SA-HamedNeural --rate=+20% --pitch=-2Hz --text "كلمة المرور قد تُسرق في صفحة مزيفة. مفاتيح المرور تنشئ مفتاحين: خاصاً يبقى على جهازك، وعاماً تحفظه الخدمة. عند الدخول، يرسل الخادم تحدياً جديداً. تؤكد هويتك ببصمتك أو رمز جهازك، فيوقّع جهازك التحدي. تتحقق الخدمة بالمفتاح العام، دون إرسال كلمة المرور." --write-media out/passkeys-narration.mp3
+          python3 -m edge_tts --voice ar-SA-HamedNeural --rate=+20% --pitch=-2Hz --text "كلمة المرور قد تُسرق في صفحة مزيفة. مفاتيح المرور تنشئ مفتاحين: خاصاً يبقى على جهازك، وعاماً تحفظه الخدمة. عند الدخول، يرسل الخادم تحدياً جديداً. تؤكد هويتك ببصمتك أو رمز جهازك، فيوقّع جهازك التحدي. تتحقق الخدمة بالمفتاح العام، دون إرسال كلمة المرور. ويرتبط التحقق بالموقع الحقيقي، لذلك يصعب على صفحة تصيّد سرقة مفتاحك." --write-media out/passkeys-narration.mp3
           test -s out/passkeys-narration.mp3
           VOICE_DURATION=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 out/passkeys-narration.mp3)
           export VOICE_DURATION

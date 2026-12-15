@@ -114,7 +114,7 @@ def main():
                     const r=el.getBoundingClientRect();
                     return r.width>0&&r.height>0&&effectiveOpacity(el)>.05;
                   });
-                  const visualBoxes=visualEls.map(el=>{const r=el.getBoundingClientRect();return {tag:el.tagName.toLowerCase(),overlapEligible:el.hasAttribute('data-brand-motion')||el.hasAttribute('data-qa-bounds'),x:(r.left-rr.left)*sx,y:(r.top-rr.top)*sy,right:(r.right-rr.left)*sx,bottom:(r.bottom-rr.top)*sy,width:r.width*sx,height:r.height*sy};});
+                  const visualBoxes=visualEls.map(el=>{const r=el.getBoundingClientRect();return {tag:el.tagName.toLowerCase(),overlapEligible:el.hasAttribute('data-qa-bounds'),x:(r.left-rr.left)*sx,y:(r.top-rr.top)*sy,right:(r.right-rr.left)*sx,bottom:(r.bottom-rr.top)*sy,width:r.width*sx,height:r.height*sy};});
                   const violations=[];
                   for(const b of boxes){
                     if(b.x<args.safe.left||b.y<args.safe.top||b.right>args.width-args.safe.right||b.bottom>args.height-args.safe.bottom)

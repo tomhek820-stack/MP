@@ -14,7 +14,7 @@ export interface LucideConceptIconProps {
   size?: number;
   color?: string;
   durationFrames?: number;
-  children: ReactElement;
+  children: ReactElement<React.SVGProps<SVGSVGElement>>;
   style?: React.CSSProperties;
 }
 

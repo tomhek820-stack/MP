@@ -47,7 +47,7 @@ def main():
             page=browser.new_page(viewport={"width":1600,"height":1200},device_scale_factor=1)
             browser_events=[]
             page.on("console",lambda msg:browser_events.append({"type":"console","level":msg.type,"text":msg.text[:500]}))
-            page.on("pageerror",lambda exc:browser_events.append({"type":"pageerror","text":str(exc)[:1000]}))
+            page.on("pageerror",lambda exc:browser_events.append({"type":"pageerror","text":str(exc)[:1000],"stack":getattr(exc,"stack","")[:3000]}))
             page.on("requestfailed",lambda req:browser_events.append({"type":"requestfailed","url":req.url[:500],"error":req.failure}))
             page.on("response",lambda res:browser_events.append({"type":"http_error","status":res.status,"url":res.url[:500]}) if res.status>=400 else None)
             url=f"http://127.0.0.1:{args.port}/qa/composition-player.html?video={args.video}"
@@ -60,7 +60,13 @@ def main():
                 except Exception as exc:
                     last_error=exc;time.sleep(1)
             else: raise RuntimeError(f"Player asset server did not respond: {last_error}")
-            page.wait_for_function("() => window.__MP_QA_READY === true || Boolean(window.__MP_QA_ERROR)",timeout=60000)
+            try:
+                page.wait_for_function("() => window.__MP_QA_READY === true || Boolean(window.__MP_QA_ERROR)",timeout=60000)
+            except Exception as wait_error:
+                diagnostics=page.evaluate("""() => ({ready:window.__MP_QA_READY,error:window.__MP_QA_ERROR,
+                  body:(document.body?.innerText||'').slice(0,1200),rootCount:document.querySelectorAll('[data-remotion-container],[data-qa-player-root]').length,
+                  currentFrame:window.__MP_QA_CURRENT_FRAME,html:document.documentElement.outerHTML.slice(0,3000)})""")
+                raise RuntimeError(f"Player failed to initialize: {diagnostics}; browserEvents={browser_events[:30]}; wait={wait_error}")
             if page.evaluate("() => window.__MP_QA_ERROR || null"):
                 raise RuntimeError("Actual composition Player error: "+page.evaluate("() => window.__MP_QA_ERROR"))
             page.evaluate("async () => { await document.fonts.ready; return true; }")

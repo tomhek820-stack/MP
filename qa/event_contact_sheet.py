@@ -123,8 +123,14 @@ def extract_event_markers(contract_path: str | Path, *, metadata_path: str | Pat
         if brand_hint or motion or scene.get("brandReveal") or scene.get("brandDrawOn") or scene.get("brandConnection"):
             explicit = scene.get("brandReveal") or scene.get("brandDrawOn") or scene.get("brandConnection")
             explicit = explicit if isinstance(explicit, dict) else {}
-            duration = int(motion.get("durationFrames") or explicit.get("durationFrames") or scene.get("brandRevealDurationFrames") or (36 if "draw" in brand_type.lower() else 48 if "connection" in brand_type.lower() else 24))
-            delay = int(motion.get("delayFrames") or explicit.get("delayFrames") or 0)
+            duration_value = motion.get("durationFrames")
+            if duration_value is None: duration_value = explicit.get("durationFrames")
+            if duration_value is None: duration_value = scene.get("brandRevealDurationFrames")
+            if duration_value is None: duration_value = 36 if "draw" in brand_type.lower() else 48 if "connection" in brand_type.lower() else 24
+            delay_value = motion.get("delayFrames")
+            if delay_value is None: delay_value = explicit.get("delayFrames")
+            delay = int(delay_value or 0)
+            duration = int(duration_value)
             add(start + delay + duration, "brand_reveal_complete", scene["id"], brand_type)
         if i < len(normalized) - 1:
             nxt = normalized[i + 1]

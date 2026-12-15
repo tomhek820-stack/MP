@@ -89,6 +89,9 @@ jobs:
         with:
           name: mp-battery-charge-30s
           path: |
+            out/battery-charge-picture.mp4
+            out/voice.wav
+            out/battery-charge-sfx.wav
             out/battery-charge-30s.mp4
             out/cover.jpg
             out/contact-sheet.jpg

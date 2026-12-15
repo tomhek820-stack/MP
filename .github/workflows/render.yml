@@ -192,7 +192,7 @@ jobs:
         run: |
           effects=$(find out -maxdepth 1 -type f -name 'source-effects.*' -print -quit)
           if [ -s out/voice-only.wav ] && [ -n "$effects" ]; then
-            python3 qa/production_motion_qa.py --mix-voice out/voice-only.wav --music "$effects" --mix-output out/sidechain-mix.m4a --out out/qa
+            python3 qa/production_motion_qa.py --mix-voice out/voice-only.wav --music "$effects" --mix-output out/sidechain-mix.m4a --out out/qa --mix-only
             ffmpeg -y -i out/source-final.mp4 -i out/sidechain-mix.m4a -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart out/video.mp4
           elif [ -s out/voice-only.wav ]; then
             ffmpeg -y -i out/source-final.mp4 -i out/voice-only.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart out/video.mp4

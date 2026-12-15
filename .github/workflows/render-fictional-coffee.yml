@@ -60,6 +60,8 @@ jobs:
         with:
           name: mp-fictional-coffee-15s
           path: |
+            out/fictional-coffee-remotion.mp4
+            out/fictional-coffee-sfx.wav
             out/fictional-coffee.mp4
             out/fictional-coffee-ffprobe.json
             out/fictional-coffee-storyboard.jpg

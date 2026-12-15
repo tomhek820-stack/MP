@@ -3,7 +3,7 @@ on:
   push:
     branches: [engine/core]
   pull_request:
-    branches: [main]
+    branches: [engine/core]
 permissions:
   contents: read
 concurrency:
@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.x"
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: TypeScript
         run: npm run typecheck
       - name: Unit tests

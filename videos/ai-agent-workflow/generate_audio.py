@@ -16,7 +16,8 @@ async def main():
   x,rate=sf.read(wav,dtype="float32")
   if rate!=SR or len(x)!=6*SR: raise RuntimeError("Bad voice segment "+scene["id"])
   parts.append(x)
- voice=np.concatenate(parts);sf.write(OUT/"voiceover.wav",voice,SR,subtype="PCM_16")
+ voice=np.concatenate(parts);sf.write(OUT/"voice-raw.wav",voice,SR,subtype="PCM_16")
+ subprocess.run(["ffmpeg","-y","-i",str(OUT/"voice-raw.wav"),"-af","loudnorm=I=-16:TP=-1.5:LRA=8","-ar",str(SR),"-ac","1","-c:a","pcm_s16le",str(OUT/"voiceover.wav")],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
  t=np.arange(len(voice),dtype=np.float64)/SR
  fade=np.minimum(1.0,np.minimum(t/1.2,(30-t)/1.8)).clip(0,1)
  bed=(.22*np.sin(2*np.pi*110*t)+.12*np.sin(2*np.pi*164.81*t)+.08*np.sin(2*np.pi*220*t))*(.45+.12*np.sin(2*np.pi*.22*t))*fade*.08

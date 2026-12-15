@@ -87,7 +87,7 @@ class EventMarkerTests(unittest.TestCase):
     def test_every_renderable_composition_has_exact_scene_event_markers(self):
         repo = Path.cwd()
         config = json.loads((repo / "qa/composition-contracts.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(config["compositions"]), 11)
+        self.assertEqual(len(config["compositions"]), 12)
         for video, spec in config["compositions"].items():
             with self.subTest(video=video):
                 timeline = extract_event_markers(

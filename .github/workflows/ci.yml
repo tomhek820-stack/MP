@@ -65,7 +65,17 @@ jobs:
               assert Path(project_dir).is_dir(), f"{name}: missing project directory {project_dir}"
               source_text = Path(source).read_text(encoding="utf-8")
               assert f'<Composition id="{composition}"' in source_text, f"{name}: missing Composition {composition} in {source}"
-          print(f"CENTRAL_RENDER_MAPPING_PASS: {len(mapping)} projects")
+          import json
+          contracts = json.loads(Path("qa/composition-contracts.json").read_text(encoding="utf-8"))["compositions"]
+          assert set(contracts) == set(mapping), f"Timeline contract choices mismatch: {set(contracts) ^ set(mapping)}"
+          for name, (composition, source, project_dir) in mapping.items():
+              contract = contracts[name]
+              assert contract["composition"] == composition, f"{name}: wrong Composition in QA contract"
+              assert contract["entryPoint"] == source, f"{name}: wrong entry point in QA contract"
+              assert Path(contract["timeline"]).is_file(), f"{name}: missing timeline contract {contract['timeline']}"
+              if contract.get("metadata"):
+                  assert Path(contract["metadata"]).is_file(), f"{name}: missing timeline metadata {contract['metadata']}"
+          print(f"CENTRAL_RENDER_MAPPING_PASS: {len(mapping)} projects + {len(contracts)} exact QA timeline contracts")
           PY
       - name: Install dependencies
         run: npm ci --no-audit --no-fund

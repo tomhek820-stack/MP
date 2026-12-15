@@ -1,5 +1,6 @@
 name: MP — How Your Phone Knows the Battery Is Full (30s)
 on:
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read

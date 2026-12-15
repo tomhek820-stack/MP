@@ -57,7 +57,7 @@ def main():
                 raise RuntimeError(f"Remotion Studio did not become ready: {last_error}; see {studio_log}")
             page.wait_for_timeout(4000)
 
-                    def locate_preview():
+            def locate_preview():
                 diagnostics=[]
                 for candidate in page.frames:
                     try:

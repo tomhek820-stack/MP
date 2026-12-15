@@ -1,15 +1,5 @@
 name: MP — Episode 05 Touchscreen
 on:
-  push:
-    branches:
-      - engine/core
-    paths:
-      - src/TouchScreenVideo.tsx
-      - src/index.tsx
-      - scripts/generate_touch_sfx.py
-      - videos/phone-inside/episode-05.md
-      - videos/phone-inside/episode-05.json
-      - .github/workflows/render-episode-05.yml
 permissions:
   contents: read
 jobs:
@@ -22,7 +12,7 @@ jobs:
         with:
           node-version: 20
       - name: Install Remotion dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Install FFmpeg
         run: |
           sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30

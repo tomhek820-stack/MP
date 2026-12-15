@@ -45,15 +45,24 @@ jobs:
         run: npx remotion render src/index.tsx MPPasskeysExplainer out/passkeys-picture.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p
       - name: Generate Arabic narration without external API keys
         run: |
-          python3 -m edge_tts --voice ar-SA-HamedNeural --rate=-4% --pitch=-2Hz --text "كلمة المرور قد تُسرق، أو تُستخدم في موقع مزيف يشبه الموقع الأصلي. هنا تأتي مفاتيح المرور. ينشئ جهازك زوجاً من المفاتيح: مفتاحاً خاصاً ومفتاحاً عاماً. يحتفظ جهازك بالمفتاح الخاص، بينما تحفظ الخدمة المفتاح العام. عند تسجيل الدخول، يرسل الخادم تحدياً عشوائياً جديداً. تؤكد هويتك بالبصمة أو الوجه أو رمز الجهاز، فيوقّع جهازك التحدي محلياً. ثم ترسل نتيجة التوقيع، وتتحقق الخدمة منها بالمفتاح العام. لا تُرسل كلمة مرور، ولا تُرسل بصمتك إلى الموقع. وقد تُزامَن مفاتيح المرور مشفّرة بين أجهزتك حسب النظام الذي تستخدمه." --write-media out/passkeys-narration.mp3
+          python3 -m edge_tts --voice ar-SA-HamedNeural --rate=+20% --pitch=-2Hz --text "كلمة المرور قد تُسرق في صفحة مزيفة. مفاتيح المرور تنشئ مفتاحين: خاصاً يبقى على جهازك، وعاماً تحفظه الخدمة. عند الدخول، يرسل الخادم تحدياً جديداً. تؤكد هويتك ببصمتك أو رمز جهازك، فيوقّع جهازك التحدي. تتحقق الخدمة بالمفتاح العام، دون إرسال كلمة المرور." --write-media out/passkeys-narration.mp3
           test -s out/passkeys-narration.mp3
-          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 out/passkeys-narration.mp3
+          VOICE_DURATION=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 out/passkeys-narration.mp3)
+          export VOICE_DURATION
+          python3 - <<'PY'
+          import os
+          d=float(os.environ["VOICE_DURATION"])
+          assert 20 <= d <= 36.5, f"Narration duration outside 20–36.5s: {d}"
+          print(f"PASS: narration duration {d:.2f}s; will fit without truncation")
+          PY
+          TEMPO=$(python3 -c 'import os; d=float(os.environ["VOICE_DURATION"]); print(f"{max(1.0,min(1.25,d/29.2)):.3f}")')
+          echo "VOICE_TEMPO=$TEMPO" >> "$GITHUB_ENV"
       - name: Generate original synchronized sound effects
         run: python3 scripts/generate_passkeys_sfx.py
       - name: Mix narration and restrained effects
         run: |
           ffmpeg -y -i out/passkeys-picture.mp4 -i out/passkeys-narration.mp3 -i out/passkeys-sfx.wav \
-            -filter_complex "[1:a]aresample=48000,atempo=1.06,volume=1.0[n];[2:a]aresample=48000,volume=0.16[s];[n][s]amix=inputs=2:duration=longest:dropout_transition=0,loudnorm=I=-16:TP=-1.5:LRA=8[a]" \
+            -filter_complex "[1:a]aresample=48000,atempo=${VOICE_TEMPO},volume=1.0[n];[2:a]aresample=48000,volume=0.16[s];[n][s]amix=inputs=2:duration=longest:dropout_transition=0,loudnorm=I=-16:TP=-1.5:LRA=8[a]" \
             -map 0:v:0 -map "[a]" -vf "scale=in_range=full:out_range=tv,format=yuv420p" \
             -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -color_range tv \
             -c:a aac -b:a 192k -ar 48000 -ac 2 -t 30 -movflags +faststart out/passkeys-production.mp4

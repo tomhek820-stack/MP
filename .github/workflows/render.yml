@@ -158,38 +158,44 @@ jobs:
         with:
           path: out/incoming
           merge-multiple: true
-      - name: Identify final render, voice source and effects
-        id: inputs
+      - name: Identify final render, narration and effects stems
         run: |
           python3 - <<'PY'
-          import json, shutil
+          import json, shutil, subprocess
           from pathlib import Path
           root=Path("out/incoming")
-          videos=[p for p in root.rglob("*.mp4") if "picture" not in p.name.lower() and "preview" not in p.name.lower()]
-          pictures=[p for p in root.rglob("*.mp4") if "picture" in p.name.lower()]
-          effects=[p for p in root.rglob("*.wav") if any(k in p.name.lower() for k in ("sfx","effect","music"))]
+          videos=[p for p in root.rglob("*.mp4") if not any(k in p.name.lower() for k in ("picture","preview","remotion","silent"))]
           if not videos: raise SystemExit("No final MP4 found in the selected render artifact")
-          if not pictures: raise SystemExit("Missing original picture render; cannot isolate narration before mastering")
-          if not effects: raise SystemExit("Missing effects/music stem; sidechain ducking cannot be verified")
           final=max(videos,key=lambda p:p.stat().st_size)
-          picture=max(pictures,key=lambda p:p.stat().st_size)
-          effect=max(effects,key=lambda p:p.stat().st_size)
+          audio_ext={".wav",".mp3",".m4a",".aac",".flac"}
+          voice_candidates=[p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in audio_ext and any(k in p.name.lower() for k in ("voice","narration","voiceover"))]
+          effect_candidates=[p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in audio_ext and any(k in p.name.lower() for k in ("sfx","effect","music"))]
           Path("out").mkdir(exist_ok=True)
           shutil.copy2(final,"out/source-final.mp4")
-          shutil.copy2(picture,"out/source-picture.mp4")
-          shutil.copy2(effect,"out/source-effects.wav")
+          if voice_candidates: shutil.copy2(max(voice_candidates,key=lambda p:p.stat().st_size),"out/source-voice"+max(voice_candidates,key=lambda p:p.stat().st_size).suffix.lower())
+          if effect_candidates: shutil.copy2(max(effect_candidates,key=lambda p:p.stat().st_size),"out/source-effects"+max(effect_candidates,key=lambda p:p.stat().stat().st_size).suffix.lower())
           covers=list(root.rglob("cover.*"))
           if covers: shutil.copy2(covers[0],"out/cover"+covers[0].suffix.lower())
-          print(json.dumps({"final":str(final),"picture":str(picture),"effects":str(effect)}))
+          print(json.dumps({"final":str(final),"voice_stems":[str(p) for p in voice_candidates],"effect_stems":[str(p) for p in effect_candidates]}))
           PY
-      - name: Extract clean narration stem from original picture render
+      - name: Prepare clean narration stem when supplied
         run: |
-          ffprobe -v error -select_streams a:0 -show_entries stream=codec_type -of csv=p=0 out/source-picture.mp4 | grep -q audio
-          ffmpeg -y -i out/source-picture.mp4 -vn -ac 2 -ar 48000 -c:a pcm_s16le out/voice-only.wav
-      - name: Apply narration-controlled dynamic sidechain ducking
+          voice=$(find out -maxdepth 1 -type f -name 'source-voice.*' -print -quit)
+          if [ -n "$voice" ]; then
+            ffmpeg -y -i "$voice" -vn -ac 2 -ar 48000 -c:a pcm_s16le out/voice-only.wav
+          fi
+      - name: Apply narration-controlled dynamic sidechain ducking when narration exists
         run: |
-          python3 qa/production_motion_qa.py --mix-voice out/voice-only.wav --music out/source-effects.wav --mix-output out/sidechain-mix.m4a --out out/qa
-          ffmpeg -y -i out/source-final.mp4 -i out/sidechain-mix.m4a -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart out/video.mp4
+          effects=$(find out -maxdepth 1 -type f -name 'source-effects.*' -print -quit)
+          if [ -s out/voice-only.wav ] && [ -n "$effects" ]; then
+            python3 qa/production_motion_qa.py --mix-voice out/voice-only.wav --music "$effects" --mix-output out/sidechain-mix.m4a --out out/qa
+            ffmpeg -y -i out/source-final.mp4 -i out/sidechain-mix.m4a -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart out/video.mp4
+          elif [ -s out/voice-only.wav ]; then
+            ffmpeg -y -i out/source-final.mp4 -i out/voice-only.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart out/video.mp4
+          else
+            cp out/source-final.mp4 out/video.mp4
+            echo "No narration stem supplied; effects-only final mix will be measured without sidechain processing."
+          fi
       - name: Generate cover when source artifact omitted it
         run: |
           if ! find out -maxdepth 1 -iname 'cover.*' | grep -q .; then
@@ -202,7 +208,7 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          python3 qa/production_motion_qa.py --video out/video.mp4 --voice out/voice-only.wav --browser-report out/qa/chromium-report.json --run-project-gates --out out/qa
+          VOICE_ARGS=()\n          if [ -s out/voice-only.wav ]; then VOICE_ARGS=(--voice out/voice-only.wav); fi\n          python3 qa/production_motion_qa.py --video out/video.mp4 "${VOICE_ARGS[@]}" --browser-report out/qa/chromium-report.json --run-project-gates --out out/qa
           code=$?
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit 0

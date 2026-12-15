@@ -1,5 +1,6 @@
 name: MP — Cloud Sync vs Backup (15s)
 on:
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read

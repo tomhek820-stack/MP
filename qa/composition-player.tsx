@@ -66,11 +66,12 @@ const App: React.FC = () => {
       ref.current.seekTo(frame);
       return true;
     };
+    window.__MP_QA_CURRENT_FRAME = 0;
     window.__MP_QA_READY = Boolean(entry && ref.current);
     return () => { window.__MP_QA_READY = false; };
   }, []);
   if (!entry) return <div data-qa-error="unknown-video">Unknown selected video: {selected}</div>;
-  return <div data-qa-player-root style={{width:entry.width>entry.height?1200:540,height:entry.width>entry.height:675:960,position:"relative",overflow:"hidden"}}>
+  return <div data-qa-player-root style={{width:entry.width>entry.height?1200:540,height:entry.width>entry.height?675:960,position:"relative",overflow:"hidden"}}>
     <Player
       ref={ref}
       component={entry.component}

@@ -83,6 +83,27 @@ class EventMarkerTests(unittest.TestCase):
             self.assertEqual(result["totalFrames"], 120)
             self.assertEqual(starts, [0, 60])
 
+
+    def test_every_renderable_composition_has_exact_scene_event_markers(self):
+        repo = Path.cwd()
+        config = json.loads((repo / "qa/composition-contracts.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(config["compositions"]), 11)
+        for video, spec in config["compositions"].items():
+            with self.subTest(video=video):
+                timeline = extract_event_markers(
+                    repo / spec["timeline"],
+                    metadata_path=(repo / spec["metadata"]) if spec.get("metadata") else None,
+                    default_transition_frames=config.get("defaultTransitionFrames", 18),
+                )
+                self.assertGreater(timeline["totalFrames"], 0)
+                self.assertGreaterEqual(timeline["sceneCount"], 1)
+                events = {(m["kind"], m["sceneId"]): m["frame"] for m in timeline["markers"]}
+                self.assertEqual(events[("video_start", "video")], 0)
+                self.assertEqual(events[("video_end", "video")], timeline["totalFrames"] - 1)
+                self.assertTrue(any(kind == "scene_start" for kind, _ in events))
+                self.assertTrue(any(kind == "scene_midpoint" for kind, _ in events))
+                self.assertTrue(all(0 <= m["frame"] < timeline["totalFrames"] for m in timeline["markers"]))
+
     def test_markdown_episode_ranges_use_metadata_fps_and_total(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

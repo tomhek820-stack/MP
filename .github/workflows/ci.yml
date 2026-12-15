@@ -23,6 +23,22 @@ jobs:
           python-version: "3.x"
       - name: Validate workflow YAML
         run: ruby -e 'require "yaml"; Dir.glob(".github/workflows/*.yml").sort.each { |file| YAML.load_file(file, aliases: true); puts "YAML_OK #{file}" }'
+      - name: Enforce manual-only render workflow policy
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          workflows = sorted(p for p in Path(".github/workflows").glob("*.yml") if p.name != "ci.yml")
+          assert len(workflows) == 14, f"Expected 14 render workflows, found {len(workflows)}"
+          for path in workflows:
+              content = path.read_text(encoding="utf-8")
+              assert not re.search(r"(?m)^  push:", content), f"{path}: automatic push trigger remains"
+              assert "npm install" not in content, f"{path}: npm install remains"
+              assert not re.search(r"(?i)\\b(?:git\\s+(?:commit|push)|gh\\s+pr\\s+create)\\b", content), f"{path}: automatic git write command found"
+              assert re.search(r"(?m)^  (?:workflow_dispatch|workflow_call):", content), f"{path}: no supported manual/reusable trigger"
+          print(f"RENDER_WORKFLOW_POLICY_PASS: {len(workflows)} workflows")
+          PY
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: TypeScript

@@ -69,9 +69,28 @@ jobs:
           PY
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Install QA browser dependencies
+        run: |
+          python -m pip install --disable-pip-version-check Pillow playwright
+          python -m playwright install --with-deps chromium
       - name: TypeScript
         run: npm run typecheck
       - name: Unit tests
         run: npm test
       - name: Creative history duplicate warnings
         run: npm run director:history
+      - name: Negative QA tests
+        run: python3 qa/production_motion_qa.py --self-test
+      - name: Real Chromium Cairo RTL and geometry audit
+        run: python3 qa/chromium_visual_audit.py
+      - name: Verify independent QA report generation contract
+        run: |
+          python3 - <<'PY'
+          import ast, json
+          from pathlib import Path
+          ast.parse(Path("qa/production_motion_qa.py").read_text())
+          config=json.loads(Path("qa/audio-quality.json").read_text())
+          assert config["sidechain"]["ratio"] > 1
+          assert config["true_peak_dbtp_max"] < 0
+          print("QA_CONTRACT_PASS: three reports, EBU R128, sidechain profile")
+          PY

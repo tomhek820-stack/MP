@@ -24,7 +24,7 @@ ALLOWED_SIZES = {(1920,1080), (1080,1920), (1440,1080)}
 def run(cmd: list[str], *, check: bool = True) -> subprocess.CompletedProcess:
     p = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if check and p.returncode:
-        raise RuntimeError(f"command failed ({p.returncode}): {' '.join(cmd)}\\n{p.stdout[-5000:]}")
+        raise RuntimeError(f"command failed ({p.returncode}): {' '.join(cmd)}\n{p.stdout[-5000:]}")
     return p
 
 def check(ok: bool, message: str) -> None:
@@ -173,7 +173,7 @@ def audio_gate(args, config: dict) -> dict:
             check(m["true_peak_dbtp"]<=config["true_peak_dbtp_max"],f"mix true peak {m['true_peak_dbtp']} dBTP exceeds limit (clipping risk)")
             check(m["lra_lu"]<=config["mix_lra_max"],f"mix LRA {m['lra_lu']} exceeds limit")
             sil=run(["ffmpeg","-hide_banner","-i",args.video,"-af",f"silencedetect=noise={config['silence_db']}dB:d=1.0","-f","null","-"],check=False).stdout
-            durations=re.findall(r"silence_duration:\\s*([0-9.]+)",sil)
+            durations=re.findall(r"silence_duration:\s*([0-9.]+)",sil)
             check(not durations or all(float(d)<=2.5 for d in durations),f"unintended long silence intervals: {durations[:8]}")
             return {**m,"silence_durations_s":durations}
         record("final_mix_ebur128_silence_and_clipping",mix)
@@ -212,10 +212,10 @@ def main():
     if a.mix_voice and a.music and a.mix_output: sidechain_mix(a.mix_voice,a.music,a.mix_output,config,a.sfx)
     reports={"technical":technical_gate(a),"visual":visual_gate(a,out),"audio":audio_gate(a,config)}
     files={"technical":"technical-qa-report.json","visual":"visual-qa-report.json","audio":"audio-qa-report.json"}
-    for key,name in files.items(): (out/name).write_text(json.dumps(reports[key],ensure_ascii=False,indent=2)+"\\n")
+    for key,name in files.items(): (out/name).write_text(json.dumps(reports[key],ensure_ascii=False,indent=2)+"\n")
     statuses={k:v["status"] for k,v in reports.items()}
-    summary="\\n".join([f"{k.upper()} QA: {v}" for k,v in statuses.items()]+["Human visual/audio review: REQUIRED","Overall: "+("PASS" if all(v in ("PASS","NOT_APPLICABLE") for v in statuses.values()) else "FAIL / INCOMPLETE")])
-    (out/"qa-summary.txt").write_text(summary+"\\n"); print(summary)
+    summary="\n".join([f"{k.upper()} QA: {v}" for k,v in statuses.items()]+["Human visual/audio review: REQUIRED","Overall: "+("PASS" if all(v in ("PASS","NOT_APPLICABLE") for v in statuses.values()) else "FAIL / INCOMPLETE")])
+    (out/"qa-summary.txt").write_text(summary+"\n"); print(summary)
     sys.exit(0 if all(v in ("PASS","NOT_APPLICABLE") for v in statuses.values()) else 1)
 
 if __name__=="__main__": main()

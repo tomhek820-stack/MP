@@ -212,7 +212,9 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          VOICE_ARGS=()\n          if [ -s out/voice-only.wav ]; then VOICE_ARGS=(--voice out/voice-only.wav); fi\n          python3 qa/production_motion_qa.py --video out/video.mp4 "${VOICE_ARGS[@]}" --browser-report out/qa/chromium-report.json --run-project-gates --out out/qa
+          VOICE_ARGS=()
+          if [ -s out/voice-only.wav ]; then VOICE_ARGS=(--voice out/voice-only.wav); fi
+          python3 qa/production_motion_qa.py --video out/video.mp4 "${VOICE_ARGS[@]}" --browser-report out/qa/chromium-report.json --run-project-gates --out out/qa
           code=$?
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit 0

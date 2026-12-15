@@ -38,9 +38,9 @@ def parse_ebur128(path: str) -> dict[str, float]:
         vals=re.findall(pattern,log,re.I)
         check(bool(vals),f"missing {label} in ebur128 output")
         return float(vals[-1])
-    integrated=last(r"\\bI:\\s*(-?\\d+(?:\\.\\d+)?)\\s*LUFS","Integrated LUFS")
-    lra=last(r"\\bLRA:\\s*(-?\\d+(?:\\.\\d+)?)\\s*LU","LRA")
-    true_peak=last(r"\\b(?:Peak|True peak):?\\s*(-?\\d+(?:\\.\\d+)?)\\s*dBFS","True Peak")
+    integrated=last(r"\bI:\s*(-?\d+(?:\.\d+)?)\s*LUFS","Integrated LUFS")
+    lra=last(r"\bLRA:\s*(-?\d+(?:\.\d+)?)\s*LU","LRA")
+    true_peak=last(r"\b(?:Peak|True peak):?\s*(-?\d+(?:\.\d+)?)\s*dBFS","True Peak")
     return {"integrated_lufs":integrated,"lra_lu":lra,"true_peak_dbtp":true_peak}
 
 def ffprobe(path: str) -> dict[str, Any]:

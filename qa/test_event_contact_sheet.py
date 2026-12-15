@@ -44,7 +44,7 @@ class EventMarkerTests(unittest.TestCase):
                 "format": {"fps": 30, "durationSeconds": 10},
                 "scenes": [
                     {"id": "one", "start": 0, "duration": 4},
-                    {"id": "two", "start": 4, "duration": 6, "id": "brand-hero"}
+                    {"id": "two", "start": 4, "duration": 6, "assets": ["assets/brands/fictional-logo"]}
                 ]
             })
             result = extract_event_markers(contract)

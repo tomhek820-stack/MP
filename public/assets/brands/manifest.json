@@ -156,7 +156,7 @@
       "path": "public/assets/brands/python.svg",
       "source": "simple-icons@16.41.0 icons/python.svg; commit e435c5fbddb13e490f4746281cda378a3c9e7001",
       "fileType": "svg",
-      "variant": "color",
+      "variant": "mono",
       "renderMode": "fill",
       "license": "CC0-1.0 (Simple Icons asset); Python trademarks remain with their owner",
       "updatedAt": "2026-12-15",

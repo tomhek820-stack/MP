@@ -68,6 +68,8 @@ jobs:
         with:
           name: mp-episode-05-touchscreen
           path: |
+            out/episode-05-remotion.mp4
+            out/touch-sfx.wav
             out/episode-05-touch.mp4
             out/episode-05-cover.jpg
             out/episode-05-storyboard.jpg

@@ -168,30 +168,34 @@ def write_event_contact_sheets(video: str | Path, contract_path: str | Path, out
     markers = timeline["markers"]
     frames_dir = out / "event-frames"; frames_dir.mkdir(parents=True, exist_ok=True)
     for old in frames_dir.glob("event-*.png"): old.unlink()
-    select = "+".join(f"eq(n\\,{m['frame']})" for m in markers)
+    unique_frames = sorted({m["frame"] for m in markers})
+    select = "+".join(f"eq(n\\,{frame})" for frame in unique_frames)
     filt = f"select='{select}',scale=320:420:force_original_aspect_ratio=decrease"
-    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(video), "-vf", filt, "-vsync", "0", "-frames:v", str(len(markers)), str(frames_dir / "event-%04d.png")]
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(video), "-vf", filt, "-vsync", "0", "-frames:v", str(len(unique_frames)), str(frames_dir / "event-%04d.png")]
     p = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if p.returncode:
         raise RuntimeError(f"Event frame extraction failed: {p.stdout[-2000:]}")
     images = sorted(frames_dir.glob("event-*.png"))
-    if len(images) != len(markers):
-        raise RuntimeError(f"Extracted {len(images)} event frames but expected {len(markers)}")
+    if len(images) != len(unique_frames):
+        raise RuntimeError(f"Extracted {len(images)} unique event frames but expected {len(unique_frames)}")
+    marker_labels = {}
+    for marker in markers:
+        marker_labels.setdefault(marker["frame"], []).append(f"{marker['kind']}:{marker['sceneId']}")
     for old_sheet in out.glob("contact-sheet-*.png"): old_sheet.unlink()
     for page_index in range((len(images) + 11) // 12):
-        subset = list(zip(images[page_index*12:(page_index+1)*12], markers[page_index*12:(page_index+1)*12]))
+        subset = list(zip(images[page_index*12:(page_index+1)*12], unique_frames[page_index*12:(page_index+1)*12]))
         sheet = Image.new("RGB", (4*360, 3*470), (20, 25, 34))
         draw = ImageDraw.Draw(sheet)
-        for tile_index, (img_path, marker) in enumerate(subset):
+        for tile_index, (img_path, frame_number) in enumerate(subset):
             im = Image.open(img_path).convert("RGB")
             im.thumbnail((340, 420))
             x = (tile_index % 4) * 360 + (340-im.width)//2 + 10
             y = (tile_index // 4) * 470 + 34
             sheet.paste(im, (x, y))
-            label = f"f{marker['frame']:05d}  {marker['kind']}  {marker['sceneId']}"
+            label = f"f{frame_number:05d}  " + " | ".join(marker_labels[frame_number])
             draw.text(((tile_index % 4)*360 + 8, (tile_index // 4)*470 + 8), label[:54], fill=(255,255,255))
         sheet.save(out / f"contact-sheet-{page_index+1:02d}.png")
-    manifest = {**timeline, "contactSheets": (len(images)+11)//12, "extractedFrames": len(images)}
+    manifest = {**timeline, "contactSheets": (len(images)+11)//12, "extractedFrames": len(images), "uniqueEventFrames": unique_frames}
     (out / "event-markers.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return manifest
 

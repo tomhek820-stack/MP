@@ -15,7 +15,14 @@
       "end": 8,
       "understanding": "A tap begins a hidden payment exchange.",
       "visual": "A sculpted smartphone and POS terminal lean toward each other in a dark physical studio.",
-      "transition": "tap-punch: the contact point expands into the next scene. (18-frame overlapping crossfade) (60-frame overlapping sequence; 20-frame exit crossfade)"
+      "transition": "tap-punch: the contact point expands into the next scene. (18-frame overlapping crossfade) (60-frame overlapping sequence; 20-frame exit crossfade)",
+      "assets": [
+        "assets/brands/channel-identity"
+      ],
+      "brandMotion": {
+        "type": "reveal",
+        "durationFrames": 0
+      }
     },
     {
       "id": "nfc-field",

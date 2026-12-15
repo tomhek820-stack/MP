@@ -164,7 +164,7 @@ jobs:
           import json, shutil, subprocess
           from pathlib import Path
           root=Path("out/incoming")
-          videos=[p for p in root.rglob("*.mp4") if not any(k in p.name.lower() for k in ("picture","preview","remotion","silent"))]
+          videos=[p for p in root.rglob("*.mp4") if not any(k in p.name.lower() for k in ("picture","preview","remotion","silent","intermediate"))]
           if not videos: raise SystemExit("No final MP4 found in the selected render artifact")
           final=max(videos,key=lambda p:p.stat().st_size)
           audio_ext={".wav",".mp3",".m4a",".aac",".flac"}

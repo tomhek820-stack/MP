@@ -166,7 +166,7 @@ export function normalizeProject(input: unknown, fallbackSlug?: string): Project
       transition: { type: transitionType, durationFrames: transitionFrames }
     };
   });
-  return validateProject({ slug, title, creativeBrief, language, width, height, fps, scenes, audio: raw.audio });
+  const audio = isRecord(raw.audio) ? {\n    voiceover: typeof raw.audio.voiceover === "string" ? raw.audio.voiceover : undefined,\n    soundtrack: typeof raw.audio.soundtrack === "string" ? raw.audio.soundtrack : undefined,\n    soundEffects: Array.isArray(raw.audio.soundEffects) ? raw.audio.soundEffects as SoundEffectSpec[] : undefined\n  } : undefined;\n  return validateProject({ slug, title, creativeBrief, language, width, height, fps, scenes, audio });
 }
 
 export const totalFrames = (p: ProjectSpec): number => p.scenes.length ? p.scenes[p.scenes.length - 1].endFrame : 0;

@@ -173,7 +173,7 @@ jobs:
           Path("out").mkdir(exist_ok=True)
           shutil.copy2(final,"out/source-final.mp4")
           if voice_candidates: shutil.copy2(max(voice_candidates,key=lambda p:p.stat().st_size),"out/source-voice"+max(voice_candidates,key=lambda p:p.stat().st_size).suffix.lower())
-          if effect_candidates: shutil.copy2(max(effect_candidates,key=lambda p:p.stat().st_size),"out/source-effects"+max(effect_candidates,key=lambda p:p.stat().stat().st_size).suffix.lower())
+          if effect_candidates: shutil.copy2(max(effect_candidates,key=lambda p:p.stat().st_size),"out/source-effects"+max(effect_candidates,key=lambda p:p.stat().st_size).suffix.lower())
           covers=list(root.rglob("cover.*"))
           if covers: shutil.copy2(covers[0],"out/cover"+covers[0].suffix.lower())
           print(json.dumps({"final":str(final),"voice_stems":[str(p) for p in voice_candidates],"effect_stems":[str(p) for p in effect_candidates]}))

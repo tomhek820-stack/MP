@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {MOTION_NAMES} from "../motion/types";
+import {MOTION_PRESETS,MOTION_GROUPS} from "../motion/presets";
+import {getMotionStyle} from "../motion/style";
+test("motion library contains exactly 60 unique named presets in required categories",()=>{assert.equal(MOTION_NAMES.length,60);assert.equal(new Set(MOTION_NAMES).size,60);assert.equal(MOTION_GROUPS.entrance.length,15);assert.equal(MOTION_GROUPS.exit.length,10);assert.equal(MOTION_GROUPS.transition.length,15);assert.equal(MOTION_GROUPS.emphasis.length,10);assert.equal(MOTION_GROUPS.camera.length,10);assert.equal(MOTION_PRESETS.length,60);});
+test("all 60 motion presets return deterministic styles at multiple frames",()=>{for(const name of MOTION_NAMES){const a=getMotionStyle(name,17,{totalFrames:60,durationInFrames:18,exitFrames:14});const b=getMotionStyle(name,17,{totalFrames:60,durationInFrames:18,exitFrames:14});assert.deepEqual(a,b,name);assert.ok(Object.keys(a).length>0,name);}});
+test("entrances have distinct visual signatures",()=>{const sig=new Set(MOTION_GROUPS.entrance.map(name=>JSON.stringify(getMotionStyle(name,0,{totalFrames:60,durationInFrames:18,exitFrames:14}))));assert.ok(sig.size>=12,`only ${sig.size} distinct signatures`);});
+test("exit presets remain visible before their exit window and then animate out",()=>{for(const name of MOTION_GROUPS.exit){const hold=getMotionStyle(name,20,{totalFrames:60,durationInFrames:18,exitFrames:14});const last=getMotionStyle(name,59,{totalFrames:60,durationInFrames:18,exitFrames:14});assert.equal(hold.opacity,1,name);assert.ok(last.opacity===0||String(last.clipPath??"").includes("50%"),name);}});
+test("motion parameters are configurable",()=>{const a=getMotionStyle("fade-up",0,{totalFrames:60,durationInFrames:18,exitFrames:0,distance:50});const b=getMotionStyle("fade-up",0,{totalFrames:60,durationInFrames:18,exitFrames:0,distance:150});assert.notEqual(a.transform,b.transform);});

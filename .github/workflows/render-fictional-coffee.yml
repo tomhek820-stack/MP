@@ -1,0 +1,71 @@
+name: MP — Fictional Coffee
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Remotion dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install FFmpeg verification tools
+        run: sudo apt-get install -y ffmpeg
+      - name: Prepare browser
+        run: npx remotion browser ensure
+      - name: Validate TypeScript and tests
+        run: npm run typecheck && npm test
+      - name: Render fictional coffee only
+        run: |
+          mkdir -p out
+          npx remotion render src/index.tsx MPFictionalCoffee out/fictional-coffee-remotion.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+      - name: Generate original coffee sound design
+        run: python3 scripts/generate_fictional_coffee_sfx.py
+      - name: Mix synchronized sound effects
+        run: |
+          ffmpeg -y -i out/fictional-coffee-remotion.mp4 -i out/fictional-coffee-sfx.wav -map 0:v:0 -map 1:a:0 -vf format=yuv420p -c:v libx264 -crf 18 -preset veryfast -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -t 15 -af loudnorm=I=-16:TP=-1.5:LRA=11 -movflags +faststart out/fictional-coffee.mp4
+      - name: Semantic motion and final audio loudness QA
+        run: |
+          python3 qa/production_motion_qa.py --self-test
+          python3 qa/production_motion_qa.py --coffee-source src/FictionalCoffeeVideo.tsx --video out/fictional-coffee.mp4
+      - name: Verify vertical 15-second delivery
+        run: |
+          ffprobe -v error -count_frames -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_read_frames,sample_rate -show_entries format=duration -of json out/fictional-coffee.mp4 > out/fictional-coffee-ffprobe.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open("out/fictional-coffee-ffprobe.json"))
+          v=next(s for s in d["streams"] if s.get("codec_name")=="h264")
+          a=next(s for s in d["streams"] if s.get("codec_name")=="aac")
+          duration=float(d["format"]["duration"])
+          assert (v["width"],v["height"],v["r_frame_rate"],v["pix_fmt"])==(1080,1920,"30/1","yuv420p"),v
+          assert int(v["nb_read_frames"])==450,v
+          assert 14.95<=duration<=15.1,duration
+          assert int(a.get("sample_rate","0"))==48000,a
+          print("VERTICAL_15S_AUDIO_QC_PASS",duration,v,a)
+          PY
+      - name: Extract and review one frame per second
+        run: |
+          mkdir -p out/storyboard/frames
+          ffmpeg -y -i out/fictional-coffee.mp4 -vf "fps=1" out/storyboard/frames/second-%02d.png
+          test "$(find out/storyboard/frames -maxdepth 1 -name 'second-*.png' | wc -l)" -eq 15
+          ffmpeg -y -framerate 1 -i out/storyboard/frames/second-%02d.png -vf "scale=216:384,tile=5x3:padding=16:margin=16:color=0x202020" -frames:v 1 out/fictional-coffee-storyboard.jpg
+          test -s out/fictional-coffee-storyboard.jpg
+      - name: Upload video and storyboard together
+        uses: actions/upload-artifact@v4
+        with:
+          name: mp-fictional-coffee-15s
+          path: |
+            out/fictional-coffee-remotion.mp4
+            out/fictional-coffee-sfx.wav
+            out/fictional-coffee.mp4
+            out/fictional-coffee-ffprobe.json
+            out/fictional-coffee-storyboard.jpg
+            out/storyboard/frames/
+            videos/fictional-coffee/brief.json
+            videos/fictional-coffee/storyboard.md
+          retention-days: 14

@@ -1,0 +1,8 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {getVisualTreatment,visualIntentFromKeywords,progressAtFrame,quadraticPoint,normalizedBarHeight} from "../src/kit/visual-language";
+test("visual grammar maps each information type to a distinct composition",()=>{const kinds=["process","data-flow","comparison","metrics","device","story"] as const;assert.equal(new Set(kinds.map(k=>getVisualTreatment(k).composition)).size,kinds.length);assert.equal(getVisualTreatment("data-flow").motion,"follow-path");assert.equal(getVisualTreatment("comparison").composition,"split");});
+test("deterministic keyword routing classifies common Arabic and English production briefs",()=>{assert.equal(visualIntentFromKeywords("كيف تعمل شبكة البيانات؟"),"data-flow");assert.equal(visualIntentFromKeywords("مقارنة قبل وبعد"),"comparison");assert.equal(visualIntentFromKeywords("مراحل العملية"),"process");assert.equal(visualIntentFromKeywords("إحصائيات الأداء"),"metrics");assert.equal(visualIntentFromKeywords("هاتف ومعالج"),"device");assert.equal(visualIntentFromKeywords("قصة تقنية"),"story");});
+test("frame progress is bounded and deterministic",()=>{assert.equal(progressAtFrame(0,90),0);assert.equal(progressAtFrame(24,90),1);assert.equal(progressAtFrame(200,90),1);assert.equal(progressAtFrame(10,90,20,10),0);});
+test("quadratic path starts and ends at requested nodes",()=>{assert.deepEqual(quadraticPoint(0,[0,0],[5,10],[10,0]),[0,0]);assert.deepEqual(quadraticPoint(1,[0,0],[5,10],[10,0]),[10,0]);});
+test("metric normalization clamps values and handles invalid domains",()=>{assert.equal(normalizedBarHeight(50,100),.5);assert.equal(normalizedBarHeight(150,100),1);assert.equal(normalizedBarHeight(-5,100),0);assert.equal(normalizedBarHeight(5,0),0);});

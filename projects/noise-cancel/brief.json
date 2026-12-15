@@ -1,0 +1,18 @@
+{
+  "title": "كيف تلغي السماعات الضوضاء؟",
+  "slug": "active-noise-cancellation-reference-cut",
+  "format": {"width":1080,"height":1920,"fps":30,"durationSeconds":40,"durationInFrames":1200,"voiceover":false,"audio":"original_sfx_only","targetIntegratedLoudnessLUFS":-16},
+  "reference": "reference/noise-sample-scene.html",
+  "referenceReadCompletely": true,
+  "message": "تلتقط الميكروفونات الضوضاء، ويولد المعالج موجة معاكسة تقلل المحصلة الصوتية قرب الأذن. يعمل الإلغاء بصورة أفضل مع الضوضاء المنخفضة المستمرة، وتساعد الوسادات المحكمة على العزل، لكنه لا يحقق صمتاً مطلقاً.",
+  "reusableComponents": ["Title","Caption","Card","Wave","Focus","Headphones"],
+  "typography": {"family":"Cairo","license":"SIL Open Font License 1.1","asset":"projects/three-ai-tools/assets/Cairo.ttf.base64","safeTextArea":{"left":80,"right":180,"captionTop":1350,"captionHeight":190}},
+  "artDirection": {
+    "first12Seconds": "Port the reference's navy radial background, floating particles, top progress and channel capsule, metallic illustrated headset, moving environmental waves, three source cards, microphone focus brackets and ripple rings, signal path, stacked original/inverted wave cards, and reduced green resultant. Preserve the reference's 0-4, 4-8, and 8-12 second beat timing.",
+    "remaining28Seconds": "Seven distinct four-second visual beats: frequency response contrast; adaptive monitoring and phase updates; passive ear-pad isolation; local cancellation zone; seal/fit leakage; limitations for abrupt speech and impacts; branded resolution. Avoid repeating the old static PNG-led scene layouts.",
+    "safeArea": "Keep all readable copy inside x=80..900 and captions at y=1350..1540; no text against the bottom or right edge.",
+    "sound": "Locally synthesized synchronized effects only. No narration and no music. FFmpeg loudnorm target -16 LUFS, true peak -1.5 dBTP."
+  },
+  "technicalHonesty": ["The headset is a custom vector illustration inspired by the reference design, not a photograph or a verified teardown of a commercial model.","The microphone marker is illustrative; actual mic placement varies by headset model.","ANC reduces sound pressure locally near the ear; it does not mute the room.","ANC is generally more effective on steady low-frequency noise than abrupt transients."],
+  "status": "render_requested"
+}

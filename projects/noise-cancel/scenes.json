@@ -1,0 +1,97 @@
+{
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "durationInFrames": 1200,
+  "durationSeconds": 40,
+  "reference": "reference/noise-sample-scene.html",
+  "timeline": [
+    {
+      "id": "reference-hook",
+      "start": 0,
+      "duration": 4,
+      "mustUnderstand": "Environmental noise surrounds the headset",
+      "motion": "Large orange waves, moving headset, source cards and brief impact"
+    },
+    {
+      "id": "reference-microphone",
+      "start": 4,
+      "duration": 4,
+      "mustUnderstand": "The microphone detects the surrounding sound",
+      "motion": "Camera push, focus brackets, expanding pickup rings, dashed signal path and waveform card"
+    },
+    {
+      "id": "reference-phase",
+      "start": 8,
+      "duration": 4,
+      "mustUnderstand": "An opposite-phase signal reduces the resultant",
+      "motion": "Stacked orange and cyan wave cards converge into a green reduced resultant"
+    },
+    {
+      "id": "frequency-response",
+      "start": 12,
+      "duration": 4,
+      "mustUnderstand": "Steady low frequencies are easier to cancel than abrupt high-frequency transients",
+      "motion": "Two separate animated waveform panels with distinct frequencies"
+    },
+    {
+      "id": "adaptive-control",
+      "start": 16,
+      "duration": 4,
+      "mustUnderstand": "The system continuously monitors and updates its signal",
+      "motion": "Animated monitoring path, pulse rings and a changing inverse waveform"
+    },
+    {
+      "id": "passive-isolation",
+      "start": 20,
+      "duration": 4,
+      "mustUnderstand": "Ear pads provide passive isolation in addition to ANC",
+      "motion": "Layered cushion cross-section and incoming sound attenuation"
+    },
+    {
+      "id": "local-cancellation",
+      "start": 24,
+      "duration": 4,
+      "mustUnderstand": "Cancellation is localized around the listener's ear",
+      "motion": "Headset-centered expanding field and localized listening-zone marker"
+    },
+    {
+      "id": "fit-and-leakage",
+      "start": 28,
+      "duration": 4,
+      "mustUnderstand": "A poor seal lets sound leak and weakens perceived performance",
+      "motion": "Layered ear-pad cross-section, leak paths close as the seal improves"
+    },
+    {
+      "id": "limits-and-ending",
+      "start": 32,
+      "duration": 8,
+      "mustUnderstand": "ANC is not perfect; close with an accurate promise and channel identity",
+      "motion": "Contrast steady rumble with abrupt transients, then a restrained branded resolution",
+      "assets": [
+        "assets/brands/channel-identity"
+      ],
+      "brandMotion": {
+        "type": "reveal",
+        "durationFrames": 0
+      }
+    }
+  ],
+  "audio": {
+    "voiceover": false,
+    "music": false,
+    "sfx": "original locally synthesized effects, synced to scene events",
+    "targetIntegratedLoudnessLUFS": -16,
+    "truePeakTargetDBTP": -1.5
+  },
+  "qa": {
+    "frameSamples": 80,
+    "sampleRateFPS": 2,
+    "expectedVideoFrames": 1200,
+    "expectedAudioDurationSeconds": 40,
+    "expectedIntegratedLoudnessRangeLUFS": [
+      -17.2,
+      -14.8
+    ]
+  }
+}

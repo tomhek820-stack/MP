@@ -1,0 +1,51 @@
+name: MP Motion Showcase — 60 Motions
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  motion-showcase:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Prepare Remotion browser
+        run: npx remotion browser ensure
+      - name: Fast validation
+        run: npm run typecheck && npm test
+      - name: Render the selected 60-motion showcase only
+        run: npx remotion render src/index.tsx MPMotionAll60 out/motion-showcase.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+      - name: Normalize showcase MP4
+        run: |
+          ffmpeg -y -i out/motion-showcase.mp4 -vf format=yuv420p -an -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -color_range tv -movflags +faststart out/motion-showcase-normalized.mp4
+          mv out/motion-showcase-normalized.mp4 out/motion-showcase.mp4
+      - name: Verify selected showcase render
+        run: |
+          test -s out/motion-showcase.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt -show_entries format=duration -of json out/motion-showcase.mp4 > out/motion-showcase-ffprobe.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open("out/motion-showcase-ffprobe.json",encoding="utf-8"))
+          s=d["streams"][0]
+          assert (s["codec_name"],s["width"],s["height"],s["r_frame_rate"],s["pix_fmt"])==("h264",1920,1080,"30/1","yuv420p"),s
+          assert float(d["format"]["duration"]) >= 119.9,d
+          print("MOTION_SHOWCASE_60_QC_PASS",s,d["format"]["duration"])
+          PY
+      - name: Text layout QA
+        run: npm run qa:layout
+      - name: Upload one showcase artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mp-motion-showcase
+          path: |
+            out/motion-showcase.mp4
+            out/motion-showcase-ffprobe.json
+          if-no-files-found: error
+          retention-days: 14

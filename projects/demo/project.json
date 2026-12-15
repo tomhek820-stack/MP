@@ -1,0 +1,24 @@
+{
+  "title": "MP Engine Smoke Test",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "opening",
+      "durationSeconds": 3,
+      "title": "IDEA TO MOTION",
+      "subtitle": "A production pipeline built for real video",
+      "preset": "title",
+      "accent": "#00D9FF"
+    },
+    {
+      "id": "finish",
+      "durationSeconds": 3,
+      "title": "MP AI MOTION",
+      "subtitle": "2D • 3D • SOUND • DELIVERY",
+      "preset": "reveal",
+      "accent": "#7C5CFF"
+    }
+  ]
+}

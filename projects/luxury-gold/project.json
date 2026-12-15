@@ -1,0 +1,126 @@
+{
+  "slug": "luxury-gold",
+  "title": "AUREL — The Art of Presence",
+  "creativeBrief": "A 45-second cinematic luxury fragrance launch film. A black and gold visual language, sculptural gold bottle, precision macro details, kinetic typography, particles, dramatic lighting and a restrained premium reveal.",
+  "language": "en",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "opening",
+      "durationSeconds": 6,
+      "title": "AUREL",
+      "subtitle": "THE ART OF PRESENCE",
+      "preset": "luxury-title",
+      "engine": "2d",
+      "accent": "#C9A45C",
+      "action": "A quiet signature enters from darkness",
+      "camera": {
+        "move": "push-in",
+        "intensity": 0.6
+      },
+      "transition": {
+        "type": "gold-wipe",
+        "durationFrames": 18
+      }
+    },
+    {
+      "id": "bottle-reveal",
+      "durationSeconds": 8,
+      "title": "SCULPTED IN GOLD",
+      "subtitle": "A new expression of presence",
+      "preset": "product-reveal",
+      "engine": "threejs",
+      "accent": "#D6AE68",
+      "action": "A gold vessel rotates slowly as light traces its silhouette",
+      "camera": {
+        "move": "orbit",
+        "intensity": 0.9
+      },
+      "transition": {
+        "type": "dissolve",
+        "durationFrames": 20
+      }
+    },
+    {
+      "id": "kinetic-statement",
+      "durationSeconds": 7,
+      "title": "BEYOND THE ORDINARY",
+      "subtitle": "Presence is never accidental",
+      "preset": "kinetic-type",
+      "engine": "2d",
+      "accent": "#D5B477",
+      "action": "Typography builds in three measured beats with a fine gold rule",
+      "camera": {
+        "move": "pan-left",
+        "intensity": 0.35
+      },
+      "transition": {
+        "type": "gold-wipe",
+        "durationFrames": 16
+      }
+    },
+    {
+      "id": "gold-orbit",
+      "durationSeconds": 8,
+      "title": "FORM. LIGHT. BALANCE.",
+      "subtitle": "Designed to be remembered",
+      "preset": "feature-orbit",
+      "engine": "threejs",
+      "accent": "#E0BD7A",
+      "action": "The hero bottle floats through a slow orbit with a halo and suspended gold particles",
+      "camera": {
+        "move": "orbit",
+        "intensity": 1
+      },
+      "transition": {
+        "type": "dissolve",
+        "durationFrames": 20
+      }
+    },
+    {
+      "id": "material-story",
+      "durationSeconds": 8,
+      "title": "EVERY DETAIL, CONSIDERED",
+      "subtitle": "A tactile study in contrast",
+      "preset": "material-closeup",
+      "engine": "2d",
+      "accent": "#C9A45C",
+      "action": "Layered rings, highlights and editorial type explain the material language",
+      "camera": {
+        "move": "push-in",
+        "intensity": 0.45
+      },
+      "transition": {
+        "type": "gold-wipe",
+        "durationFrames": 18
+      }
+    },
+    {
+      "id": "final-hero",
+      "durationSeconds": 8,
+      "title": "AUREL",
+      "subtitle": "LEAVE A LASTING IMPRESSION",
+      "preset": "hero-endcard",
+      "engine": "threejs",
+      "accent": "#E4C17B",
+      "action": "The bottle settles in a centered hero pose while a final gold glint crosses the frame",
+      "camera": {
+        "move": "push-in",
+        "intensity": 0.55
+      },
+      "transition": {
+        "type": "dissolve",
+        "durationFrames": 20
+      },
+      "assets": [
+        "assets/brands/aurel-wordmark"
+      ],
+      "brandMotion": {
+        "type": "reveal",
+        "durationFrames": 24
+      }
+    }
+  ]
+}

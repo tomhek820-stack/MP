@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";
+const source=readFileSync("src/BlueSkyVideo.tsx","utf8");const brief=JSON.parse(readFileSync("videos/blue-sky/brief.json","utf8"));
+test("five shots form a continuous visual narrative",()=>{for(const id of ["Sun","Atmosphere","Scatter","Eye","HumanSky"])assert.ok(source.includes(`<${id}/>`));assert.equal(brief.scenes.length,5);assert.ok(brief.scenes.every((s:any)=>s.duration===3));});
+test("Arabic typography and no English headings",()=>{assert.match(source,/fontSize:82/);assert.match(source,/size=\{46\}/);assert.doesNotMatch(source,/SUNLIGHT|LIGHT THROUGH AIR|SPECTRUM/);});
+test("audio generation and QA rejection checks exist",()=>{assert.ok(readFileSync("scripts/generate_blue_sky_sfx.py","utf8").includes("blue-sky-sfx.wav"));const qa=readFileSync("qa/blue_sky_qa.py","utf8");for(const x of ["audio is silent","title font too small","body font too small","unintended freeze exceeds 2s","EXPECTED_REJECTION"])assert.ok(qa.includes(x));});

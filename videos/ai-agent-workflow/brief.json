@@ -1,0 +1,190 @@
+{
+  "slug": "ai-agent-workflow",
+  "title": "كيف تتعاون نماذج الذكاء الاصطناعي وأدوات المطورين؟",
+  "creativeBrief": "ريلز عربي عمودي 30 ثانية يشرح كيف تتوزع مهمة بناء مشروع برمجي بين نماذج مساعدة وأدوات إدارة الكود والاختبارات، مع تأكيد المراجعة البشرية.",
+  "language": "ar",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "opening",
+      "durationSeconds": 6,
+      "duration": 6,
+      "startFrame": 0,
+      "endFrame": 180,
+      "visualMetaphor": "فكرة مكتوبة على أوراق تتحول إلى مهمة منظمة.",
+      "visualStyle": "استوديو تحريري فاتح، ورق ملموس، ضوء صباحي ناعم، ظلال طويلة، ألوان عاجية ونحاسية.",
+      "cameraMotivation": "دولي مقترب يركز على الورقة ثم نقطة الفكرة.",
+      "transitionOut": "اندفاع ضوئي يتحول إلى مسار بيانات يقود إلى الشعارات.",
+      "narrationSegment": "تتحول الفكرة إلى مهمة واضحة، ثم تتوزع الأدوار بين أدوات متخصصة.",
+      "assets": [
+        "public/assets/fonts/Cairo.ttf"
+      ],
+      "qaExpectations": [
+        "المشهد فاتح بوضوح وليس خلفية داكنة.",
+        "الورقة والرمز المضيء ظاهران مع عمق وظلال.",
+        "العنوان والنص داخل مناطق الأمان ولا يوجد ثبات يتجاوز ثانيتين."
+      ],
+      "title": "من فكرة إلى مشروع",
+      "subtitle": "من فكرة إلى مشروع",
+      "preset": "product-reveal",
+      "engine": "2d",
+      "accent": "#D88C36",
+      "action": "تتجمع أوراق المتطلبات وتضيء علامة الفكرة مع تقريب الكاميرا.",
+      "camera": {
+        "move": "push-in",
+        "intensity": 0.65
+      },
+      "transition": {
+        "type": "dissolve",
+        "durationFrames": 18
+      }
+    },
+    {
+      "id": "brand-handoff",
+      "durationSeconds": 6,
+      "duration": 6,
+      "startFrame": 180,
+      "endFrame": 360,
+      "visualMetaphor": "أربع محطات أصلية تتبادل حزمة العمل؛ لكل شعار دور وظيفي ومدخل ومخرج.",
+      "visualStyle": "استوديو فاتح بإضاءة باردة، شعارات محلية بنسبها الرسمية، وخطوط بيانات مضيئة.",
+      "cameraMotivation": "تتبع أفقي لمسار الحزمة ثم تقريب عند تفعيل كل أداة.",
+      "transitionOut": "تنسحب الشعارات نحو العدسة عبر BrandExit ويتحول المسار إلى مخطط معماري.",
+      "narrationSegment": "OpenAI يخطط، Claude يكتب الكود، Gemini يفهم الملفات، وGitHub يحفظ التغييرات ويفحصها.",
+      "assets": [
+        "public/assets/brands/openai.svg",
+        "public/assets/brands/claude.svg",
+        "projects/three-ai-tools/assets/gemini.svg",
+        "public/assets/brands/github.svg",
+        "public/assets/brands/manifest.json"
+      ],
+      "qaExpectations": [
+        "تستخدم الشعارات الأربعة أصول manifest المحلية ولا تتغير نسبها.",
+        "BrandReveal وBrandDrawOn وBrandConnection وBrandExit مستخدمة فعلياً.",
+        "كل شعار متزامن مع شارة الدور الوظيفي وتدفق بيانات واضح."
+      ],
+      "title": "تسليم بين الأدوات",
+      "subtitle": "تسليم بين الأدوات",
+      "preset": "feature-orbit",
+      "engine": "2d",
+      "accent": "#267BC4",
+      "action": "تظهر الشعارات الأصلية وتتصل بمسار متحرك ثم تخرج بحركة كاميرا.",
+      "camera": {
+        "move": "pan-left",
+        "intensity": 0.55
+      },
+      "transition": {
+        "type": "dissolve",
+        "durationFrames": 18
+      },
+      "brandMotion": {
+        "type": "connection",
+        "delayFrames": 0,
+        "durationFrames": 24
+      }
+    },
+    {
+      "id": "workflow-map",
+      "durationSeconds": 6,
+      "duration": 6,
+      "startFrame": 360,
+      "endFrame": 540,
+      "visualMetaphor": "ثلاث محطات متصلة: المتطلبات، توليد الكود، الفحص الآلي؛ رجوع المسار يوضح حلقة الإصلاح.",
+      "visualStyle": "مخطط معماري على فضاء تقني أزرق عميق، عقد كبيرة وخطوط متقطعة ومؤشرات تقدم.",
+      "cameraMotivation": "نزول عمودي مع كل محطة ثم توقف عند عقدة الاختبار.",
+      "transitionOut": "تتحول عقدة النجاح إلى شاشة جهاز عبر انتقال match-cut.",
+      "narrationSegment": "المهمة تمر من المتطلبات إلى الكود، ثم إلى الاختبارات الآلية. وإذا ظهر خطأ، تعود للإصلاح.",
+      "assets": [],
+      "qaExpectations": [
+        "تظهر ثلاث مراحل بترتيب صحيح وروابط اتجاهية.",
+        "تظهر حلقة رجوع للإصلاح دون التباس اتجاه السهم.",
+        "العناوين مقروءة والمخطط متحرك وليس شريحة ثابتة."
+      ],
+      "title": "خط سير قابل للتكرار",
+      "subtitle": "خط سير قابل للتكرار",
+      "preset": "kinetic-type",
+      "engine": "2d",
+      "accent": "#83C8E8",
+      "action": "تدخل عقد المخطط بالتتابع وتتحرك إشارة على الخطوط مع إظهار مسار العودة.",
+      "camera": {
+        "move": "pan-right",
+        "intensity": 0.45
+      },
+      "transition": {
+        "type": "cut",
+        "durationFrames": 12
+      }
+    },
+    {
+      "id": "device-result",
+      "durationSeconds": 6,
+      "duration": 6,
+      "startFrame": 540,
+      "endFrame": 720,
+      "visualMetaphor": "حاسوب محمول مجسم يعرض ملفات مشروع ونتائج اختبارات؛ الشاشة والقاعدة تشرح أن النتيجة منتج قابل للتشغيل.",
+      "visualStyle": "جهاز بمواد معدنية وزجاجية، انعكاس ناعم، مصدر ضوء علوي وظل تماس، وواجهة طرفية توضيحية.",
+      "cameraMotivation": "دولي منخفض مائل يكشف سماكة الجهاز ثم يقترب من الشاشة.",
+      "transitionOut": "تكبر علامة النجاح لتملأ الكادر ثم تنفتح إلى بطاقة ختامية داكنة.",
+      "narrationSegment": "هنا نرى مشروعاً منظماً: ملفات واضحة، اختبارات ناجحة، ونتيجة يمكن تشغيلها ومراجعتها.",
+      "assets": [
+        "public/assets/fonts/Cairo.ttf"
+      ],
+      "qaExpectations": [
+        "الجهاز له شاشة وقاعدة ومفصلات وظلال تماس ونسب معقولة.",
+        "الواجهة موسومة كتمثيل توضيحي ولا تنسب لتطبيق حقيقي.",
+        "حالة النجاح تظهر بعد ملفات المشروع ونتائج الاختبارات."
+      ],
+      "title": "منتج قابل للتشغيل",
+      "subtitle": "منتج قابل للتشغيل",
+      "preset": "material-closeup",
+      "engine": "2d",
+      "accent": "#6FD0A4",
+      "action": "يظهر الحاسوب بزاوية منظور وتدخل صفوف الملفات ثم تتحول إلى مؤشرات نجاح.",
+      "camera": {
+        "move": "orbit",
+        "intensity": 0.35
+      },
+      "transition": {
+        "type": "dissolve",
+        "durationFrames": 18
+      }
+    },
+    {
+      "id": "closing",
+      "durationSeconds": 6,
+      "duration": 6,
+      "startFrame": 720,
+      "endFrame": 900,
+      "visualMetaphor": "تستقر نقاط التعاون في نتيجة واحدة؛ إشارة التحقق تؤكد المراجعة البشرية.",
+      "visualStyle": "خاتمة ليلية زرقاء عميقة مع توهج أخضر هادئ ومساحة سالبة واسعة.",
+      "cameraMotivation": "انسحاب بطيء يترك الرسالة في مركز القراءة ثم تثبيت قصير.",
+      "transitionOut": "تلاشي كامل بعد تثبيت الرسالة الختامية.",
+      "narrationSegment": "النماذج تسرّع البناء… لكن لا تعتمد النتيجة قبل فحصها.",
+      "assets": [],
+      "qaExpectations": [
+        "الخاتمة تركز على التحقق لا على ادعاء استقلال الذكاء الاصطناعي.",
+        "شارة القناة واضحة والخط Cairo RTL.",
+        "لا يوجد نص أسفل منطقة الأمان."
+      ],
+      "title": "سرعة مع تحقق",
+      "subtitle": "سرعة مع تحقق",
+      "preset": "hero-endcard",
+      "engine": "2d",
+      "accent": "#80E4CA",
+      "action": "تظهر الرسالة النهائية وتستقر علامة التحقق في مركز الكادر.",
+      "camera": {
+        "move": "push-in",
+        "intensity": 0.2
+      },
+      "transition": {
+        "type": "cut",
+        "durationFrames": 0
+      }
+    }
+  ],
+  "audio": {
+    "voiceover": "out/ai-agent-workflow/voiceover.wav",
+    "soundtrack": "out/ai-agent-workflow/music.wav"
+  }
+}

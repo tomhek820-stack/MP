@@ -1,0 +1,8 @@
+{
+  "name": "three-ai-tools",
+  "title": "3 AI Tools",
+  "composition": "MPThreeAITools",
+  "source": "projects/three-ai-tools/scenes.json",
+  "entry": "src/three-ai-tools-index.tsx",
+  "renderWorkflow": ".github/workflows/render-three-ai-tools.yml"
+}

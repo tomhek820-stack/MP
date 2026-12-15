@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 2,
+  "entries": [
+    {
+      "name": "blue-sky",
+      "type": "scientific-explainer",
+      "composition": "MPBlueSky",
+      "backgroundFingerprint": "atmospheric-blue-gradient|air-particles|open-horizon",
+      "motionSequence": [
+        "prism-split",
+        "radial-scatter",
+        "crane-to-sky"
+      ],
+      "sceneSignatures": [
+        "sunlight-prism|spectral-refraction|dark-optical-lab",
+        "air-scattering|radial-wave-dispersion|layered-atmosphere",
+        "blue-sky-result|multi-origin-rays|open-daylight-horizon"
+      ]
+    },
+    {
+      "name": "fictional-coffee",
+      "type": "fictional-brand-ad",
+      "composition": "MPFictionalCoffee",
+      "backgroundFingerprint": "espresso-copper-studio|walnut|amber-window-light",
+      "motionSequence": [
+        "macro-follow-and-tumble",
+        "liquid-orbit-and-slow-pour",
+        "dolly-out-and-letterpress"
+      ],
+      "sceneSignatures": [
+        "roast-beans|falling-beans|copper-roastery",
+        "espresso-pour|liquid-ribbon|dark-stone-bar",
+        "brand-moment|product-dolly-out|amber-window-table"
+      ]
+    },
+    {
+      "name": "nfc-payment",
+      "type": "technical-payment-explainer",
+      "composition": "MPNFCPayment",
+      "backgroundFingerprint": "dark-product-studio|reflective-metal|cyan-near-field-glow",
+      "motionSequence": [
+        "tap-punch",
+        "wave-iris",
+        "card-flip",
+        "lock-shutter",
+        "data-rail",
+        "approval-bloom"
+      ],
+      "sceneSignatures": [
+        "phone-pos-product-pair|contact-gap|low-angle-studio",
+        "nfc-air-gap|concentric-field|macro-crop",
+        "pan-to-device-token|rotating-card|silver-cyan-stage",
+        "authentication-lock|dynamic-cryptogram|split-security-panels",
+        "token-authorization-rail|network-issuer|return-response",
+        "terminal-approved|radial-green-confirmation|product-close"
+      ]
+    },
+    {
+      "name": "ai-agent-workflow",
+      "type": "developer-workflow-explainer",
+      "composition": "MPAIAgentWorkflow",
+      "backgroundFingerprint": "warm-paper-editorial|blue-gray-brand-rail|navy-architecture-blueprint|silver-laptop-studio",
+      "motionSequence": [
+        "paper-dolly-and-idea-glint",
+        "four-brand-role-handoff-camera-exit",
+        "vertical-process-rail-and-repair-loop",
+        "three-quarter-laptop-rise",
+        "verification-endcard-pullback"
+      ],
+      "sceneSignatures": [
+        "paper-brief|warm-editorial-dolly|ivory-copper-studio",
+        "four-original-brand-marks|role-bound-data-rail|cool-bright-orchestration",
+        "requirements-code-tests|vertical-architecture-path|navy-blueprint",
+        "dimensional-laptop|illustrative-test-terminal|silver-device-studio",
+        "human-verification-message|green-check-emphasis|night-blue-endcard"
+      ]
+    }
+  ],
+  "similarityPolicy": {
+    "warnOnExactDuplicate": true,
+    "warnOnSharedMotionSequence": true,
+    "warnOnSharedBackgroundFingerprint": true,
+    "warnOnSharedSceneSignature": true,
+    "hardFailOnlyOnExactDuplicate": false,
+    "hardFailOnUnjustifiedOverlap": true,
+    "justificationField": "justification",
+    "minimumJustificationCharacters": 20,
+    "allowExactDuplicateOnlyWithWrittenJustification": true
+  }
+}

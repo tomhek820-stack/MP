@@ -1,0 +1,135 @@
+name: MP — 3 AI Tools (Arabic voice + distinct brand motion)
+
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+concurrency:
+  group: mp-three-ai-tools
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: engine/core
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install FFmpeg and Python audio dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pip python3-pil
+          python3 -m pip install --break-system-packages numpy soundfile edge-tts
+          ffmpeg -version | head -n 1
+      - name: Install project dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Prepare Remotion browser
+        run: npx remotion browser ensure
+      - name: Prepare pinned visual assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset_dir=projects/three-ai-tools/assets
+          selected=(gemini.svg ollama.svg audio-waveform.svg book-open-text.svg file-text.svg server.svg cloud-off.svg CAIRO-OFL.txt Cairo.ttf.base64)
+          for file in "${selected[@]}"; do test -s "$asset_dir/$file"; done
+          mkdir -p public/three-ai-tools
+          for file in gemini.svg ollama.svg audio-waveform.svg book-open-text.svg file-text.svg server.svg cloud-off.svg CAIRO-OFL.txt; do
+            cp "$asset_dir/$file" "public/three-ai-tools/$file"
+          done
+          base64 --decode "$asset_dir/Cairo.ttf.base64" > 'public/three-ai-tools/Cairo[slnt,wght].ttf'
+          test -s 'public/three-ai-tools/Cairo[slnt,wght].ttf'
+      - name: Generate scene-aligned Arabic narration
+        run: python3 scripts/generate_three_ai_tools_voice.py
+      - name: Build unified scene and SFX frame timeline
+        run: |
+          python3 projects/three-ai-tools/build_motion_timing.py
+          test -s public/voiceover.mp3
+          python3 - <<'PY'
+          import json
+          p=json.load(open("projects/three-ai-tools/motion-timing.json"))
+          assert len(p["scenes"]) == 5 and len(p["sfxEvents"]) == 5
+          assert len({x["kind"] for x in p["sfxEvents"]}) == 5
+          assert all(x["startFrame"] < x["endFrame"] for x in p["scenes"])
+          assert p["totalFrames"] == 1497, p["totalFrames"]
+          print("TIMELINE_QA_PASS", p["totalFrames"], "frames")
+          PY
+      - name: Generate five original procedural sound effects
+        run: |
+          python3 projects/three-ai-tools/generate_sfx.py
+          for name in click swipe appear typing final-hit; do test -s "public/three-ai-tools/sfx-$name.wav"; done
+          test -s public/three-ai-tools/sfx-mix.wav
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Existing project test suite
+        run: npm test
+      - name: Render branded vertical video
+        run: |
+          mkdir -p out/three-ai-tools/preview
+          npx remotion render src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/render-intermediate.mp4 --codec=h264 --crf=18
+          ffmpeg -y -i out/three-ai-tools/render-intermediate.mp4 -i public/three-ai-tools/sfx-mix.wav -i public/voiceover.mp3 -filter_complex "[1:a]volume=0.12[sfx];[2:a]volume=1.35[vo];[sfx][vo]amix=inputs=2:duration=longest:dropout_transition=0:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=8,aresample=48000,atrim=0:49.9[a]" -map 0:v:0 -map "[a]" -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -ac 1 -t 49.9 -movflags +faststart out/three-ai-tools/3-ai-tools-arabic-49s.mp4
+      - name: Verify final MP4, frames, audio and loudness
+        run: |
+          ffprobe -v error -count_frames -show_entries format=duration:stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,nb_read_frames,sample_rate,channels -of json out/three-ai-tools/3-ai-tools-arabic-49s.mp4 > out/three-ai-tools/ffprobe.json
+          ffmpeg -hide_banner -i out/three-ai-tools/3-ai-tools-arabic-49s.mp4 -filter_complex ebur128=peak=true -f null - 2> out/three-ai-tools/ebur128.txt
+          python3 - <<'PY'
+          import json,re
+          p=json.load(open("out/three-ai-tools/ffprobe.json"))
+          v=[s for s in p["streams"] if s.get("codec_type")=="video"]
+          a=[s for s in p["streams"] if s.get("codec_type")=="audio"]
+          assert len(v)==1 and len(a)==1,(v,a)
+          s=v[0]
+          assert (s["codec_name"],s["width"],s["height"],s["r_frame_rate"],s["pix_fmt"])==("h264",1080,1920,"30/1","yuv420p"),s
+          assert int(s["nb_read_frames"])==1497,s
+          assert a[0]["codec_name"]=="aac" and int(a[0]["sample_rate"])==48000,a[0]
+          duration=float(p["format"]["duration"]);assert 49.85<=duration<=50.05,duration
+          log=open("out/three-ai-tools/ebur128.txt").read()
+          vals=re.findall(r"I:\s*(-?\d+(?:\.\d+)?) LUFS",log)
+          loud=float(vals[-1]) if vals else None
+          assert loud is not None and -18<=loud<=-14,loud
+          print("FINAL_MEDIA_QA_PASS",{"duration":duration,"frames":s["nb_read_frames"],"integrated_lufs":loud})
+          PY
+      - name: Render five scene previews
+        run: |
+          python3 - <<'PY'
+          import json,subprocess
+          timing=json.load(open("projects/three-ai-tools/motion-timing.json"))
+          names=["01-opening","02-gemini-notebook","03-whisper","04-ollama","05-summary"]
+          for scene,name in zip(timing["scenes"],names):
+            frame=(scene["startFrame"]+scene["endFrame"])//2
+            subprocess.run(["npx","remotion","still","src/three-ai-tools-index.tsx","MPThreeAITools",f"out/three-ai-tools/preview/{name}.png",f"--frame={frame}","--scale=0.25"],check=True)
+          PY
+          python3 - <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          files=sorted(Path("out/three-ai-tools/preview").glob("0*.png"))
+          assert len(files)==5,[str(x) for x in files]
+          w,h,gap,label=270,480,22,44
+          canvas=Image.new("RGB",(3*w+4*gap,2*(h+label)+3*gap),(8,13,24));draw=ImageDraw.Draw(canvas)
+          for i,path in enumerate(files):
+            im=Image.open(path).convert("RGB").resize((w,h));x=gap+(i%3)*(w+gap);y=gap+(i//3)*(h+label+gap)
+            canvas.paste(im,(x,y));draw.text((x+8,y+h+10),path.stem,fill=(225,235,248))
+          canvas.save("out/three-ai-tools/preview/contact-sheet.png")
+          PY
+          npx remotion still src/three-ai-tools-index.tsx MPThreeAITools out/three-ai-tools/cover.png --frame=90 --scale=1
+          test -s out/three-ai-tools/cover.png
+      - name: Upload final video and QA artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mp-3-ai-tools-arabic-production
+          path: |
+            out/three-ai-tools/
+            public/three-ai-tools/
+            public/voiceover.mp3
+            projects/three-ai-tools/scenes.json
+            projects/three-ai-tools/motion-timing.json
+            projects/three-ai-tools/sources.md
+            projects/three-ai-tools/assets.md
+          if-no-files-found: warn
+          retention-days: 14

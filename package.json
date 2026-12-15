@@ -1,18 +1,39 @@
 {
   "name": "mp-ai-motion-production",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "description": "CLI-first AI-assisted motion production engine: Remotion, Three.js, Blender and FFmpeg",
   "scripts": {
-    "render": "remotion render src/index.ts MainVideo out/final.mp4"
+    "typecheck": "tsc --noEmit",
+    "director": "tsx src/director/cli.ts",
+    "director:history": "tsx src/director/history-cli.ts",
+    "render:2d": "remotion render src/index.tsx MPLuxuryAd out/luxury-gold-remotion.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p",
+    "normalize:video": "ffmpeg -y -i out/luxury-gold-remotion.mp4 -map 0:v:0 -map 0:a? -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -color_range tv -c:a aac -b:a 192k -movflags +faststart out/luxury-gold.mp4",
+    "render:threejs": "remotion render src/index.tsx MPThree out/threejs-preview.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p",
+    "qc:video": "tsx src/qc/validateVideo.ts",
+    "qa:layout": "tsx qa/check-layout.ts qa/showcase-layout.json",
+    "test": "tsx --test tests/*.test.ts",
+    "pretypecheck": "python3 projects/three-ai-tools/build_motion_timing.py && python3 scripts/prepare-cairo-font.py && python3 scripts/verify-brand-assets.py",
+    "qa:gps": "tsx --test tests/gps.test.ts",
+    "sfx:gps": "python3 scripts/generate_gps_sfx.py",
+    "prepare": "python3 scripts/prepare-cairo-font.py",
+    "assets:verify": "python3 scripts/prepare-cairo-font.py && python3 scripts/verify-brand-assets.py",
+    "pretest": "python3 scripts/prepare-cairo-font.py && python3 scripts/verify-brand-assets.py"
   },
   "dependencies": {
-    "@remotion/cli": "^4.0.0",
-    "remotion": "^4.0.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "@react-three/fiber": "8.17.10",
+    "@remotion/three": "4.0.300",
+    "remotion": "4.0.300",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.170.0"
   },
   "devDependencies": {
-    "@types/react": "^18.3.0",
-    "typescript": "^5.7.0"
+    "@remotion/cli": "4.0.300",
+    "@types/node": "22.10.0",
+    "@types/react": "18.3.12",
+    "@types/three": "0.170.0",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2"
   }
 }

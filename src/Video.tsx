@@ -1,94 +1,27 @@
-import React from 'react';
-import {
-  AbsoluteFill,
-  Sequence,
-  interpolate,
-  spring,
-  useCurrentFrame,
-  useVideoConfig,
-  staticFile,
-  OffthreadVideo
-} from 'remotion';
-
-type Props = {
-  title: string;
-  subtitle: string;
-  durationSeconds: number;
-};
-
-const Typography: React.FC<Props> = ({title, subtitle}) => {
-  const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-
-  const entrance = spring({
-    frame,
-    fps,
-    config: {damping: 16, stiffness: 85}
-  });
-
-  const opacity = interpolate(
-    frame,
-    [0, 20, 300, 360],
-    [0, 1, 1, 0],
-    {extrapolateRight: 'clamp', extrapolateLeft: 'clamp'}
-  );
-
-  return (
-    <AbsoluteFill
-      style={{
-        justifyContent: 'center',
-        alignItems: 'center',
-        textAlign: 'center',
-        color: 'white',
-        opacity,
-        padding: 50
-      }}
-    >
-      <div style={{
-        fontSize: 76,
-        fontWeight: 900,
-        letterSpacing: 5,
-        transform: `translateY(${120 * (1-entrance)}px) scale(${0.8+0.2*entrance})`,
-        textShadow: '0 0 30px #9365ff, 0 0 80px #5629bd'
-      }}>
-        {title}
-      </div>
-      <div style={{
-        fontSize: 27,
-        marginTop: 28,
-        letterSpacing: 8,
-        color: '#d5caff',
-        opacity: entrance
-      }}>
-        {subtitle}
-      </div>
-      <div style={{
-        width: `${Math.min(700,frame*5)}px`,
-        height: 3,
-        marginTop: 45,
-        background: '#a58aff',
-        boxShadow: '0 0 20px #865bff'
-      }}/>
-    </AbsoluteFill>
-  );
-};
-
-export const MainVideo: React.FC<Props> = (props) => {
-  const frames = Math.max(90,Math.min(900,props.durationSeconds*30));
-
-  return (
-    <AbsoluteFill style={{backgroundColor:'#080816'}}>
-      <Sequence from={0} durationInFrames={frames}>
-        <OffthreadVideo
-          src={staticFile('scene3d.mp4')}
-          muted
-          loop
-          style={{width:'100%',height:'100%',objectFit:'cover'}}
-        />
-      </Sequence>
-      <Sequence from={0} durationInFrames={frames}>
-        <Typography {...props}/>
-      </Sequence>
-    </AbsoluteFill>
-  );
+import React from "react";
+import {AbsoluteFill,Audio,Sequence,staticFile,useVideoConfig,interpolate} from "remotion";
+import projectData from "../projects/luxury-gold/project.json";
+import {validateProject} from "./director/schema";
+import {buildTimeline} from "./director/timeline";
+import {FilmGrain} from "./effects/FilmGrain";
+import {CinematicWipe} from "./effects/Transitions";
+import {Scene01} from "../projects/luxury-gold/scenes/scene_01";
+import {Scene02} from "../projects/luxury-gold/scenes/scene_02";
+import {Scene03} from "../projects/luxury-gold/scenes/scene_03";
+import {Scene04} from "../projects/luxury-gold/scenes/scene_04";
+import {Scene05} from "../projects/luxury-gold/scenes/scene_05";
+import {Scene06} from "../projects/luxury-gold/scenes/scene_06";
+const project=validateProject(projectData);
+const components=[Scene01,Scene02,Scene03,Scene04,Scene05,Scene06];
+export const LuxuryGoldVideo:React.FC=()=>{
+ const {fps}=useVideoConfig(),timeline=buildTimeline(project),tracks=project.audio;
+ const total=project.scenes.reduce((n,s)=>n+Math.round(s.durationSeconds*fps),0);
+ const fade=(frame:number)=>Math.max(0,Math.min(1,frame/24,(total-frame)/36));
+ return <AbsoluteFill style={{backgroundColor:"#050505"}}>
+  {timeline.map(shot=>{const Component=components[shot.index];return <Sequence key={shot.id} from={shot.from} durationInFrames={shot.durationInFrames}><CinematicWipe durationInFrames={shot.durationInFrames} transitionFrames={shot.scene.transition.durationFrames} type={shot.scene.transition.type}><Component/></CinematicWipe></Sequence>;})}
+  {tracks?.voiceover?<Audio src={staticFile(tracks.voiceover)} volume={fade}/>:null}
+  {tracks?.soundtrack?<Audio src={staticFile(tracks.soundtrack)} volume={f=>fade(f)*0.22} loop/>:null}
+  {tracks?.soundEffects?.map((cue,i)=><Sequence key={cue.src+"-"+i} from={cue.startFrame} durationInFrames={cue.durationFrames}><Audio src={staticFile(cue.src)} volume={f=>cue.volume*Math.max(0,Math.min(1,f/Math.max(1,Math.min(4,Math.floor(cue.durationFrames/3))),(cue.durationFrames-f)/Math.max(1,Math.min(4,Math.floor(cue.durationFrames/3)))))} /></Sequence>)}
+  <FilmGrain opacity={0.035} seed={31}/>
+ </AbsoluteFill>;
 };

@@ -1,0 +1,8 @@
+{
+  "name": "luxury-gold",
+  "title": "Luxury Gold",
+  "composition": "MPLuxuryAd",
+  "source": "projects/luxury-gold/project.json",
+  "entry": "src/index.tsx",
+  "renderWorkflow": ".github/workflows/luxury-gold-render.yml"
+}

@@ -1,0 +1,11 @@
+import fs from "node:fs";
+import test from "node:test";
+import assert from "node:assert/strict";
+import {checkLayout} from "../qa/layout";
+const p=JSON.parse(fs.readFileSync("projects/gps-location/project.json","utf8"));
+test("GPS film is exactly 1080x1920, 30fps and 30 seconds",()=>{assert.equal(p.width,1080);assert.equal(p.height,1920);assert.equal(p.fps,30);assert.equal(p.durationInFrames,900);assert.equal(p.scenes.at(-1).endFrame,900);});
+test("GPS scene timing has no gaps or overlaps",()=>{for(let i=0;i<p.scenes.length;i++){assert.ok(p.scenes[i].endFrame>p.scenes[i].startFrame);if(i)assert.equal(p.scenes[i-1].endFrame,p.scenes[i].startFrame);}});
+test("GPS explanation includes four-satellite simplification and receive-only correction",()=>{const text=p.scenes.map((s:any)=>s.text).join(" ");assert.match(text,/أربعة أقمار/);assert.match(text,/تبسيط/);assert.match(text,/ولا يرسل إلى الأقمار/);});
+test("GPS film uses at least twelve distinct motion presets",()=>{const used=[...new Set(p.scenes.flatMap((s:any)=>s.motions))];assert.ok(used.length>=12,used.join(","));});
+test("GPS film is sound-effects only",()=>{assert.equal(p.audio,"original-generated-sound-effects-only");assert.equal(p.qa.allowNarration,false);assert.equal(p.qa.allowMusic,false);});
+test("GPS on-screen title blocks fit and remain readable",()=>{const d=JSON.parse(fs.readFileSync("qa/gps-layout.json","utf8"));assert.deepEqual(checkLayout(d),[]);});

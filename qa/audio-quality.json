@@ -1,0 +1,22 @@
+{
+  "voice_integrated_lufs": {
+    "min": -19,
+    "max": -14
+  },
+  "mix_integrated_lufs": {
+    "min": -18,
+    "max": -14
+  },
+  "true_peak_dbtp_max": -1,
+  "voice_lra_max": 12,
+  "mix_lra_max": 10,
+  "silence_db": -48,
+  "minimum_non_silent_voice_ratio": 0.2,
+  "sidechain": {
+    "threshold": 0.035,
+    "ratio": 5,
+    "attack_ms": 18,
+    "release_ms": 320,
+    "music_gain": 0.22
+  }
+}

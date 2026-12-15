@@ -1,0 +1,117 @@
+name: MP — Passkeys Production Cut
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mp-passkeys-production
+  cancel-in-progress: false
+jobs:
+  render-and-verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: engine/core
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install FFmpeg and Python audio tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pip python3-pil
+          python3 -m pip install --break-system-packages edge-tts
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Prepare Remotion browser and Cairo font
+        run: |
+          npx remotion browser ensure
+          mkdir -p public/fonts out
+          base64 -d projects/three-ai-tools/assets/Cairo.ttf.base64 > public/fonts/Cairo.ttf
+          test -s public/fonts/Cairo.ttf
+      - name: TypeScript and unit tests
+        run: npm run typecheck && npm test
+      - name: Render 30-second vertical picture
+        run: npx remotion render src/index.tsx MPPasskeysExplainer out/passkeys-picture.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p
+      - name: Generate Arabic narration without external API keys
+        run: |
+          python3 -m edge_tts --voice ar-SA-HamedNeural --rate=+20% --pitch=-2Hz --text "كلمة المرور قد تُسرق في صفحة مزيفة. مفاتيح المرور تنشئ مفتاحين: خاصاً يبقى على جهازك، وعاماً تحفظه الخدمة. عند الدخول، يرسل الخادم تحدياً جديداً. تؤكد هويتك ببصمتك أو رمز جهازك، فيوقّع جهازك التحدي. تتحقق الخدمة بالمفتاح العام، دون إرسال كلمة المرور. ويرتبط التحقق بالموقع الحقيقي، لذلك يصعب على صفحة تصيّد سرقة مفتاحك." --write-media out/passkeys-narration.mp3
+          test -s out/passkeys-narration.mp3
+          VOICE_DURATION=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 out/passkeys-narration.mp3)
+          export VOICE_DURATION
+          python3 - <<'PY'
+          import os
+          d=float(os.environ["VOICE_DURATION"])
+          assert 20 <= d <= 36.5, f"Narration duration outside 20–36.5s: {d}"
+          print(f"PASS: narration duration {d:.2f}s; will fit without truncation")
+          PY
+          TEMPO=$(python3 -c 'import os; d=float(os.environ["VOICE_DURATION"]); print(f"{max(1.0,min(1.25,d/29.2)):.3f}")')
+          echo "VOICE_TEMPO=$TEMPO" >> "$GITHUB_ENV"
+      - name: Generate original synchronized sound effects
+        run: python3 scripts/generate_passkeys_sfx.py
+      - name: Mix narration and restrained effects
+        run: |
+          ffmpeg -y -i out/passkeys-picture.mp4 -i out/passkeys-narration.mp3 -i out/passkeys-sfx.wav \
+            -filter_complex "[1:a]aresample=48000,atempo=${VOICE_TEMPO},volume=1.0[n];[2:a]aresample=48000,volume=0.16[s];[n][s]amix=inputs=2:duration=longest:dropout_transition=0,loudnorm=I=-16:TP=-1.5:LRA=8[a]" \
+            -map 0:v:0 -map "[a]" -vf "scale=in_range=full:out_range=tv,format=yuv420p" \
+            -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -color_range tv \
+            -c:a aac -b:a 192k -ar 48000 -ac 2 -t 30 -movflags +faststart out/passkeys-production.mp4
+      - name: Verify streams, duration, loudness and frame count
+        run: |
+          set -euo pipefail
+          ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,width,height,r_frame_rate,pix_fmt,nb_read_frames,sample_rate,channels -show_entries format=duration -of json out/passkeys-production.mp4 > out/passkeys-ffprobe.json
+          ffmpeg -hide_banner -i out/passkeys-production.mp4 -filter_complex ebur128=peak=true -f null - 2> out/passkeys-loudness.txt
+          python3 - <<'PY'
+          import json,re
+          d=json.load(open("out/passkeys-ffprobe.json"))
+          v=next(s for s in d["streams"] if s.get("codec_type")=="video")
+          a=next(s for s in d["streams"] if s.get("codec_type")=="audio")
+          duration=float(d["format"]["duration"])
+          log=open("out/passkeys-loudness.txt").read()
+          vals=re.findall(r"I:\s*(-?\d+(?:\.\d+)?) LUFS",log)
+          integrated=float(vals[-1]) if vals else None
+          assert (v["codec_name"],v["width"],v["height"],v["r_frame_rate"],v["pix_fmt"]) == ("h264",1080,1920,"30/1","yuv420p"),v
+          assert int(v["nb_read_frames"]) == 900,v
+          assert a["codec_name"] == "aac" and int(a["sample_rate"]) == 48000,a
+          assert 29.95 <= duration <= 30.05,duration
+          assert integrated is not None and -17.5 <= integrated <= -14.5,integrated
+          print({"duration":duration,"frames":v["nb_read_frames"],"audio":a,"integrated_lufs":integrated})
+          PY
+      - name: Extract 60 review frames and create contact sheet
+        run: |
+          mkdir -p out/frames
+          ffmpeg -y -i out/passkeys-production.mp4 -vf "fps=2,scale=216:384" -q:v 2 out/frames/frame-%02d.jpg
+          test "$(find out/frames -name 'frame-*.jpg' | wc -l)" -eq 60
+          ffmpeg -y -framerate 1 -pattern_type glob -i 'out/frames/frame-*.jpg' -vf "tile=6x10:padding=12:margin=12:color=0x07111e" -frames:v 1 out/passkeys-contact-sheet.jpg
+          ffmpeg -y -ss 0.5 -i out/passkeys-production.mp4 -frames:v 1 -q:v 2 out/passkeys-cover.jpg
+      - name: Check all sampled frames and audio presence
+        run: |
+          python3 - <<'PY'
+          from PIL import Image,ImageStat
+          from pathlib import Path
+          frames=sorted(Path("out/frames").glob("frame-*.jpg"))
+          assert len(frames)==60,len(frames)
+          for p in frames:
+              im=Image.open(p).convert("RGB")
+              assert im.size==(216,384),(p,im.size)
+              assert max(ImageStat.Stat(im).stddev)>12,(p,ImageStat.Stat(im).stddev)
+          print("PASS: all 60 frames contain visual information")
+          PY
+          test -s out/passkeys-production.mp4
+          test -s out/passkeys-contact-sheet.jpg
+          test -s out/passkeys-cover.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mp-passkeys-production-cut
+          path: |
+            out/passkeys-production.mp4
+            out/passkeys-cover.jpg
+            out/passkeys-contact-sheet.jpg
+            out/frames/
+            out/passkeys-ffprobe.json
+            out/passkeys-loudness.txt
+            out/passkeys-narration.mp3
+          if-no-files-found: error
+          retention-days: 14

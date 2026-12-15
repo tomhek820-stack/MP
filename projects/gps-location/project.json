@@ -1,0 +1,15 @@
+{
+ "title":"كيف يعرف هاتفك مكانك؟",
+ "language":"ar",
+ "width":1080,"height":1920,"fps":30,"durationInFrames":900,"durationSeconds":30,
+ "audio":"original-generated-sound-effects-only",
+ "scenes":[
+  {"id":"opening","startFrame":0,"endFrame":90,"title":"من أخبره؟","text":"من أخبره؟","motions":["fade-up","pulse"]},
+  {"id":"satellites","startFrame":90,"endFrame":270,"title":"الأقمار ترسل إشارات","text":"الأقمار ترسل إشارات راديوية","motions":["orbit","parallax-drift","push-in"]},
+  {"id":"signal-time","startFrame":270,"endFrame":450,"title":"زمن الوصول يكشف المسافة","text":"يقيس الهاتف زمن وصول الإشارة فيحسب المسافة","motions":["cross-dissolve","zoom-through","heartbeat"]},
+  {"id":"trilateration","startFrame":450,"endFrame":660,"title":"تقاطع المسافات يحدد الموقع","text":"أربعة أقمار على الأقل، ورسم الدوائر تبسيط للفكرة","motions":["radial-reveal","split-reveal","pulse"]},
+  {"id":"assistance","startFrame":660,"endFrame":810,"title":"الشبكات تساعد","text":"أبراج الاتصالات وشبكات واي فاي تساعد على تسريع التحديد","motions":["spring-drop","elastic-scale","pan-left"]},
+  {"id":"truth","startFrame":810,"endFrame":900,"title":"هاتفك يستقبل GPS ولا يرسل إلى الأقمار","text":"هاتفك يستقبل GPS ولا يرسل إلى الأقمار","motions":["clip-circle","fade-away"]}
+ ],
+ "qa":{"maxCharsPerSecond":18,"requireAllFramesCovered":true,"allowNarration":false,"allowMusic":false}
+}

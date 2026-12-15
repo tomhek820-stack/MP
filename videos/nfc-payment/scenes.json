@@ -1,0 +1,100 @@
+{
+  "title": "ماذا يحدث حين تدفع بلمسة هاتفك؟",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "durationSeconds": 40,
+    "frames": 1200
+  },
+  "audio": "procedural sound effects only; no voiceover or music",
+  "scenes": [
+    {
+      "id": "tap-hook",
+      "start": 0,
+      "end": 8,
+      "understanding": "A tap begins a hidden payment exchange.",
+      "visual": "A sculpted smartphone and POS terminal lean toward each other in a dark physical studio.",
+      "transition": "tap-punch: the contact point expands into the next scene. (18-frame overlapping crossfade) (60-frame overlapping sequence; 20-frame exit crossfade)",
+      "assets": [
+        "assets/brands/channel-identity"
+      ],
+      "brandMotion": {
+        "type": "reveal",
+        "durationFrames": 0
+      }
+    },
+    {
+      "id": "nfc-field",
+      "start": 6,
+      "end": 14,
+      "understanding": "NFC exchanges data over a very short range.",
+      "visual": "Tight macro of the gap between devices; concentric electromagnetic arcs cross the tiny air gap.",
+      "transition": "wave-iris: the final NFC ring becomes a circular reveal. (18-frame overlapping crossfade) (60-frame overlapping sequence; 20-frame exit crossfade)"
+    },
+    {
+      "id": "token-replacement",
+      "start": 12,
+      "end": 20,
+      "understanding": "A payment token replaces the primary account number in the transaction.",
+      "visual": "A physical card flips, fragments into a device-bound token tile; no real card number is shown.",
+      "transition": "card-flip: the card rotates into a shield/token. (18-frame overlapping crossfade) (60-frame overlapping sequence; 20-frame exit crossfade)"
+    },
+    {
+      "id": "authentication-cryptogram",
+      "start": 18,
+      "end": 26,
+      "understanding": "User authentication and transaction-specific dynamic security are distinct protections.",
+      "visual": "A dimensional lock closes, then a cryptogram glyph pulses separately; explicitly not a user OTP.",
+      "transition": "lock-shutter: lock aperture closes to reveal the network. (18-frame overlapping crossfade) (60-frame overlapping sequence; 20-frame exit crossfade)"
+    },
+    {
+      "id": "authorization-route",
+      "start": 24,
+      "end": 32,
+      "understanding": "Payment data travels from device to terminal, payment network and issuer; authorization returns.",
+      "visual": "A moving token packet follows a physical luminous rail through four nodes; a green response packet returns.",
+      "transition": "data-rail: response packet becomes the terminal confirmation light. (18-frame overlapping crossfade) (60-frame overlapping sequence; 20-frame exit crossfade)"
+    },
+    {
+      "id": "approved",
+      "start": 30,
+      "end": 40,
+      "understanding": "The terminal displays the issuer response.",
+      "visual": "The terminal lights up with an illustrative approval state; green ring expands and settles.",
+      "transition": "approval-bloom: radial confirmation and end-card hold. (18-frame overlapping crossfade) (60-frame overlapping sequence; 20-frame exit crossfade)"
+    }
+  ],
+  "transitions": [
+    "tap-punch",
+    "wave-iris",
+    "card-flip",
+    "lock-shutter",
+    "data-rail",
+    "approval-bloom"
+  ],
+  "timeline": {
+    "sceneOverlapFrames": 60,
+    "sceneStartFrames": [
+      0,
+      180,
+      360,
+      540,
+      720,
+      900
+    ],
+    "sceneDurations": [
+      240,
+      240,
+      240,
+      240,
+      240,
+      300
+    ],
+    "transition": "Each next scene begins at frame 180 of the previous scene, at the same moment the previous scene begins its 20-frame exit. New scene reveal completes in 18 frames."
+  },
+  "qa": {
+    "blackdetect": "ffmpeg blackdetect=d=0.001:pix_th=0.10; any detected interval fails",
+    "contactSheet": "40 frames sampled at exactly 1 fps"
+  }
+}

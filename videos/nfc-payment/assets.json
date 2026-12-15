@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "https://github.com/tomhek820-stack/fdhl",
+  "sourceBranch": "main",
+  "sourceCommit": "c7bbf7684191593d91d13afbb12b002f2da16e80",
+  "copiedAssets": [
+    {"id":"icon-smartphone","path":"public/assets/nfc/icons/smartphone.svg","source":"https://github.com/tomhek820-stack/fdhl/blob/main/vendor/icons/lucide-icons__lucide/icons/smartphone.svg","creator":"Lucide Icons contributors","license":"ISC","licenseUrl":"https://github.com/lucide-icons/lucide/blob/main/LICENSE","usage":"Phone device visual marker."},
+    {"id":"icon-credit-card","path":"public/assets/nfc/icons/credit-card.svg","source":"https://github.com/tomhek820-stack/fdhl/blob/main/vendor/icons/lucide-icons__lucide/icons/credit-card.svg","creator":"Lucide Icons contributors","license":"ISC","licenseUrl":"https://github.com/lucide-icons/lucide/blob/main/LICENSE","usage":"Illustrative card and payment terminal marker."},
+    {"id":"icon-lock-keyhole","path":"public/assets/nfc/icons/lock-keyhole.svg","source":"https://github.com/tomhek820-stack/fdhl/blob/main/vendor/icons/lucide-icons__lucide/icons/lock-keyhole.svg","creator":"Lucide Icons contributors","license":"ISC","licenseUrl":"https://github.com/lucide-icons/lucide/blob/main/LICENSE","usage":"User authentication lock."},
+    {"id":"icon-shield-check","path":"public/assets/nfc/icons/shield-check.svg","source":"https://github.com/tomhek820-stack/fdhl/blob/main/vendor/icons/lucide-icons__lucide/icons/shield-check.svg","creator":"Lucide Icons contributors","license":"ISC","licenseUrl":"https://github.com/lucide-icons/lucide/blob/main/LICENSE","usage":"Secure token and transaction verification."},
+    {"id":"icon-landmark","path":"public/assets/nfc/icons/landmark.svg","source":"https://github.com/tomhek820-stack/fdhl/blob/main/vendor/icons/lucide-icons__lucide/icons/landmark.svg","creator":"Lucide Icons contributors","license":"ISC","licenseUrl":"https://github.com/lucide-icons/lucide/blob/main/LICENSE","usage":"Issuer bank node (generic, no bank branding)."},
+    {"id":"icon-network","path":"public/assets/nfc/icons/network.svg","source":"https://github.com/tomhek820-stack/fdhl/blob/main/vendor/icons/lucide-icons__lucide/icons/network.svg","creator":"Lucide Icons contributors","license":"ISC","licenseUrl":"https://github.com/lucide-icons/lucide/blob/main/LICENSE","usage":"Payment network node."}
+  ],
+  "licenseNotice": "Lucide Icons is distributed under the ISC License; include the copyright and permission notice when redistributing copies. Source license copied to LICENSES-lucide.txt."
+}

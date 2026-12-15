@@ -1,67 +1,280 @@
-name: MP Cloud Video Renderer
-
+name: MP — Render one selected project
 on:
   workflow_dispatch:
     inputs:
-      title:
-        description: Video title
+      video:
+        description: Select one existing renderable project (videos/ or projects/)
+        type: choice
         required: true
-        default: "CREATE YOUR FUTURE"
-      subtitle:
-        description: Video subtitle
-        required: true
-        default: "MP AI MOTION"
-      duration:
-        description: Duration in seconds
-        required: true
-        default: "15"
-
+        default: gps-location
+        options:
+          - ai-agent-workflow
+          - battery-charge
+          - blue-sky
+          - fictional-coffee
+          - gps-location
+          - kit-proof
+          - luxury-gold
+          - motion-showcase
+          - nfc-payment
+          - noise-cancel
+          - phone-inside
+          - three-ai-tools
 permissions:
   contents: read
-
+  actions: read
+concurrency:
+  group: mp-selected-render-${{ inputs.video }}
+  cancel-in-progress: true
 jobs:
-  render:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-
+  validate-selection:
+    name: Validate selected project and Composition ID
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout engine/core
+        uses: actions/checkout@v4
+        with:
+          ref: engine/core
+      - name: Verify project directory and exact source Composition
+        env:
+          SELECTED_VIDEO: ${{ inputs.video }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
 
+          mapping = {
+              "ai-agent-workflow": ("MPAIAgentWorkflow", "src/index.tsx", "videos/ai-agent-workflow"),
+              "battery-charge": ("MPBatteryCharge", "src/index.tsx", "projects/battery-charge"),
+              "blue-sky": ("MPBlueSky", "src/index.tsx", "videos/blue-sky"),
+              "fictional-coffee": ("MPFictionalCoffee", "src/index.tsx", "videos/fictional-coffee"),
+              "gps-location": ("MPGPSLocation", "src/index.tsx", "videos/gps-location"),
+              "kit-proof": ("MPCloudSync", "src/index.tsx", "projects/kit-proof"),
+              "luxury-gold": ("MPLuxuryAd", "src/index.tsx", "videos/luxury-gold"),
+              "motion-showcase": ("MPMotionAll60", "src/index.tsx", "videos/motion-showcase"),
+              "nfc-payment": ("MPNFCPayment", "src/index.tsx", "videos/nfc-payment"),
+              "noise-cancel": ("MPNoiseCancel", "src/index.tsx", "projects/noise-cancel"),
+              "phone-inside": ("MPTouchScreen", "src/index.tsx", "videos/phone-inside"),
+              "three-ai-tools": ("MPThreeAITools", "src/three-ai-tools-index.tsx", "videos/three-ai-tools"),
+          }
+          selected = os.environ.get("SELECTED_VIDEO", "")
+          if selected not in mapping:
+              raise SystemExit(f"ERROR: unsupported video selection: {selected!r}")
+          composition, source, project_dir = mapping[selected]
+          if not Path(project_dir).is_dir():
+              raise SystemExit(f"ERROR: selected project directory is missing: {project_dir}")
+          source_text = Path(source).read_text(encoding="utf-8")
+          if f'<Composition id="{composition}"' not in source_text:
+              raise SystemExit(
+                  f"ERROR: {selected} maps to {composition}, but the exact Composition "
+                  f"is not declared in {source}"
+              )
+          print(f"SELECTION_VALID: {selected} -> {composition} ({source}; {project_dir})")
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Prepare Cairo and Chromium before rendering
+        env:
+          SELECTED_VIDEO: ${{ inputs.video }}
+        run: |
+          npm ci --no-audit --no-fund
+          mkdir -p public/three-ai-tools
+          cp projects/three-ai-tools/assets/gemini.svg public/three-ai-tools/gemini.svg
+          python -m pip install --disable-pip-version-check playwright Pillow
+          python -m playwright install --with-deps chromium
+          mkdir -p out/qa
+      - name: Pre-render audit of the actual selected Composition and scene DOM
+        env:
+          SELECTED_VIDEO: ${{ inputs.video }}
+        run: python3 qa/chromium_visual_audit.py --video "$SELECTED_VIDEO" --out out/qa/chromium-preflight.json
+  ai-agent-workflow:
+    needs: validate-selection
+    if: inputs.video == 'ai-agent-workflow'
+    uses: ./.github/workflows/render-ai-agent-workflow.yml
+  battery-charge:
+    needs: validate-selection
+    if: inputs.video == 'battery-charge'
+    uses: ./.github/workflows/render-battery-charge.yml
+  blue-sky:
+    needs: validate-selection
+    if: inputs.video == 'blue-sky'
+    uses: ./.github/workflows/render-blue-sky.yml
+  fictional-coffee:
+    needs: validate-selection
+    if: inputs.video == 'fictional-coffee'
+    uses: ./.github/workflows/render-fictional-coffee.yml
+  gps-location:
+    needs: validate-selection
+    if: inputs.video == 'gps-location'
+    uses: ./.github/workflows/gps-render.yml
+  kit-proof:
+    needs: validate-selection
+    if: inputs.video == 'kit-proof'
+    uses: ./.github/workflows/render-cloud-sync.yml
+  luxury-gold:
+    needs: validate-selection
+    if: inputs.video == 'luxury-gold'
+    uses: ./.github/workflows/luxury-gold-render.yml
+  motion-showcase:
+    needs: validate-selection
+    if: inputs.video == 'motion-showcase'
+    uses: ./.github/workflows/motion-showcase.yml
+  nfc-payment:
+    needs: validate-selection
+    if: inputs.video == 'nfc-payment'
+    uses: ./.github/workflows/nfc-payment-render.yml
+  noise-cancel:
+    needs: validate-selection
+    if: inputs.video == 'noise-cancel'
+    uses: ./.github/workflows/render-noise-cancel.yml
+  phone-inside:
+    needs: validate-selection
+    if: inputs.video == 'phone-inside'
+    uses: ./.github/workflows/render-episode-05.yml
+  three-ai-tools:
+    needs: validate-selection
+    if: inputs.video == 'three-ai-tools'
+    uses: ./.github/workflows/render-three-ai-tools.yml
 
-      - name: Install Blender and FFmpeg
+  production-quality-gates:
+    name: Independent production QA gates
+    needs:
+      - validate-selection
+      - ai-agent-workflow
+      - battery-charge
+      - blue-sky
+      - fictional-coffee
+      - gps-location
+      - kit-proof
+      - luxury-gold
+      - motion-showcase
+      - nfc-payment
+      - noise-cancel
+      - phone-inside
+      - three-ai-tools
+    if: always() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout engine/core
+        uses: actions/checkout@v4
+        with:
+          ref: engine/core
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install FFmpeg and Python QA dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg
-
-      - name: Install Node dependencies
-        run: npm ci
-
-      - name: Render 3D scene
+          sudo apt-get install -y ffmpeg
+          python -m pip install --disable-pip-version-check Pillow playwright
+          python -m playwright install --with-deps chromium
+      - name: Prepare project assets and Cairo
         run: |
-          mkdir -p public out
-          blender --background --python blender/scene.py
-
-      - name: Prepare composition properties
+          npm ci --no-audit --no-fund
+          npm run assets:verify
+      - name: Download render artifacts from selected reusable workflow
+        uses: actions/download-artifact@v4
+        with:
+          path: out/incoming
+          merge-multiple: true
+      - name: Identify final render, narration and effects stems
+        run: |
+          python3 - <<'PY'
+          import json, shutil, subprocess
+          from pathlib import Path
+          root=Path("out/incoming")
+          videos=[p for p in root.rglob("*.mp4") if not any(k in p.name.lower() for k in ("picture","preview","remotion","silent","intermediate"))]
+          if not videos: raise SystemExit("No final MP4 found in the selected render artifact")
+          final=max(videos,key=lambda p:p.stat().st_size)
+          audio_ext={".wav",".mp3",".m4a",".aac",".flac"}
+          voice_candidates=[p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in audio_ext and any(k in p.name.lower() for k in ("voice","narration","voiceover"))]
+          picture_candidates=[p for p in root.rglob("*.mp4") if any(k in p.name.lower() for k in ("picture","remotion","silent"))]
+          effect_candidates=[p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in audio_ext and any(k in p.name.lower() for k in ("sfx","effect","music"))]
+          Path("out").mkdir(exist_ok=True)
+          shutil.copy2(final,"out/source-final.mp4")
+          if voice_candidates: shutil.copy2(max(voice_candidates,key=lambda p:p.stat().st_size),"out/source-voice"+max(voice_candidates,key=lambda p:p.stat().st_size).suffix.lower())
+          elif picture_candidates: shutil.copy2(max(picture_candidates,key=lambda p:p.stat().st_size),"out/source-picture.mp4")
+          if effect_candidates: shutil.copy2(max(effect_candidates,key=lambda p:p.stat().st_size),"out/source-effects"+max(effect_candidates,key=lambda p:p.stat().st_size).suffix.lower())
+          covers=list(root.rglob("cover.*"))
+          if covers: shutil.copy2(covers[0],"out/cover"+covers[0].suffix.lower())
+          print(json.dumps({"final":str(final),"voice_stems":[str(p) for p in voice_candidates],"effect_stems":[str(p) for p in effect_candidates]}))
+          PY
+      - name: Prepare clean narration stem when supplied
+        run: |
+          voice=$(find out -maxdepth 1 -type f -name 'source-voice.*' -print -quit)
+          if [ -n "$voice" ]; then
+            ffmpeg -y -i "$voice" -vn -ac 2 -ar 48000 -c:a pcm_s16le out/voice-only.wav
+          elif [ -s out/source-picture.mp4 ] && ffprobe -v error -select_streams a:0 -show_entries stream=codec_type -of csv=p=0 out/source-picture.mp4 | grep -q audio; then
+            ffmpeg -y -i out/source-picture.mp4 -vn -ac 2 -ar 48000 -c:a pcm_s16le out/voice-only.wav
+          fi
+      - name: Apply narration-controlled dynamic sidechain ducking when narration exists
+        continue-on-error: true
+        run: |
+          effects=$(find out -maxdepth 1 -type f -name 'source-effects.*' -print -quit)
+          if [ -s out/voice-only.wav ] && [ -n "$effects" ]; then
+            python3 qa/production_motion_qa.py --mix-voice out/voice-only.wav --music "$effects" --mix-output out/sidechain-mix.m4a --out out/qa --mix-only
+            ffmpeg -y -i out/source-final.mp4 -i out/sidechain-mix.m4a -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart out/video.mp4
+          elif [ -s out/voice-only.wav ]; then
+            ffmpeg -y -i out/source-final.mp4 -i out/voice-only.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart out/video.mp4
+          else
+            cp out/source-final.mp4 out/video.mp4
+            echo "No narration stem supplied; effects-only final mix will be measured without sidechain processing."
+          fi
+      - name: Generate cover when source artifact omitted it
+        if: always()
+        run: |
+          if [ -s out/video.mp4 ] && ! find out -maxdepth 1 -iname 'cover.*' | grep -q .; then
+            ffmpeg -y -ss 0.5 -i out/video.mp4 -frames:v 1 out/cover.jpg
+          fi
+      - name: Run Chromium DOM audit on the actual selected Composition and event frames
+        if: always()
+        continue-on-error: true
         env:
-          TITLE: ${{ inputs.title }}
-          SUBTITLE: ${{ inputs.subtitle }}
-          DURATION: ${{ inputs.duration }}
+          SELECTED_VIDEO: ${{ inputs.video }}
+        run: python3 qa/chromium_visual_audit.py --video "$SELECTED_VIDEO" --out out/qa/chromium-report.json
+      - name: Run all three mandatory QA gates and preserve reports on failure
+        if: always()
+        id: qa
+        continue-on-error: true
+        env:
+          SELECTED_VIDEO: ${{ inputs.video }}
         run: |
-          node -e "require('fs').writeFileSync('props.json',JSON.stringify({title:process.env.TITLE,subtitle:process.env.SUBTITLE,durationSeconds:Math.max(3,Math.min(30,Number(process.env.DURATION)||15))}))"
-
-      - name: Render MP4
-        run: |
-          npx remotion render src/index.ts MainVideo out/final.mp4 \
-            --props=props.json \
-            --codec=h264
-
-      - name: Upload final video
+          set +e
+          VOICE_ARGS=()
+          if [ -s out/voice-only.wav ]; then VOICE_ARGS=(--voice out/voice-only.wav); fi
+          python3 qa/production_motion_qa.py --video out/video.mp4 "${VOICE_ARGS[@]}" --browser-report out/qa/chromium-report.json --selected-video "$SELECTED_VIDEO" --run-project-gates --out out/qa
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Upload MP4, cover, numbered review sheets and independent reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: MP-Final-Video
-          path: out/final.mp4
-          retention-days: 7
+          name: mp-production-qa-${{ inputs.video }}
+          path: |
+            out/video.mp4
+            out/cover.*
+            out/qa/technical-qa-report.json
+            out/qa/visual-qa-report.json
+            out/qa/audio-qa-report.json
+            out/qa/qa-summary.txt
+            out/qa/contact-sheet-*.png
+            out/qa/chromium-report.json
+            out/qa/event-markers.json
+            out/qa/remotion-studio.log
+            out/qa/chromium-composition-frame-*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Fail render if any mandatory QA gate failed
+        if: always()
+        run: |
+          test "${{ steps.qa.outputs.exit_code }}" = "0"

@@ -10,7 +10,7 @@ export const CairoFontLoader: React.FC = () => {
     const handle = delayRender("Loading local Cairo font");
     const font = new FontFace("Cairo", `url("${staticFile("assets/fonts/Cairo.ttf")}")`, {
       style: "normal",
-      weight: "100 900",
+      weight: "400",
       display: "swap"
     });
     font.load()

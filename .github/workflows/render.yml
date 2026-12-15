@@ -77,12 +77,17 @@ jobs:
         with:
           python-version: "3.x"
       - name: Prepare Cairo and Chromium before rendering
+        env:
+          SELECTED_VIDEO: ${{ inputs.video }}
         run: |
           npm ci --no-audit --no-fund
-          python -m pip install --disable-pip-version-check playwright
+          python -m pip install --disable-pip-version-check playwright Pillow
           python -m playwright install --with-deps chromium
-      - name: Pre-render Cairo, Arabic RTL and safe-area audit
-        run: python3 qa/chromium_visual_audit.py
+          mkdir -p out/qa
+      - name: Pre-render audit of the actual selected Composition and scene DOM
+        env:
+          SELECTED_VIDEO: ${{ inputs.video }}
+        run: python3 qa/chromium_visual_audit.py --video "$SELECTED_VIDEO" --out out/qa/chromium-preflight.json
   battery-charge:
     needs: validate-selection
     if: inputs.video == 'battery-charge'
@@ -221,19 +226,23 @@ jobs:
           if [ -s out/video.mp4 ] && ! find out -maxdepth 1 -iname 'cover.*' | grep -q .; then
             ffmpeg -y -ss 0.5 -i out/video.mp4 -frames:v 1 out/cover.jpg
           fi
-      - name: Run real Chromium Cairo RTL and bounding-box audit
+      - name: Run Chromium DOM audit on the actual selected Composition and event frames
         if: always()
         continue-on-error: true
-        run: python3 qa/chromium_visual_audit.py
+        env:
+          SELECTED_VIDEO: ${{ inputs.video }}
+        run: python3 qa/chromium_visual_audit.py --video "$SELECTED_VIDEO" --out out/qa/chromium-report.json
       - name: Run all three mandatory QA gates and preserve reports on failure
         if: always()
         id: qa
         continue-on-error: true
+        env:
+          SELECTED_VIDEO: ${{ inputs.video }}
         run: |
           set +e
           VOICE_ARGS=()
           if [ -s out/voice-only.wav ]; then VOICE_ARGS=(--voice out/voice-only.wav); fi
-          python3 qa/production_motion_qa.py --video out/video.mp4 "${VOICE_ARGS[@]}" --browser-report out/qa/chromium-report.json --run-project-gates --out out/qa
+          python3 qa/production_motion_qa.py --video out/video.mp4 "${VOICE_ARGS[@]}" --browser-report out/qa/chromium-report.json --selected-video "$SELECTED_VIDEO" --run-project-gates --out out/qa
           code=$?
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit 0
@@ -251,6 +260,9 @@ jobs:
             out/qa/qa-summary.txt
             out/qa/contact-sheet-*.png
             out/qa/chromium-report.json
+            out/qa/event-markers.json
+            out/qa/remotion-studio.log
+            out/qa/chromium-composition-frame-*.png
           if-no-files-found: warn
           retention-days: 14
       - name: Fail render if any mandatory QA gate failed

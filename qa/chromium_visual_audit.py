@@ -145,6 +145,11 @@ def main():
                       direction:s.direction,font:s.fontFamily,textWidth:tr.width*sx};
                   });
                   const arabic=boxes.filter(b=>/[\u0600-\u06ff]/.test(b.text));
+                  const visualEls=[...root.querySelectorAll('img,video,canvas,[data-brand-motion],[data-brand-node],[data-qa-bounds]')].filter(el=>{
+                    const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+                    return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>.05;
+                  });
+                  const visualBoxes=visualEls.map(el=>{const r=el.getBoundingClientRect();return {tag:el.tagName.toLowerCase(),x:(r.left-rr.left)*sx,y:(r.top-rr.top)*sy,right:(r.right-rr.left)*sx,bottom:(r.bottom-rr.top)*sy,width:r.width*sx,height:r.height*sy};});
                   const violations=[];
                   for(const b of boxes){
                     if(b.x<args.safe.left||b.y<args.safe.top||b.right>args.width-args.safe.right||b.bottom>args.height-args.safe.bottom)

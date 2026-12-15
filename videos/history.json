@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "entries": [
     {
       "name": "blue-sky",
@@ -61,6 +61,10 @@
     "warnOnSharedMotionSequence": true,
     "warnOnSharedBackgroundFingerprint": true,
     "warnOnSharedSceneSignature": true,
-    "hardFailOnlyOnExactDuplicate": false
+    "hardFailOnlyOnExactDuplicate": false,
+    "hardFailOnUnjustifiedOverlap": true,
+    "justificationField": "justification",
+    "minimumJustificationCharacters": 20,
+    "allowExactDuplicateOnlyWithWrittenJustification": true
   }
 }

@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse, json, math, re, shutil, subprocess, sys
 from pathlib import Path
 from typing import Any
+from event_contact_sheet import write_event_contact_sheets
 
 DEFAULT_AUDIO = {
     "voice_integrated_lufs": {"min": -19.0, "max": -14.0},
@@ -139,19 +140,10 @@ def visual_gate(args, outdir: Path) -> dict:
             for idx in frozen:
                 runlen=runlen+1 if idx==prev+1 else 1; longest=max(longest,runlen); prev=idx
             check(longest<4,f"unintended frozen sequence detected: {longest+1} consecutive samples")
-            # Human-review contact sheets, numbered and split into 12 frames each.
-            for page in range((len(frames)+11)//12):
-                subset=frames[page*12:(page+1)*12]
-                thumbs=[]
-                for idx,p in enumerate(subset,page*12):
-                    im=Image.open(p).convert("RGB"); im.thumbnail((240,420))
-                    tile=Image.new("RGB",(260,455),(8,12,20)); tile.paste(im,((260-im.width)//2,24))
-                    ImageDraw.Draw(tile).text((10,6),f"#{idx+1:03d}  t={idx/2:.1f}s",fill="white")
-                    thumbs.append(tile)
-                sheet=Image.new("RGB",(260*4,455*3),(24,28,36))
-                for j,im in enumerate(thumbs): sheet.paste(im,((j%4)*260,(j//4)*455))
-                sheet.save(outdir/f"contact-sheet-{page+1:02d}.png")
-            return {"sample_count":len(frames),"black_frames":black,"longest_near_static_run_samples":longest+1 if frozen else 0,"contact_sheets":len(list(outdir.glob("contact-sheet-*.png")))}
+            check(bool(args.timeline_contract), "selected composition timeline contract is required for event-driven review sheets")
+            for old in outdir.glob("contact-sheet-*.png"): old.unlink()
+            event_manifest=write_event_contact_sheets(args.video,args.timeline_contract,outdir,metadata_path=args.timeline_metadata,default_transition_frames=args.transition_frames)
+            return {"sample_count":len(frames),"black_frames":black,"longest_near_static_run_samples":longest+1 if frozen else 0,"event_markers":len(event_manifest["markers"]),"event_marker_kinds":sorted({m["kind"] for m in event_manifest["markers"]}),"contact_sheets":event_manifest["contactSheets"],"event_markers_file":"event-markers.json"}
         record("rendered_video_motion_black_freeze_and_contact_sheets",analyze)
     else: checks.append({"name":"rendered_video_motion_black_freeze_and_contact_sheets","status":"NOT_RUN","required_for_render":True})
     # Browser gate is run by the dedicated Playwright script in CI and passed in as a JSON file.
@@ -215,7 +207,7 @@ def negative_tests():
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--video"); p.add_argument("--voice"); p.add_argument("--browser-report")
+    p.add_argument("--video"); p.add_argument("--voice"); p.add_argument("--browser-report"); p.add_argument("--timeline-contract"); p.add_argument("--timeline-metadata"); p.add_argument("--transition-frames",type=int,default=18)
     p.add_argument("--out",default="out/qa"); p.add_argument("--audio-config",default="qa/audio-quality.json")
     p.add_argument("--run-project-gates",action="store_true"); p.add_argument("--project-gates-passed",action="store_true"); p.add_argument("--negative-tests",action="store_true"); p.add_argument("--self-test",action="store_true")
     p.add_argument("--mix-voice"); p.add_argument("--music"); p.add_argument("--sfx"); p.add_argument("--mix-output"); p.add_argument("--mix-only",action="store_true")

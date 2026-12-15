@@ -42,6 +42,11 @@ def main():
         with sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True, args=["--no-sandbox"])
             page = browser.new_page(viewport={"width":1600,"height":1200}, device_scale_factor=1)
+            browser_events = []
+            page.on("console", lambda msg: browser_events.append({"type":"console","level":msg.type,"text":msg.text[:500]}))
+            page.on("pageerror", lambda exc: browser_events.append({"type":"pageerror","text":str(exc)[:1000]}))
+            page.on("requestfailed", lambda req: browser_events.append({"type":"requestfailed","url":req.url[:500],"error":req.failure}))
+            page.on("response", lambda res: browser_events.append({"type":"http_error","status":res.status,"url":res.url[:500]}) if res.status>=400 else None)
             url = f"http://127.0.0.1:{args.port}/{composition}"
             last_error = None
             for _ in range(90):
@@ -90,7 +95,7 @@ def main():
                 raise RuntimeError("Actual Remotion composition DOM container was not found. Diagnostics: "+json.dumps(diagnostics,ensure_ascii=False)[:5000])
 
             preview = None; preview_info = None; preview_error = None
-            for route in (url, f"http://127.0.0.1:{args.port}/?composition={composition}"):
+            for route in (url, f"http://127.0.0.1:{args.port}/?composition={composition}", f"http://127.0.0.1:{args.port}/"):
                 page.goto(route,wait_until="domcontentloaded",timeout=30000)
                 for _ in range(30):
                     try:
@@ -103,7 +108,9 @@ def main():
             if preview is None:
                 page.screenshot(path=str(out.parent/"remotion-studio-diagnostic.png"),full_page=True)
                 studio_details=studio_log.read_text(encoding="utf-8",errors="replace")[-3000:] if studio_log.exists() else ""
-                raise RuntimeError(f"Selected Composition did not mount in Chromium: {preview_error}; studio={studio_details}")
+                dom=page.evaluate("() => document.documentElement.outerHTML.slice(0,5000)")
+                frame_urls=[f.url for f in page.frames]
+                raise RuntimeError(f"Selected Composition did not mount in Chromium: {preview_error}; studio={studio_details}; frames={frame_urls}; dom={dom}; browserEvents={browser_events[:30]}")
 
             control_frame = None
             control_info = None

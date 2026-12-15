@@ -135,7 +135,7 @@ export function normalizeProject(input: unknown, fallbackSlug?: string): Project
       : typeof item.start === "number" ? Math.round(item.start * fps) : cursor;
     const endFrame = typeof item.endFrame === "number" ? item.endFrame
       : typeof item.end === "number" ? Math.round(item.end * fps) : startFrame + frames;
-    cursor = endFrame;
+    cursor = Math.max(cursor, endFrame);
     const titleText = typeof item.title === "string" ? item.title : id;
     const action = typeof item.action === "string" ? item.action
       : typeof item.visual === "string" ? item.visual

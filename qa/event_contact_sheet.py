@@ -49,7 +49,9 @@ def extract_event_markers(contract_path: str | Path, *, metadata_path: str | Pat
             if isinstance(scene.get("durationFrames"), (int, float)): durations.append(int(scene["durationFrames"]))
             elif isinstance(scene.get("durationSeconds"), (int, float)): durations.append(round(float(scene["durationSeconds"]) * fps))
             elif isinstance(scene.get("duration"), (int, float)): durations.append(round(float(scene["duration"]) * fps))
-        total_frames = sum(durations) + sum(int(g) for g in data.get("gapFramesBetween", [])) + max(0, len(durations)-1) * int(data.get("gapFrames", 0))
+        declared_gaps = data.get("gapFramesBetween")
+        gap_total = sum(int(g) for g in declared_gaps) if isinstance(declared_gaps, list) else max(0, len(durations)-1) * int(data.get("gapFrames", 0))
+        total_frames = sum(durations) + gap_total
     if not total_frames:
         raise ValueError(f"Timeline contract has no total duration: {path}")
     if not isinstance(scenes, list) or not scenes:

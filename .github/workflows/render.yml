@@ -1,86 +1,121 @@
-name: MP — Render one selected video
+name: MP — Render one selected project
 on:
-  push:
-    branches: [engine/core]
-    paths:
-      - 'videos/nfc-payment/**'
-      - 'src/NfcPaymentVideo.tsx'
-      - 'src/index.tsx'
-      - '.github/workflows/render.yml'
-      - '.github/workflows/nfc-payment-render.yml'
   workflow_dispatch:
     inputs:
       video:
-        description: Select exactly one video or showcase to render
+        description: Select one existing renderable project (videos/ or projects/)
         type: choice
         required: true
         default: gps-location
         options:
-          - gps-location
-          - photo-location
-          - nfc-payment
-          - three-ai-tools
-          - luxury-gold
-          - motion-showcase
+          - battery-charge
           - blue-sky
           - fictional-coffee
+          - gps-location
+          - kit-proof
+          - luxury-gold
+          - motion-showcase
+          - nfc-payment
+          - noise-cancel
+          - phone-inside
+          - three-ai-tools
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: mp-selected-render-${{ github.workflow }}-${{ inputs.video || 'branch-push' }}
+  group: mp-selected-render-${{ inputs.video }}
   cancel-in-progress: true
 jobs:
-  gps-location:
-    if: inputs.video == 'gps-location'
-    uses: ./.github/workflows/gps-render.yml
-  photo-location:
-    if: inputs.video == 'photo-location'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+  validate-selection:
+    name: Validate selected project and Composition ID
+    runs-on: ubuntu-24.04
+    outputs:
+      selected: ${{ steps.validate.outputs.selected }}
     steps:
       - name: Checkout engine/core
         uses: actions/checkout@v4
         with:
           ref: engine/core
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install ffmpeg and DejaVu fonts
+      - name: Verify project directory and exact source Composition
+        id: validate
+        env:
+          SELECTED_VIDEO: ${{ inputs.video }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu
-      - name: Install numpy and Playwright
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install numpy playwright
-      - name: Install Playwright Chromium
-        run: python -m playwright install --with-deps chromium
-      - name: Render photo-location
-        run: python reference/photo/photo-make.py
-      - name: Upload photo-location artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: photo-location
-          path: reference/photo/out/
-          if-no-files-found: error
-          retention-days: 14
-  nfc-payment:
-    if: inputs.video == 'nfc-payment' || (github.event_name == 'push' && github.ref == 'refs/heads/engine/core')
-    uses: ./.github/workflows/nfc-payment-render.yml
-  three-ai-tools:
-    if: inputs.video == 'three-ai-tools'
-    uses: ./.github/workflows/render-three-ai-tools.yml
-  luxury-gold:
-    if: inputs.video == 'luxury-gold'
-    uses: ./.github/workflows/luxury-gold-render.yml
-  motion-showcase:
-    if: inputs.video == 'motion-showcase'
-    uses: ./.github/workflows/motion-showcase.yml
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          mapping = {
+              "battery-charge": ("MPBatteryCharge", "src/index.tsx", "projects/battery-charge"),
+              "blue-sky": ("MPBlueSky", "src/index.tsx", "videos/blue-sky"),
+              "fictional-coffee": ("MPFictionalCoffee", "src/index.tsx", "videos/fictional-coffee"),
+              "gps-location": ("MPGPSLocation", "src/index.tsx", "videos/gps-location"),
+              "kit-proof": ("MPCloudSync", "src/index.tsx", "projects/kit-proof"),
+              "luxury-gold": ("MPLuxuryAd", "src/index.tsx", "videos/luxury-gold"),
+              "motion-showcase": ("MPMotionAll60", "src/index.tsx", "videos/motion-showcase"),
+              "nfc-payment": ("MPNFCPayment", "src/index.tsx", "videos/nfc-payment"),
+              "noise-cancel": ("MPNoiseCancel", "src/index.tsx", "projects/noise-cancel"),
+              "phone-inside": ("MPTouchScreen", "src/index.tsx", "videos/phone-inside"),
+              "three-ai-tools": ("MPThreeAITools", "src/three-ai-tools-index.tsx", "videos/three-ai-tools"),
+          }
+          selected = os.environ.get("SELECTED_VIDEO", "")
+          if selected not in mapping:
+              raise SystemExit(f"ERROR: unsupported video selection: {selected!r}")
+          composition, source, project_dir = mapping[selected]
+          if not Path(project_dir).is_dir():
+              raise SystemExit(f"ERROR: selected project directory is missing: {project_dir}")
+          source_text = Path(source).read_text(encoding="utf-8")
+          declared = re.findall(r'<Composition\\b[^>]*\\bid=["\\']([^"\\']+)["\\']', source_text)
+          if composition not in declared:
+              raise SystemExit(
+                  f"ERROR: {selected} maps to {composition}, but it is not declared "
+                  f"as a Composition in {source}; found: {declared}"
+              )
+          print(f"SELECTION_VALID: {selected} -> {composition} ({source}; {project_dir})")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"selected={selected}\\n")
+          PY
+  battery-charge:
+    needs: validate-selection
+    if: inputs.video == 'battery-charge'
+    uses: ./.github/workflows/render-battery-charge.yml
   blue-sky:
+    needs: validate-selection
     if: inputs.video == 'blue-sky'
     uses: ./.github/workflows/render-blue-sky.yml
   fictional-coffee:
+    needs: validate-selection
     if: inputs.video == 'fictional-coffee'
     uses: ./.github/workflows/render-fictional-coffee.yml
+  gps-location:
+    needs: validate-selection
+    if: inputs.video == 'gps-location'
+    uses: ./.github/workflows/gps-render.yml
+  kit-proof:
+    needs: validate-selection
+    if: inputs.video == 'kit-proof'
+    uses: ./.github/workflows/render-cloud-sync.yml
+  luxury-gold:
+    needs: validate-selection
+    if: inputs.video == 'luxury-gold'
+    uses: ./.github/workflows/luxury-gold-render.yml
+  motion-showcase:
+    needs: validate-selection
+    if: inputs.video == 'motion-showcase'
+    uses: ./.github/workflows/motion-showcase.yml
+  nfc-payment:
+    needs: validate-selection
+    if: inputs.video == 'nfc-payment'
+    uses: ./.github/workflows/nfc-payment-render.yml
+  noise-cancel:
+    needs: validate-selection
+    if: inputs.video == 'noise-cancel'
+    uses: ./.github/workflows/render-noise-cancel.yml
+  phone-inside:
+    needs: validate-selection
+    if: inputs.video == 'phone-inside'
+    uses: ./.github/workflows/render-episode-05.yml
+  three-ai-tools:
+    needs: validate-selection
+    if: inputs.video == 'three-ai-tools'
+    uses: ./.github/workflows/render-three-ai-tools.yml

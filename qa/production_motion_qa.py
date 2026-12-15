@@ -83,7 +83,7 @@ def technical_gate(args) -> dict:
                          ("assets_verify",["npm","run","assets:verify"]),("director_history",["npm","run","director:history"]),("layout_qa",["npm","run","qa:layout"])]:
             record(name,lambda cmd=cmd: {"output":run(cmd).stdout[-1200:]})
     else:
-        for name in ("typecheck","tests","assets_verify","director_history"):
+        for name in ("typecheck","tests","assets_verify","director_history","layout_qa"):
             checks.append({"name":name,"status":"NOT_RUN","required_in_ci":True})
     record("schema_contract",lambda: {"schema_files": [str(p) for p in sorted(Path("src/director").glob("*schema*"))] if Path("src/director").exists() else []} if any(Path("src/director").glob("*schema*")) else (_ for _ in ()).throw(AssertionError("director schema file missing")))
     if args.video:

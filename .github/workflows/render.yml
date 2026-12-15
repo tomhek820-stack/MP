@@ -8,6 +8,7 @@ on:
         required: true
         default: gps-location
         options:
+          - ai-agent-workflow
           - battery-charge
           - blue-sky
           - fictional-coffee
@@ -44,6 +45,7 @@ jobs:
           from pathlib import Path
 
           mapping = {
+              "ai-agent-workflow": ("MPAIAgentWorkflow", "src/index.tsx", "videos/ai-agent-workflow"),
               "battery-charge": ("MPBatteryCharge", "src/index.tsx", "projects/battery-charge"),
               "blue-sky": ("MPBlueSky", "src/index.tsx", "videos/blue-sky"),
               "fictional-coffee": ("MPFictionalCoffee", "src/index.tsx", "videos/fictional-coffee"),
@@ -88,6 +90,10 @@ jobs:
         env:
           SELECTED_VIDEO: ${{ inputs.video }}
         run: python3 qa/chromium_visual_audit.py --video "$SELECTED_VIDEO" --out out/qa/chromium-preflight.json
+  ai-agent-workflow:
+    needs: validate-selection
+    if: inputs.video == 'ai-agent-workflow'
+    uses: ./.github/workflows/render-ai-agent-workflow.yml
   battery-charge:
     needs: validate-selection
     if: inputs.video == 'battery-charge'
@@ -137,6 +143,7 @@ jobs:
     name: Independent production QA gates
     needs:
       - validate-selection
+      - ai-agent-workflow
       - battery-charge
       - blue-sky
       - fictional-coffee

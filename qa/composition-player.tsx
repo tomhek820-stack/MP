@@ -20,6 +20,7 @@ type Entry = {
 
 const luxuryDuration=luxuryProject.scenes.reduce((frames,scene)=>frames+Math.round(scene.durationSeconds*luxuryProject.fps),0);
 const registry:Record<string,Entry>={
+  "ai-agent-workflow":{composition:"MPAIAgentWorkflow",width:1080,height:1920,fps:30,durationInFrames:900,load:async()=>(await import("../src/AgentWorkflowVideo")).AgentWorkflowVideo},
   "battery-charge":{composition:"MPBatteryCharge",width:1080,height:1920,fps:30,durationInFrames:900,load:async()=>(await import("../src/BatteryChargeVideo")).BatteryChargeVideo},
   "blue-sky":{composition:"MPBlueSky",width:1080,height:1920,fps:30,durationInFrames:450,load:async()=>(await import("../src/BlueSkyVideo")).BlueSkyVideo},
   "fictional-coffee":{composition:"MPFictionalCoffee",width:1080,height:1920,fps:30,durationInFrames:450,load:async()=>(await import("../src/FictionalCoffeeVideo")).FictionalCoffeeVideo},

@@ -54,6 +54,26 @@
         "token-authorization-rail|network-issuer|return-response",
         "terminal-approved|radial-green-confirmation|product-close"
       ]
+    },
+    {
+      "name": "ai-agent-workflow",
+      "type": "developer-workflow-explainer",
+      "composition": "MPAIAgentWorkflow",
+      "backgroundFingerprint": "warm-paper-editorial|blue-gray-brand-rail|navy-architecture-blueprint|silver-laptop-studio",
+      "motionSequence": [
+        "paper-dolly-and-idea-glint",
+        "four-brand-role-handoff-camera-exit",
+        "vertical-process-rail-and-repair-loop",
+        "three-quarter-laptop-rise",
+        "verification-endcard-pullback"
+      ],
+      "sceneSignatures": [
+        "paper-brief|warm-editorial-dolly|ivory-copper-studio",
+        "four-original-brand-marks|role-bound-data-rail|cool-bright-orchestration",
+        "requirements-code-tests|vertical-architecture-path|navy-blueprint",
+        "dimensional-laptop|illustrative-test-terminal|silver-device-studio",
+        "human-verification-message|green-check-emphasis|night-blue-endcard"
+      ]
     }
   ],
   "similarityPolicy": {

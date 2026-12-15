@@ -82,6 +82,13 @@
       "entryPoint": "src/three-ai-tools-index.tsx",
       "timeline": "projects/three-ai-tools/scenes.json",
       "componentExport": "AIToolsShowcase"
+    },
+    "ai-agent-workflow": {
+      "composition": "MPAIAgentWorkflow",
+      "entryPoint": "src/index.tsx",
+      "timeline": "videos/ai-agent-workflow/scenes.json",
+      "metadata": "videos/ai-agent-workflow/brief.json",
+      "componentExport": "AgentWorkflowVideo"
     }
   }
 }

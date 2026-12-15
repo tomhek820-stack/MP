@@ -10,6 +10,7 @@ import {BrandDrawOn, getBrandRenderMode} from "../src/kit/brand-motion/BrandDraw
 import {BrandReveal} from "../src/kit/brand-motion/BrandReveal";
 import {BrandConnection} from "../src/kit/brand-motion/BrandConnection";
 import {BrandExit} from "../src/kit/brand-motion/BrandExit";
+import {LucideConceptIcon} from "../src/kit/brand-motion/LucideConceptIcon";
 
 test("unified manifest hashes, licenses and SVG XML are valid", () => {
   const result = execFileSync("python3", ["scripts/prepare-cairo-font.py"], {encoding: "utf8"});
@@ -75,4 +76,12 @@ test("manifest digest values are SHA-256 hex digests", () => {
   for (const asset of manifest.assets) assert.match(asset.sha256, /^[a-f0-9]{64}$/);
   const openai = readFileSync("public/assets/brands/openai.svg");
   assert.equal(createHash("sha256").update(openai).digest("hex"), manifest.assets.find(asset => asset.name === "OpenAI")?.sha256);
+});
+
+test("Lucide conceptual wrapper preserves its SVG viewBox and applies stroke styling", () => {
+  const markup = renderToStaticMarkup(createElement(LucideConceptIcon, {name: "Audio Waveform", frame: 10, size: 40, color: "#44BBDD", children: svg}));
+  assert.match(markup, /data-brand-draw-mode="stroke"/);
+  assert.match(markup, /viewBox="0 0 24 24"/);
+  assert.match(markup, /width="40"/);
+  assert.match(markup, /height="40"/);
 });

@@ -128,7 +128,8 @@ export function normalizeProject(input: unknown, fallbackSlug?: string): Project
     const durationSeconds = typeof item.durationSeconds === "number" ? item.durationSeconds
       : typeof item.duration === "number" ? item.duration
       : typeof item.start === "number" && typeof item.end === "number" ? item.end - item.start
-      : typeof item.start === "number" && typeof item.duration === "number" ? item.duration : 0;
+      : typeof item.start === "number" && typeof item.duration === "number" ? item.duration
+      : typeof item.startFrame === "number" && typeof item.endFrame === "number" ? (item.endFrame - item.startFrame) / fps : 0;
     const frames = Math.round(durationSeconds * fps);
     const startFrame = typeof item.startFrame === "number" ? item.startFrame
       : typeof item.start === "number" ? Math.round(item.start * fps) : cursor;

@@ -1,43 +1,50 @@
 import React from "react";
 import {AbsoluteFill,Sequence,useCurrentFrame,interpolate} from "remotion";
-import {DeviceVisual,ProcessVisual} from "./kit/SceneVisuals";
+import {KitStage,KTitle,KCaptions,KProgress,KPhone,KEnding} from "./kit/ProductionKit";
 
-const ink="#030811",white="#F4F8FF",cyan="#45E5F5",green="#65E0B0",amber="#FFC36D";
-const rtl:React.CSSProperties={fontFamily:"Cairo,Arial,sans-serif",direction:"rtl",color:white,textAlign:"center",textShadow:"0 4px 18px #000"};
-const Fade:React.FC<{children:React.ReactNode;delay?:number}>=({children,delay=0})=>{
- const f=useCurrentFrame(),o=interpolate(f,[delay,delay+18],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
- return <div style={{opacity:o,transform:`translateY(${(1-o)*24}px)`}}>{children}</div>;
-};
-const Header:React.FC<{tag:string;title:string;detail:string}>=({tag,title,detail})=><AbsoluteFill style={{pointerEvents:"none",justifyContent:"flex-start",alignItems:"center",padding:"118px 72px 0",boxSizing:"border-box"}}>
- <div style={{fontFamily:"Arial,sans-serif",fontSize:18,letterSpacing:5,color:cyan,fontWeight:800}}>ABU MOHAMMED TECH / {tag}</div>
- <Fade><div style={{...rtl,fontSize:54,fontWeight:900,marginTop:34,lineHeight:1.35}}>{title}</div></Fade>
- <Fade delay={8}><div style={{...rtl,fontSize:28,color:"#B8C9D9",marginTop:22,lineHeight:1.7,maxWidth:880}}>{detail}</div></Fade>
- </AbsoluteFill>;
-const KeyPair:React.FC=()=>{const f=useCurrentFrame(),p=interpolate(f,[8,55],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});return <AbsoluteFill style={{justifyContent:"center",alignItems:"center",paddingTop:220,boxSizing:"border-box"}}>
- <div style={{display:"flex",gap:28,direction:"rtl",alignItems:"center"}}>
-  <div style={{width:390,padding:"38px 24px",borderRadius:30,background:"linear-gradient(145deg,#123B50,#081727)",border:`2px solid ${green}`,boxShadow:"0 20px 65px #0008",textAlign:"center",transform:`translateY(${(1-p)*55}px)`}}>
-   <div style={{fontSize:70,color:green}}>◆</div><div style={{...rtl,fontSize:34,fontWeight:900}}>المفتاح الخاص</div><div style={{...rtl,fontSize:23,color:"#B9CAD8",marginTop:18}}>يبقى داخل جهازك</div><div style={{margin:"28px auto 0",width:160,height:12,borderRadius:20,background:green,boxShadow:`0 0 30px ${green}`}}/>
-  </div>
-  <div style={{fontSize:42,color:cyan,opacity:p}}>⇄</div>
-  <div style={{width:390,padding:"38px 24px",borderRadius:30,background:"linear-gradient(145deg,#173B5D,#081727)",border:`2px solid ${cyan}`,boxShadow:"0 20px 65px #0008",textAlign:"center",transform:`translateY(${(1-p)*-55}px)`}}>
-   <div style={{fontSize:70,color:cyan}}>◇</div><div style={{...rtl,fontSize:34,fontWeight:900}}>المفتاح العام</div><div style={{...rtl,fontSize:23,color:"#B9CAD8",marginTop:18}}>يُحفظ لدى الخدمة</div><div style={{margin:"28px auto 0",width:160,height:12,borderRadius:20,background:cyan,boxShadow:`0 0 30px ${cyan}`}}/>
-  </div>
- </div>
- <div style={{...rtl,fontSize:24,color:"#C7D7E6",marginTop:44}}>زوج مفاتيح مرتبط بحسابك — وليس كلمة مرور مشتركة</div>
- </AbsoluteFill>};
-const Signature:React.FC=()=>{const f=useCurrentFrame(),p=interpolate(f,[0,90],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});return <AbsoluteFill style={{justifyContent:"center",alignItems:"center",paddingTop:260,boxSizing:"border-box"}}>
- <div style={{width:760,padding:34,borderRadius:30,background:"#0C2034",border:`1px solid ${cyan}88`,boxShadow:"0 30px 90px #0009"}}>
-  <div style={{...rtl,fontSize:28,color:"#B9CAD8"}}>طلب تحقق فريد من الموقع</div>
-  <div style={{fontFamily:"monospace",fontSize:25,color:cyan,margin:"24px 0",textAlign:"center",letterSpacing:2}}>CHALLENGE · 8F2A…91C</div>
-  <div style={{height:12,borderRadius:20,background:"#FFFFFF18",overflow:"hidden"}}><div style={{height:"100%",width:`${p*100}%`,background:`linear-gradient(90deg,${cyan},${green})`}}/></div>
-  <div style={{...rtl,fontSize:26,fontWeight:800,color:green,marginTop:24}}>توقيع رقمي يُثبت امتلاك المفتاح الخاص</div>
- </div>
- </AbsoluteFill>};
-const Scene:React.FC<{tag:string;title:string;detail:string;visual:React.ReactNode}>=({tag,title,detail,visual})=><AbsoluteFill style={{background:ink,overflow:"hidden"}}>{visual}<Header tag={tag} title={title} detail={detail}/><div style={{position:"absolute",bottom:74,left:0,right:0,textAlign:"center",fontFamily:"Cairo,Arial,sans-serif",fontSize:20,color:"#8195A9"}}>أبو محمد تك · التقنية ببساطة</div></AbsoluteFill>;
-export const PasskeysExplainer:React.FC=()=> <AbsoluteFill style={{background:ink}}>
- <Sequence from={0} durationInFrames={180}><Scene tag="01 / THE PROBLEM" title="كلمة المرور نقطة ضعف" detail="قد تُسرق أو تُعاد استخدامها أو تقع في صفحة تصيّد مزيفة." visual={<ProcessVisual steps={["إعادة استخدام كلمة المرور","تسريب بيانات تسجيل الدخول","صفحة تصيّد تنتحل الموقع"]}/>}/></Sequence>
- <Sequence from={180} durationInFrames={180}><Scene tag="02 / KEY PAIR" title="بدلاً منها: مفتاحان" detail="جهازك ينشئ زوج مفاتيح تشفير: خاص لا يغادر جهازك، وعام تحفظه الخدمة." visual={<KeyPair/>}/></Sequence>
- <Sequence from={360} durationInFrames={180}><Scene tag="03 / CHALLENGE" title="الخدمة ترسل تحدياً" detail="عند تسجيل الدخول، يطلب الموقع توقيعاً رقمياً لتحدٍ جديد." visual={<Signature/>}/></Sequence>
- <Sequence from={540} durationInFrames={180}><Scene tag="04 / LOCAL UNLOCK" title="أثبت هويتك على جهازك" detail="بالبصمة أو الوجه أو رمز الجهاز، تسمح لجهازك باستخدام المفتاح الخاص محلياً." visual={<DeviceVisual name="PASSKEY" screenTitle="تأكيد هويتك" rows={["بصمة أو وجه","فتح المفتاح محلياً","توقيع التحدي"]}/>}/></Sequence>
- <Sequence from={720} durationInFrames={180}><Scene tag="05 / VERIFIED" title="لا كلمة مرور تُرسل" detail="الخدمة تتحقق بالمفتاح العام من التوقيع؛ المفتاح الخاص لا يُرسل إليها." visual={<ProcessVisual steps={["توقيع التحدي على جهازك","إرسال التوقيع فقط","التحقق بالمفتاح العام"]}/>}/></Sequence>
- </AbsoluteFill>;
+const C={cyan:"#48E7FF",blue:"#278BFF",green:"#65E0B0",amber:"#FFC078",red:"#FF7185",white:"#F4F8FF",muted:"#A9C0D8"};
+const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
+const p=(f:number,a=0,b=24)=>interpolate(f,[a,a+b],[0,1],clamp);
+const txt:React.CSSProperties={fontFamily:"Cairo,Arial,sans-serif",direction:"rtl",color:C.white};
+const Card:React.FC<{x:number;y:number;w:number;h:number;color?:string;children:React.ReactNode;opacity?:number}> = q=><g opacity={q.opacity??1}><rect x={q.x-q.w/2} y={q.y-q.h/2} width={q.w} height={q.h} rx="30" fill="url(#glass)" stroke={q.color??C.cyan} strokeWidth="3" strokeOpacity=".7"/>{q.children}</g>;
+const Icon:React.FC<{kind:"server"|"key"|"finger"|"shield"|"globe"|"warning"|"check";x:number;y:number;scale?:number;color?:string}> = ({kind,x,y,scale=1,color=C.cyan})=><g transform={`translate(${x} ${y}) scale(${scale})`} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+ {kind==="server"&&<><rect x="-66" y="-76" width="132" height="54" rx="12"/><rect x="-66" y="4" width="132" height="54" rx="12"/><path d="M-42-49h6m18 0h6M-42 31h6m18 0h6"/></>}
+ {kind==="key"&&<><circle cx="-28" cy="-4" r="34"/><path d="M5-4h75m-20 0v23m-20-23v15"/></>}
+ {kind==="finger"&&<><path d="M-38 15c0-58 76-58 76 0M-19 40c-5-17-7-37 0-53 9-19 37-15 42 5 5 18 1 43-7 63M-55-5c5-51 51-79 94-45M-47 42c-8-23-9-47-2-68M-20 66c-10-22-13-46-8-69"/></>}
+ {kind==="shield"&&<><path d="M0-78 62-52v48c0 45-27 73-62 94C-35 69-62 41-62-4v-48z"/><path d="m-28 0 19 20 39-44"/></>}
+ {kind==="globe"&&<><circle r="68"/><path d="M-68 0h136M0-68c-35 36-35 100 0 136M0-68c35 36 35 100 0 136M-54-38h108M-54 38h108"/></>}
+ {kind==="warning"&&<><path d="M0-74 75 62h-150z"/><path d="M0-25v43m0 22v2"/></>}
+ {kind==="check"&&<><circle r="66"/><path d="m-32 0 22 24 46-52"/></>}
+ </g>;
+const Defs=()=><svg width="0" height="0" style={{position:"absolute"}}><defs><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#174568"/><stop offset="1" stopColor="#081526"/></linearGradient></defs></svg>;
+const Shell:React.FC<{eyebrow:string;title:string;sub:string;children:React.ReactNode;caption:string[];active:number}> = q=><KitStage seed={q.active*13}><Defs/><KTitle eyebrow={q.eyebrow} before={q.title} highlight="" top={145}/>{q.children}<KCaptions words={q.caption} framesPerWord={18}/><KProgress steps={["الخطر","المفتاح","التحدي","التحقق"]} active={q.active}/><div style={{position:"absolute",bottom:300,left:0,right:0,textAlign:"center",fontSize:18,color:"#7895B3",...txt}}>أبو محمد تك · التقنية ببساطة</div></KitStage>;
+const Hook:React.FC=()=>{const f=useCurrentFrame(),a=p(f,5,25);return <Shell eyebrow="تسجيل الدخول يتغير" title="كلمة المرور يمكن تقليدها" sub="" caption={["صفحة","مزيفة","تسرق","كلمتك"]} active={0}><div style={{position:"absolute",top:590,left:75,right:75,display:"flex",justifyContent:"space-around",alignItems:"center"}}>
+ <div style={{width:365,height:460,borderRadius:28,padding:25,background:"linear-gradient(145deg,#38202C,#101626)",border:"2px solid "+C.red,opacity:a,transform:`translateY(${(1-a)*50}px)`,...txt}}>
+ <div style={{display:"flex",justifyContent:"space-between",fontSize:19,color:C.muted}}><span>secure-login.example</span><Icon kind="warning" x={0} y={0} scale={.25} color={C.red}/></div>
+ <div style={{fontSize:30,fontWeight:900,textAlign:"center",marginTop:45}}>تسجيل الدخول</div>
+ <div style={{marginTop:35,padding:18,borderRadius:13,background:"#FFFFFF12",fontSize:20}}>البريد الإلكتروني</div><div style={{marginTop:16,padding:18,borderRadius:13,background:"#FFFFFF12",fontSize:20}}>••••••••••</div>
+ <div style={{marginTop:25,padding:18,borderRadius:13,background:C.red,color:"#160B12",fontWeight:900,textAlign:"center",fontSize:23}}>إرسال كلمة المرور</div>
+ <div style={{textAlign:"center",marginTop:22,color:C.red,fontSize:20,fontWeight:900}}>صفحة تنتحل الموقع</div></div>
+ <div style={{width:330,textAlign:"center",...txt}}><Icon kind="warning" x={165} y={40} scale={1.25} color={C.red}/><div style={{fontSize:32,fontWeight:900,color:C.red,marginTop:50}}>كلمة سر قابلة للسرقة</div><div style={{fontSize:22,color:C.muted,marginTop:18}}>حتى لو بدا الموقع مقنعاً</div></div>
+ </div></Shell>};
+const Keys:React.FC=()=>{const f=useCurrentFrame(),a=p(f,6,28);return <Shell eyebrow="البديل: Passkeys" title="جهازك ينشئ مفتاحين" sub="" caption={["مفتاح","خاص","يبقى","على جهازك"]} active={1}><div style={{position:"absolute",top:620,left:60,right:60,display:"flex",justifyContent:"space-around",alignItems:"center"}}>
+ <div style={{width:390,height:450,borderRadius:30,background:"linear-gradient(145deg,#103B38,#071A22)",border:"2px solid "+C.green,padding:22,opacity:a,transform:`translateY(${(1-a)*45}px)`,...txt}}>
+ <Icon kind="key" x={195} y={120} scale={1.2} color={C.green}/><div style={{fontSize:32,fontWeight:900,textAlign:"center",marginTop:60}}>المفتاح الخاص</div><div style={{fontSize:22,textAlign:"center",color:C.muted,marginTop:20}}>محمي داخل جهازك</div><div style={{fontSize:18,color:C.green,textAlign:"center",marginTop:42}}>لا يُرسل إلى الموقع</div></div>
+ <div style={{fontSize:56,color:C.cyan,opacity:a}}>↔</div>
+ <div style={{width:390,height:450,borderRadius:30,background:"linear-gradient(145deg,#12395B,#071727)",border:"2px solid "+C.cyan,padding:22,opacity:a,transform:`translateY(${(1-a)*-45}px)`,...txt}}>
+ <Icon kind="key" x={195} y={120} scale={1.2} color={C.cyan}/><div style={{fontSize:32,fontWeight:900,textAlign:"center",marginTop:60}}>المفتاح العام</div><div style={{fontSize:22,textAlign:"center",color:C.muted,marginTop:20}}>تحتفظ به الخدمة</div><div style={{fontSize:18,color:C.cyan,textAlign:"center",marginTop:42}}>يُستخدم للتحقق</div></div>
+ </div><div style={{position:"absolute",top:1130,left:100,right:100,textAlign:"center",fontSize:21,color:C.muted,...txt}}>بعض الأنظمة تزامن مفاتيح المرور مشفّرة بين أجهزتك</div></Shell>};
+const Challenge:React.FC=()=>{const f=useCurrentFrame(),a=p(f,3,38),x=interpolate(f,[8,130],[160,920],clamp);return <Shell eyebrow="عند محاولة الدخول" title="الخادم يرسل تحدياً جديداً" sub="" caption={["الخادم","يرسل","تحدياً","فريداً"]} active={2}><svg viewBox="0 0 1080 1920" style={{position:"absolute",inset:0,width:"100%",height:"100%"}}>
+ <path d="M245 900 C430 690 650 690 835 900" stroke={C.cyan} strokeWidth="5" strokeDasharray="12 16" fill="none" opacity=".6"/>
+ <path d="M245 900 C430 690 650 690 835 900" stroke={C.cyan} strokeWidth="4" strokeDasharray="600" strokeDashoffset={600*(1-a)} fill="none"/>
+ <Card x={245} y={900} w={280} h={320}><Icon kind="server" x={245} y={875} scale={.8}/><text x="245" y="1000" textAnchor="middle" fill={C.white} fontSize="30">الخادم</text></Card>
+ <Card x={835} y={900} w={280} h={320} color={C.green}><Icon kind="key" x={835} y={875} scale={.8} color={C.green}/><text x="835" y="1000" textAnchor="middle" fill={C.white} fontSize="30">جهازك</text></Card>
+ <circle cx={x} cy={900-(Math.sin((x-160)/760*Math.PI)*210)} r="22" fill={C.white} stroke={C.cyan} strokeWidth="6"/>
+ </svg><div style={{position:"absolute",top:1120,left:120,right:120,padding:26,borderRadius:24,background:"#0D2941",border:"1px solid "+C.cyan,textAlign:"center",...txt}}><div style={{fontSize:18,color:C.cyan}}>CHALLENGE · NONCE</div><div style={{fontSize:28,fontWeight:900,marginTop:12}}>طلب عشوائي لا يُعاد استخدامه</div></div></Shell>};
+const Unlock:React.FC=()=>{const f=useCurrentFrame(),a=p(f,0,22);return <Shell eyebrow="التحقق محلياً" title="أنت تفتح المفتاح على جهازك" sub="" caption={["بصمة","أو وجه","أو رمز","الجهاز"]} active={2}><div style={{position:"absolute",top:600,left:0,right:0,display:"flex",justifyContent:"center",alignItems:"center",gap:55}}><KPhone app="PASSKEY" title="تأكيد هويتك" rows={["استخدم البصمة","السماح بتوقيع الطلب"]}/><div style={{width:310,height:400,borderRadius:30,border:"2px solid "+C.green,background:"linear-gradient(145deg,#123B37,#071923)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",opacity:a,transform:`scale(${.9+.1*a})`,...txt}}><Icon kind="finger" x={155} y={100} scale={1.25} color={C.green}/><div style={{fontSize:28,fontWeight:900,marginTop:80}}>تأكيد محلي</div><div style={{fontSize:19,color:C.muted,marginTop:16}}>لا ترسل بصمتك للموقع</div></div></div></Shell>};
+const Verify:React.FC=()=>{const f=useCurrentFrame(),a=p(f,4,25);return <Shell eyebrow="النتيجة" title="التوقيع يثبت هويتك" sub="" caption={["توقيع","يرسل","للخدمة","ثم تتحقق"]} active={3}><div style={{position:"absolute",top:610,left:0,right:0,display:"flex",justifyContent:"center",alignItems:"center",gap:35}}>
+ <div style={{width:330,height:390,borderRadius:28,padding:25,background:"#0D2941",border:"2px solid "+C.green,opacity:a,...txt}}><Icon kind="shield" x={165} y={105} scale={1.1} color={C.green}/><div style={{fontSize:29,fontWeight:900,textAlign:"center",marginTop:80}}>توقيع رقمي</div><div style={{fontSize:19,color:C.muted,textAlign:"center",marginTop:15}}>على التحدي الجديد</div></div>
+ <div style={{fontSize:48,color:C.cyan}}>→</div>
+ <div style={{width:330,height:390,borderRadius:28,padding:25,background:"#0D2941",border:"2px solid "+C.cyan,opacity:a,...txt}}><Icon kind="server" x={165} y={105} scale={1.1}/><div style={{fontSize:29,fontWeight:900,textAlign:"center",marginTop:80}}>الخدمة تتحقق</div><div style={{fontSize:19,color:C.muted,textAlign:"center",marginTop:15}}>باستخدام المفتاح العام</div></div>
+ </div><div style={{position:"absolute",top:1120,left:120,right:120,padding:28,borderRadius:24,background:"#103A34",border:"2px solid "+C.green,textAlign:"center",...txt}}><Icon kind="check" x={75} y={68} scale={.48} color={C.green}/><div style={{fontSize:29,fontWeight:900,color:C.green}}>تم التحقق — دون إرسال كلمة مرور</div></div><div style={{position:"absolute",top:1400,left:0,right:0}}><KEnding title="أبو محمد تك" subtitle="تابعنا لتفهم التقنية"/></div></Shell>};
+export const PasskeysExplainer:React.FC=()=> <AbsoluteFill><Sequence from={0} durationInFrames={180}><Hook/></Sequence><Sequence from={180} durationInFrames={180}><Keys/></Sequence><Sequence from={360} durationInFrames={180}><Challenge/></Sequence><Sequence from={540} durationInFrames={180}><Unlock/></Sequence><Sequence from={720} durationInFrames={180}><Verify/></Sequence></AbsoluteFill>;

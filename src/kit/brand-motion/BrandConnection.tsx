@@ -25,6 +25,12 @@ export const BrandConnection: React.FC<BrandConnectionProps> = ({
   return <div data-brand-motion="connection" style={{display: "flex", alignItems: "center", justifyContent: "center", gap: 12, width: "100%", ...style}}>
     {nodes.map((node, index) => {
       const start = node.activeFromFrame ?? index * Math.floor(flowDurationFrames / nodes.length);
+      const logo = React.isValidElement(node.logo) && node.logo.type === "svg"
+        ? React.cloneElement(node.logo as React.ReactElement<React.SVGProps<SVGSVGElement>>, {
+            width: "100%", height: "100%", preserveAspectRatio: "xMidYMid meet",
+            style: {...(node.logo.props as React.SVGProps<SVGSVGElement>).style, maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto"}
+          })
+        : node.logo;
       const active = interpolate(frame, [start, start + (node.activeDurationFrames ?? 18)], [0, 1], {extrapolateLeft: "clamp", extrapolateRight: "clamp"});
       return <React.Fragment key={node.id}>
         <div data-brand-node={node.id} data-active={active > 0.5 ? "true" : "false"} style={{
@@ -35,7 +41,7 @@ export const BrandConnection: React.FC<BrandConnectionProps> = ({
           boxShadow: active > 0.5 ? `0 0 22px ${flowColor}55` : "none",
           transform: `scale(${1 + active * 0.045})`
         }}>
-          <span style={{display: "grid", placeItems: "center", width: 58, height: 58, lineHeight: 0}}>{node.logo}</span>
+          <span style={{display: "grid", placeItems: "center", width: 58, height: 58, maxWidth: 58, maxHeight: 58, lineHeight: 0}}>{logo}</span>
           <strong style={{fontSize: 16, lineHeight: 1.2}}>{node.name}</strong>
           <span data-brand-role={node.id} style={{fontSize: 12, padding: "4px 8px", borderRadius: 20, color: active > 0.5 ? flowColor : "#8997A8", background: active > 0.5 ? `${flowColor}18` : "rgba(120,140,160,.08)"}}>{node.role}</span>
         </div>

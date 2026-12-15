@@ -127,12 +127,12 @@ def main():
                   for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
                     const a=boxes[i],b=boxes[j],w=Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x));
                     const h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)),area=w*h,base=Math.min(a.width*a.height,b.width*b.height);
-                    if(base>0&&area/base>.25) overlaps.push({a:a.text,b:b.text,ratio:Number((area/base).toFixed(3))});
+                    if(base>0&&area/base>.25&&a.opacity>.85&&b.opacity>.85) overlaps.push({a:a.text,b:b.text,ratio:Number((area/base).toFixed(3)),opacityA:Number(a.opacity.toFixed(2)),opacityB:Number(b.opacity.toFixed(2))});
                   }
                   for(const a of boxes)for(const b of visualBoxes.filter(v=>v.overlapEligible)){
                     const w=Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x)),h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y));
                     const area=w*h,base=Math.min(a.width*a.height,b.width*b.height);
-                    if(base>0&&area/base>.75) overlaps.push({a:a.text,b:'visual:'+b.tag,ratio:Number((area/base).toFixed(3))});
+                    if(base>0&&area/base>.75&&a.opacity>.85) overlaps.push({a:a.text,b:'visual:'+b.tag,ratio:Number((area/base).toFixed(3)),opacityA:Number(a.opacity.toFixed(2))});
                   }
                   return {width:args.width,height:args.height,cairoReady:document.fonts.check('32px Cairo'),
                     textCount:boxes.length,arabicCount:arabic.length,visualElementCount:visualBoxes.length,

@@ -72,10 +72,10 @@ export function validateProject(input: unknown): ProjectSpec {
     ids.add(s.id);
     if (!Number.isFinite(s.durationSeconds) || s.durationSeconds <= 0 || s.durationSeconds > 120 || s.duration !== s.durationSeconds) throw new Error(`Scene ${s.id} requires a valid duration`);
     const expectedFrames = Math.round(s.durationSeconds * p.fps);
-    if (!Number.isInteger(s.startFrame) || !Number.isInteger(s.endFrame) || s.startFrame !== cursor || s.endFrame - s.startFrame !== expectedFrames) {
-      throw new Error(`Scene ${s.id} has conflicting frame accounting: expected ${cursor}–${cursor + expectedFrames}, received ${s.startFrame}–${s.endFrame}`);
+    if (!Number.isInteger(s.startFrame) || !Number.isInteger(s.endFrame) || s.startFrame < 0 || s.startFrame > cursor || s.endFrame - s.startFrame !== expectedFrames) {
+      throw new Error(`Scene ${s.id} has conflicting frame accounting: expected a ${expectedFrames}-frame range starting between 0 and ${cursor}, received ${s.startFrame}–${s.endFrame}`);
     }
-    cursor = s.endFrame;
+    cursor = Math.max(cursor, s.endFrame);
     requiredText(s.visualMetaphor, "visualMetaphor", s.id);
     requiredText(s.visualStyle, "visualStyle", s.id);
     requiredText(s.cameraMotivation, "cameraMotivation", s.id);

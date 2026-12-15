@@ -34,7 +34,7 @@ jobs:
           for path in workflows:
               content = path.read_text(encoding="utf-8")
               assert not re.search(r"(?m)^  push:", content), f"{path}: automatic push trigger remains"
-              assert "npm install" not in content, f"{path}: npm install remains"
+              assert "npm " + "install" not in content, f"{path}: npm install remains"
               assert not re.search(r"(?i)\\b(?:git\\s+(?:commit|push)|gh\\s+pr\\s+create)\\b", content), f"{path}: automatic git write command found"
               assert re.search(r"(?m)^  (?:workflow_dispatch|workflow_call):", content), f"{path}: no supported manual/reusable trigger"
           print(f"RENDER_WORKFLOW_POLICY_PASS: {len(workflows)} workflows")

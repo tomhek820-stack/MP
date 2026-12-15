@@ -19,58 +19,69 @@
       "composition": "MPBatteryCharge",
       "entryPoint": "src/index.tsx",
       "timeline": "projects/battery-charge/scenes.json",
-      "metadata": "projects/battery-charge/brief.json"
+      "metadata": "projects/battery-charge/brief.json",
+      "componentExport": "BatteryChargeVideo"
     },
     "blue-sky": {
       "composition": "MPBlueSky",
       "entryPoint": "src/index.tsx",
-      "timeline": "videos/blue-sky/brief.json"
+      "timeline": "videos/blue-sky/brief.json",
+      "componentExport": "BlueSkyVideo"
     },
     "fictional-coffee": {
       "composition": "MPFictionalCoffee",
       "entryPoint": "src/index.tsx",
-      "timeline": "videos/fictional-coffee/brief.json"
+      "timeline": "videos/fictional-coffee/brief.json",
+      "componentExport": "FictionalCoffeeVideo"
     },
     "gps-location": {
       "composition": "MPGPSLocation",
       "entryPoint": "src/index.tsx",
-      "timeline": "projects/gps-location/project.json"
+      "timeline": "projects/gps-location/project.json",
+      "componentExport": "GPSLocationExplainer"
     },
     "kit-proof": {
       "composition": "MPCloudSync",
       "entryPoint": "src/index.tsx",
-      "timeline": "projects/kit-proof/scenes.json"
+      "timeline": "projects/kit-proof/scenes.json",
+      "componentExport": "CloudSyncVideo"
     },
     "luxury-gold": {
       "composition": "MPLuxuryAd",
       "entryPoint": "src/index.tsx",
-      "timeline": "projects/luxury-gold/project.json"
+      "timeline": "projects/luxury-gold/project.json",
+      "componentExport": "LuxuryGoldVideo"
     },
     "motion-showcase": {
       "composition": "MPMotionAll60",
       "entryPoint": "src/index.tsx",
-      "timeline": "motion/presets.ts"
+      "timeline": "motion/presets.ts",
+      "componentExport": "MotionShowcase"
     },
     "nfc-payment": {
       "composition": "MPNFCPayment",
       "entryPoint": "src/index.tsx",
-      "timeline": "videos/nfc-payment/scenes.json"
+      "timeline": "videos/nfc-payment/scenes.json",
+      "componentExport": "NfcPaymentVideo"
     },
     "noise-cancel": {
       "composition": "MPNoiseCancel",
       "entryPoint": "src/index.tsx",
-      "timeline": "projects/noise-cancel/scenes.json"
+      "timeline": "projects/noise-cancel/scenes.json",
+      "componentExport": "NoiseCancelVideo"
     },
     "phone-inside": {
       "composition": "MPTouchScreen",
       "entryPoint": "src/index.tsx",
       "timeline": "videos/phone-inside/episode-05.md",
-      "metadata": "videos/phone-inside/episode-05.json"
+      "metadata": "videos/phone-inside/episode-05.json",
+      "componentExport": "TouchScreenVideo"
     },
     "three-ai-tools": {
       "composition": "MPThreeAITools",
       "entryPoint": "src/three-ai-tools-index.tsx",
-      "timeline": "projects/three-ai-tools/scenes.json"
+      "timeline": "projects/three-ai-tools/scenes.json",
+      "componentExport": "AIToolsShowcase"
     }
   }
 }

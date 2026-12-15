@@ -70,6 +70,8 @@ jobs:
         with:
           name: mp-cloud-sync-vs-backup-15s
           path: |
+            out/cloud-sync-picture.mp4
+            out/cloud-sync-sfx.wav
             out/cloud-sync-vs-backup.mp4
             out/cover.jpg
             out/contact-sheet.jpg

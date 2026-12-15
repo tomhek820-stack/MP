@@ -171,6 +171,7 @@ def write_event_contact_sheets(video: str | Path, contract_path: str | Path, out
     images = sorted(frames_dir.glob("event-*.png"))
     if len(images) != len(markers):
         raise RuntimeError(f"Extracted {len(images)} event frames but expected {len(markers)}")
+    for old_sheet in out.glob("contact-sheet-*.png"): old_sheet.unlink()
     for page_index in range((len(images) + 11) // 12):
         subset = list(zip(images[page_index*12:(page_index+1)*12], markers[page_index*12:(page_index+1)*12]))
         sheet = Image.new("RGB", (4*360, 3*470), (20, 25, 34))

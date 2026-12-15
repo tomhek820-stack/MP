@@ -1,7 +1,6 @@
 import React, {useEffect, useRef} from "react";
 import {createRoot} from "react-dom/client";
 import {Player, type PlayerRef} from "@remotion/player";
-import {withCairoFont} from "../src/kit/fonts";
 import {BatteryChargeVideo} from "../src/BatteryChargeVideo";
 import {BlueSkyVideo} from "../src/BlueSkyVideo";
 import {FictionalCoffeeVideo} from "../src/FictionalCoffeeVideo";
@@ -40,17 +39,17 @@ const luxuryDuration = luxuryProject.scenes.reduce(
 );
 
 const registry: Record<string, Entry> = {
-  "battery-charge": {composition:"MPBatteryCharge",component:withCairoFont(BatteryChargeVideo),width:1080,height:1920,fps:30,durationInFrames:900},
-  "blue-sky": {composition:"MPBlueSky",component:withCairoFont(BlueSkyVideo),width:1080,height:1920,fps:30,durationInFrames:450},
-  "fictional-coffee": {composition:"MPFictionalCoffee",component:withCairoFont(FictionalCoffeeVideo),width:1080,height:1920,fps:30,durationInFrames:450},
-  "gps-location": {composition:"MPGPSLocation",component:withCairoFont(GPSLocationExplainer),width:1080,height:1920,fps:30,durationInFrames:900},
-  "kit-proof": {composition:"MPCloudSync",component:withCairoFont(CloudSyncVideo),width:1080,height:1920,fps:30,durationInFrames:450},
-  "luxury-gold": {composition:"MPLuxuryAd",component:withCairoFont(LuxuryGoldVideo),width:luxuryProject.width,height:luxuryProject.height,fps:luxuryProject.fps,durationInFrames:luxuryDuration},
-  "motion-showcase": {composition:"MPMotionAll60",component:withCairoFont(MotionShowcase),width:1920,height:1080,fps:30,durationInFrames:3600},
-  "nfc-payment": {composition:"MPNFCPayment",component:withCairoFont(NfcPaymentVideo),width:1080,height:1920,fps:30,durationInFrames:1200},
-  "noise-cancel": {composition:"MPNoiseCancel",component:withCairoFont(NoiseCancelVideo),width:1080,height:1920,fps:30,durationInFrames:1200},
-  "phone-inside": {composition:"MPTouchScreen",component:withCairoFont(TouchScreenVideo),width:1080,height:1920,fps:30,durationInFrames:900},
-  "three-ai-tools": {composition:"MPThreeAITools",component:withCairoFont(AIToolsShowcase),width:1080,height:1920,fps:motionTiming.fps,durationInFrames:motionTiming.totalFrames,inputProps:{timing:motionTiming}}
+  "battery-charge": {composition:"MPBatteryCharge",component:BatteryChargeVideo,width:1080,height:1920,fps:30,durationInFrames:900},
+  "blue-sky": {composition:"MPBlueSky",component:BlueSkyVideo,width:1080,height:1920,fps:30,durationInFrames:450},
+  "fictional-coffee": {composition:"MPFictionalCoffee",component:FictionalCoffeeVideo,width:1080,height:1920,fps:30,durationInFrames:450},
+  "gps-location": {composition:"MPGPSLocation",component:GPSLocationExplainer,width:1080,height:1920,fps:30,durationInFrames:900},
+  "kit-proof": {composition:"MPCloudSync",component:CloudSyncVideo,width:1080,height:1920,fps:30,durationInFrames:450},
+  "luxury-gold": {composition:"MPLuxuryAd",component:LuxuryGoldVideo,width:luxuryProject.width,height:luxuryProject.height,fps:luxuryProject.fps,durationInFrames:luxuryDuration},
+  "motion-showcase": {composition:"MPMotionAll60",component:MotionShowcase,width:1920,height:1080,fps:30,durationInFrames:3600},
+  "nfc-payment": {composition:"MPNFCPayment",component:NfcPaymentVideo,width:1080,height:1920,fps:30,durationInFrames:1200},
+  "noise-cancel": {composition:"MPNoiseCancel",component:NoiseCancelVideo,width:1080,height:1920,fps:30,durationInFrames:1200},
+  "phone-inside": {composition:"MPTouchScreen",component:TouchScreenVideo,width:1080,height:1920,fps:30,durationInFrames:900},
+  "three-ai-tools": {composition:"MPThreeAITools",component:AIToolsShowcase,width:1080,height:1920,fps:motionTiming.fps,durationInFrames:motionTiming.totalFrames,inputProps:{timing:motionTiming}}
 };
 
 const selected = new URLSearchParams(window.location.search).get("video") || "";

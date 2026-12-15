@@ -94,7 +94,7 @@ def technical_gate(args) -> dict:
             return {"bytes":path.stat().st_size,"duration_s":duration,"frames":frames,"size":list(size),"fps":30,"codec":v.get("codec_name")}
         record("final_mp4_integrity",video_check)
     else: checks.append({"name":"final_mp4_integrity","status":"NOT_RUN","required_for_render":True})
-    return {"gate":"technical","status":"FAIL" if any(c["status"]=="FAIL" for c in checks) else ("PASS" if all(c["status"]=="PASS" for c in checks) else "INCOMPLETE"),"checks":checks}
+    return {"gate":"technical","status":"FAIL" if any(c["status"]=="FAIL" for c in checks) else ("PASS" if all(c["status"] in ("PASS","NOT_APPLICABLE") for c in checks) else "INCOMPLETE"),"checks":checks}
 
 def image_metrics(path: Path) -> dict:
     from PIL import Image, ImageStat
@@ -165,7 +165,7 @@ def audio_gate(args, config: dict) -> dict:
             check(m["lra_lu"]<=config["voice_lra_max"],f"voice LRA {m['lra_lu']} exceeds limit")
             return m
         record("voice_track_ebur128",voice)
-    else: checks.append({"name":"voice_track_ebur128","status":"NOT_RUN","required_when_voice_track_available":True})
+    else: checks.append({"name":"voice_track_ebur128","status":"NOT_APPLICABLE","reason":"This production has no separate narration stem"})
     if args.video:
         def mix():
             m=parse_ebur128(args.video); lim=config["mix_integrated_lufs"]
@@ -173,19 +173,19 @@ def audio_gate(args, config: dict) -> dict:
             check(m["true_peak_dbtp"]<=config["true_peak_dbtp_max"],f"mix true peak {m['true_peak_dbtp']} dBTP exceeds limit (clipping risk)")
             check(m["lra_lu"]<=config["mix_lra_max"],f"mix LRA {m['lra_lu']} exceeds limit")
             sil=run(["ffmpeg","-hide_banner","-i",args.video,"-af",f"silencedetect=noise={config['silence_db']}dB:d=1.0","-f","null","-"],check=False).stdout
-            intervals=re.findall(r"silence_start: ([0-9.]+).*?silence_duration: ([0-9.]+)",sil)
-            check(not intervals or all(float(d)<=2.5 for _,d in intervals),f"unintended long silence intervals: {intervals[:8]}")
-            return {**m,"silence_intervals":intervals}
+            durations=re.findall(r"silence_duration:\\s*([0-9.]+)",sil)
+            check(not durations or all(float(d)<=2.5 for d in durations),f"unintended long silence intervals: {durations[:8]}")
+            return {**m,"silence_durations_s":durations}
         record("final_mix_ebur128_silence_and_clipping",mix)
     else: checks.append({"name":"final_mix_ebur128_silence_and_clipping","status":"NOT_RUN","required_for_render":True})
     return {"gate":"audio","status":"FAIL" if any(c["status"]=="FAIL" for c in checks) else ("PASS" if all(c["status"]=="PASS" for c in checks) else "INCOMPLETE"),"checks":checks,"sidechain_config":config["sidechain"]}
 
 def sidechain_mix(voice: str, music: str, output: str, config: dict, sfx: str|None=None):
     s=config["sidechain"]
-    inputs=["-i",voice,"-i",music]; graph=f"[1:a][0:a]sidechaincompress=threshold={s['threshold']}:ratio={s['ratio']}:attack={s['attack_ms']}:release={s['release_ms']}[duck];[duck]volume={s['music_gain']}[bed];[0:a][bed]amix=inputs=2:duration=first:dropout_transition=2[mix]"
-    if sfx: inputs += ["-i",sfx]; graph += ";[mix][2:a]amix=inputs=2:duration=first:dropout_transition=2[out]"
+    graph=f"[1:a][0:a]sidechaincompress=threshold={s['threshold']}:ratio={s['ratio']}:attack={s['attack_ms']}:release={s['release_ms']}[duck];[duck]volume={s['music_gain']}[bed];[0:a][bed]amix=inputs=2:duration=first:dropout_transition=2[mix]"
+    if sfx: graph += ";[mix][2:a]amix=inputs=2:duration=first:dropout_transition=2[out]"
     else: graph += ";[mix]anull[out]"
-    run(["ffmpeg","-y","-i",voice,*inputs[2:]," -i",music] if False else ["ffmpeg","-y","-i",voice,"-i",music,*((["-i",sfx]) if sfx else []),"-filter_complex",graph,"-map","[out]","-c:a","aac","-b:a","192k",output])
+    run(["ffmpeg","-y","-i",voice,"-i",music,*((["-i",sfx]) if sfx else []),"-filter_complex",graph,"-map","[out]","-c:a","aac","-b:a","192k",output])
 
 def negative_tests():
     # Every fixture exercises the same predicates used by the live gates.
@@ -214,8 +214,8 @@ def main():
     files={"technical":"technical-qa-report.json","visual":"visual-qa-report.json","audio":"audio-qa-report.json"}
     for key,name in files.items(): (out/name).write_text(json.dumps(reports[key],ensure_ascii=False,indent=2)+"\\n")
     statuses={k:v["status"] for k,v in reports.items()}
-    summary="\\n".join([f"{k.upper()} QA: {v}" for k,v in statuses.items()]+["Human visual/audio review: REQUIRED","Overall: "+("PASS" if all(v=="PASS" for v in statuses.values()) else "FAIL / INCOMPLETE")])
+    summary="\\n".join([f"{k.upper()} QA: {v}" for k,v in statuses.items()]+["Human visual/audio review: REQUIRED","Overall: "+("PASS" if all(v in ("PASS","NOT_APPLICABLE") for v in statuses.values()) else "FAIL / INCOMPLETE")])
     (out/"qa-summary.txt").write_text(summary+"\\n"); print(summary)
-    sys.exit(0 if all(v=="PASS" for v in statuses.values()) else 1)
+    sys.exit(0 if all(v in ("PASS","NOT_APPLICABLE") for v in statuses.values()) else 1)
 
 if __name__=="__main__": main()

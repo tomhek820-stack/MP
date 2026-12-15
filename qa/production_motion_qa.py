@@ -80,7 +80,7 @@ def technical_gate(args) -> dict:
         except Exception as e: checks.append({"name":name,"status":"FAIL","error":str(e)})
     if args.run_project_gates:
         for name,cmd in [("typecheck",["npm","run","typecheck"]),("tests",["npm","test"]),
-                         ("assets_verify",["npm","run","assets:verify"]),("director_history",["npm","run","director:history"])]:
+                         ("assets_verify",["npm","run","assets:verify"]),("director_history",["npm","run","director:history"]),("layout_qa",["npm","run","qa:layout"])]:
             record(name,lambda cmd=cmd: {"output":run(cmd).stdout[-1200:]})
     else:
         for name in ("typecheck","tests","assets_verify","director_history"):

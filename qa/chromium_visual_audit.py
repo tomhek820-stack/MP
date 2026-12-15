@@ -33,7 +33,7 @@ def main():
     safe = (config["landscapeSafeArea"] if width > height else config["portraitSafeArea"])
     studio_log = out.parent / "remotion-studio.log"
     with studio_log.open("w", encoding="utf-8") as log:
-        studio = subprocess.Popen(["npx", "remotion", "studio", entry, f"--port={args.port}", "--no-open", "--log=error"],
+        studio = subprocess.Popen(["npx", "remotion", "studio", entry, f"--port={args.port}", "--no-open"],
             stdout=log, stderr=subprocess.STDOUT)
     report = {"browser":"Chromium", "selectedVideo":args.video, "composition":composition,
         "entryPoint":entry, "timelineSource":selected["timeline"], "fps":timeline["fps"],

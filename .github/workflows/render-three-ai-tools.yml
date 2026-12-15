@@ -3,15 +3,6 @@ name: MP — 3 AI Tools (Arabic voice + distinct brand motion)
 on:
   workflow_call:
   workflow_dispatch:
-  push:
-    branches: [engine/core]
-    paths:
-      - projects/three-ai-tools/**
-      - src/AIToolsShowcase.tsx
-      - src/three-ai-tools-index.tsx
-      - scripts/generate_three_ai_tools_voice.py
-      - .github/workflows/render-three-ai-tools.yml
-
 permissions:
   contents: read
 
@@ -37,7 +28,7 @@ jobs:
           python3 -m pip install --break-system-packages numpy soundfile edge-tts
           ffmpeg -version | head -n 1
       - name: Install project dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Prepare Remotion browser
         run: npx remotion browser ensure
       - name: Prepare pinned visual assets

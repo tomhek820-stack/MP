@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-15",
+  "sources": [
+    {
+      "name": "@lobehub/icons-static-svg",
+      "version": "1.107.0",
+      "repository": "https://github.com/lobehub/lobe-icons",
+      "commit": "c71762f85b4eb965f369de91a1063cd5cebbd623",
+      "license": "MIT",
+      "licenseFile": "public/assets/brands/licenses/LOBEHUB-MIT.txt"
+    },
+    {
+      "name": "simple-icons",
+      "version": "16.41.0",
+      "repository": "https://github.com/simple-icons/simple-icons",
+      "commit": "e435c5fbddb13e490f4746281cda378a3c9e7001",
+      "license": "CC0-1.0",
+      "licenseFile": "public/assets/brands/licenses/SIMPLE-ICONS-CC0.txt"
+    },
+    {
+      "name": "SVGL",
+      "version": "5.5.0",
+      "repository": "https://github.com/pheralb/svgl",
+      "commit": "69f2cee92685f6e933ac7b1d9c9ba81c56568ca2",
+      "license": "MIT",
+      "licenseFile": "public/assets/brands/licenses/SVGL-MIT.txt"
+    },
+    {
+      "name": "Lucide (existing local assets)",
+      "version": "unrecorded-upstream-version",
+      "repository": "https://github.com/lucide-icons/lucide",
+      "license": "ISC",
+      "licenseFile": "public/assets/brands/licenses/LUCIDE-ISC.txt"
+    },
+    {
+      "name": "Cairo",
+      "version": "existing checked-in font payload",
+      "repository": "https://github.com/Gue3bara/Cairo",
+      "license": "SIL-OFL-1.1",
+      "licenseFile": "public/assets/fonts/CAIRO-OFL.txt"
+    }
+  ],
+  "assets": [
+    {
+      "name": "OpenAI",
+      "category": "ai",
+      "path": "public/assets/brands/openai.svg",
+      "source": "@lobehub/icons-static-svg@1.107.0 packages/static-svg/icons/openai.svg; commit c71762f85b4eb965f369de91a1063cd5cebbd623",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "fill",
+      "license": "MIT (LobeHub package); OpenAI trademark remains with its owner",
+      "updatedAt": "2026-12-15",
+      "sha256": "7eef968f1a1c3ca2a67807d4bbbff2402ac9ba98af24718161c6ccfc82b2d125"
+    },
+    {
+      "name": "Claude",
+      "category": "ai",
+      "path": "public/assets/brands/claude.svg",
+      "source": "@lobehub/icons-static-svg@1.107.0 packages/static-svg/icons/claude.svg; commit c71762f85b4eb965f369de91a1063cd5cebbd623",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "fill",
+      "license": "MIT (LobeHub package); Anthropic/Claude trademark remains with its owner",
+      "updatedAt": "2026-12-15",
+      "sha256": "9b22c1bb0d5c3a76de28a18d5b180f79772cc7f134f56aad25f4947a76606ed5"
+    },
+    {
+      "name": "Gemini",
+      "category": "ai",
+      "path": "projects/three-ai-tools/assets/gemini.svg",
+      "source": "Existing project asset refreshed from @lobehub/icons-static-svg@1.107.0 packages/static-svg/icons/gemini.svg; commit c71762f85b4eb965f369de91a1063cd5cebbd623",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "fill",
+      "license": "MIT (LobeHub package); Google/Gemini trademark remains with its owner",
+      "updatedAt": "2026-12-15",
+      "sha256": "3af95ca6469b922d5ac3fac14b79989b73a423c3177dc5a70967c0adf8c7943b"
+    },
+    {
+      "name": "Ollama",
+      "category": "ai",
+      "path": "projects/three-ai-tools/assets/ollama.svg",
+      "source": "Existing project asset refreshed from @lobehub/icons-static-svg@1.107.0 packages/static-svg/icons/ollama.svg; commit c71762f85b4eb965f369de91a1063cd5cebbd623",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "fill",
+      "license": "MIT (LobeHub package); Ollama trademark remains with its owner",
+      "updatedAt": "2026-12-15",
+      "sha256": "f6d83db4577c25c94ec60ee818def658b69d4de30587ad0912035a54b0f5b8ab"
+    },
+    {
+      "name": "Hugging Face",
+      "category": "ai",
+      "path": "public/assets/brands/huggingface.svg",
+      "source": "@lobehub/icons-static-svg@1.107.0 packages/static-svg/icons/huggingface.svg; commit c71762f85b4eb965f369de91a1063cd5cebbd623",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "fill",
+      "license": "MIT (LobeHub package); Hugging Face trademark remains with its owner",
+      "updatedAt": "2026-12-15",
+      "sha256": "e846f8ebc8822e5d4f912e1f346242c757d5934c2339b531a18d38b11e861bf7"
+    },
+    {
+      "name": "Cursor",
+      "category": "developer",
+      "path": "public/assets/brands/cursor.svg",
+      "source": "@lobehub/icons-static-svg@1.107.0 packages/static-svg/icons/cursor.svg; commit c71762f85b4eb965f369de91a1063cd5cebbd623",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "fill",
+      "license": "MIT (LobeHub package); Cursor trademark remains with its owner",
+      "updatedAt": "2026-12-15",
+      "sha256": "0eed4f3254adbcd94f12bdfe426e991117460edc4e0a31028f94a32ac2d4e8af"
+    },
+    {
+      "name": "GitHub",
+      "category": "open-source",
+      "path": "public/assets/brands/github.svg",
+      "source": "simple-icons@16.41.0 icons/github.svg; commit e435c5fbddb13e490f4746281cda378a3c9e7001",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "fill",
+      "license": "CC0-1.0 (Simple Icons asset); GitHub trademark remains with its owner",
+      "updatedAt": "2026-12-15",
+      "sha256": "178ce4bd486a7b2c6927e8cf9b0dbedf03035aff6829d60221e12bbf3477da11"
+    },
+    {
+      "name": "Docker",
+      "category": "open-source",
+      "path": "public/assets/brands/docker.svg",
+      "source": "simple-icons@16.41.0 icons/docker.svg; commit e435c5fbddb13e490f4746281cda378a3c9e7001",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "fill",
+      "license": "CC0-1.0 (Simple Icons asset); Docker trademark remains with its owner",
+      "updatedAt": "2026-12-15",
+      "sha256": "bb032b4ee449301111810117fc45511c3474c5cc03234a66c33b5a412e84314e"
+    },
+    {
+      "name": "Linux",
+      "category": "open-source",
+      "path": "public/assets/brands/linux.svg",
+      "source": "simple-icons@16.41.0 icons/linux.svg; commit e435c5fbddb13e490f4746281cda378a3c9e7001",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "fill",
+      "license": "CC0-1.0 (Simple Icons asset); Linux marks remain subject to their owners' terms",
+      "updatedAt": "2026-12-15",
+      "sha256": "9406514da8a0984ed5f25be39bf18733f48d9268ce78ca874cf35c9beb8a572b"
+    },
+    {
+      "name": "Python",
+      "category": "open-source",
+      "path": "public/assets/brands/python.svg",
+      "source": "simple-icons@16.41.0 icons/python.svg; commit e435c5fbddb13e490f4746281cda378a3c9e7001",
+      "fileType": "svg",
+      "variant": "color",
+      "renderMode": "fill",
+      "license": "CC0-1.0 (Simple Icons asset); Python trademarks remain with their owner",
+      "updatedAt": "2026-12-15",
+      "sha256": "21805f30728820207d28b6f3f8410d4d30d5d0c6ae8a52418cad0492a38cce02"
+    },
+    {
+      "name": "FFmpeg",
+      "category": "open-source",
+      "path": "public/assets/brands/ffmpeg.svg",
+      "source": "simple-icons@16.41.0 icons/ffmpeg.svg; commit e435c5fbddb13e490f4746281cda378a3c9e7001",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "fill",
+      "license": "CC0-1.0 (Simple Icons asset); FFmpeg marks remain with their owner",
+      "updatedAt": "2026-12-15",
+      "sha256": "87f5d6ccf84355881709258223d3f332d92118aa5f86135ca29d6fd9feb013ac"
+    },
+    {
+      "name": "Remotion",
+      "category": "developer",
+      "path": "public/assets/brands/remotion.svg",
+      "source": "SVGL@5.5.0 static/library/remotion.svg; commit 69f2cee92685f6e933ac7b1d9c9ba81c56568ca2",
+      "fileType": "svg",
+      "variant": "color",
+      "renderMode": "complex",
+      "license": "SVGL repository MIT; Remotion mark remains subject to Remotion's trademark terms",
+      "updatedAt": "2026-12-15",
+      "sha256": "9c542bb092daf2c8e1a4c77edd2f622f34e5e517a320d06d93324a95c9de4728"
+    },
+    {
+      "name": "Audio Waveform",
+      "category": "conceptual",
+      "path": "projects/three-ai-tools/assets/audio-waveform.svg",
+      "source": "Existing checked-in Lucide conceptual SVG; upstream version not recorded",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "stroke",
+      "license": "ISC (Lucide); see public/assets/brands/licenses/LUCIDE-ISC.txt",
+      "updatedAt": "2026-12-15",
+      "sha256": "743f2e70cb2abb4ed010edd2eb724d26b8483bd7acc9dbf38a51e9e84288be6b"
+    },
+    {
+      "name": "Book Open Text",
+      "category": "conceptual",
+      "path": "projects/three-ai-tools/assets/book-open-text.svg",
+      "source": "Existing checked-in Lucide conceptual SVG; upstream version not recorded",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "stroke",
+      "license": "ISC (Lucide); see public/assets/brands/licenses/LUCIDE-ISC.txt",
+      "updatedAt": "2026-12-15",
+      "sha256": "393692fbe9fbefae107440e9c1fd1123f309906893f766d88ca081e6c98cc440"
+    },
+    {
+      "name": "Cloud Off",
+      "category": "conceptual",
+      "path": "projects/three-ai-tools/assets/cloud-off.svg",
+      "source": "Existing checked-in Lucide conceptual SVG; upstream version not recorded",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "stroke",
+      "license": "ISC (Lucide); see public/assets/brands/licenses/LUCIDE-ISC.txt",
+      "updatedAt": "2026-12-15",
+      "sha256": "fb36d28a72b56275a457051b898ca9e54b4f48e3fe9d5ff48d6260c48245e236"
+    },
+    {
+      "name": "File Text",
+      "category": "conceptual",
+      "path": "projects/three-ai-tools/assets/file-text.svg",
+      "source": "Existing checked-in Lucide conceptual SVG; upstream version not recorded",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "stroke",
+      "license": "ISC (Lucide); see public/assets/brands/licenses/LUCIDE-ISC.txt",
+      "updatedAt": "2026-12-15",
+      "sha256": "1fa4fb371cac8950c073bfac6169183b07a86d14700caeabdfd522449d65c7f5"
+    },
+    {
+      "name": "Server",
+      "category": "conceptual",
+      "path": "projects/three-ai-tools/assets/server.svg",
+      "source": "Existing checked-in Lucide conceptual SVG; upstream version not recorded",
+      "fileType": "svg",
+      "variant": "mono",
+      "renderMode": "stroke",
+      "license": "ISC (Lucide); see public/assets/brands/licenses/LUCIDE-ISC.txt",
+      "updatedAt": "2026-12-15",
+      "sha256": "356229ce96ac1e293ff45c12641f79f2377215e6f3970c50819dec280058392f"
+    },
+    {
+      "name": "Cairo",
+      "category": "conceptual",
+      "path": "public/assets/fonts/Cairo.ttf",
+      "source": "Existing checked-in Cairo.ttf.base64 from Cairo Project / Gue3bara/Cairo; decoded locally without modification",
+      "fileType": "ttf",
+      "variant": "mono",
+      "renderMode": "unsupported",
+      "license": "SIL Open Font License 1.1; see public/assets/fonts/CAIRO-OFL.txt",
+      "updatedAt": "2026-12-15",
+      "sha256": "80b72c9d8a896132adafc20e7cc6763e34e7eb2d0073b2df87c9593f342478b8"
+    }
+  ]
+}

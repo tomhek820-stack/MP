@@ -15,7 +15,7 @@ test("unified manifest hashes, licenses and SVG XML are valid", () => {
   const result = execFileSync("python3", ["scripts/prepare-cairo-font.py"], {encoding: "utf8"});
   assert.match(result, /CAIRO_FONT_READY/);
   const output = execFileSync("python3", ["scripts/verify-brand-assets.py"], {encoding: "utf8"});
-  assert.match(output, /BRAND_ASSETS_OK assets=18 svg=17 fonts=1/);
+  assert.match(output, /BRAND_ASSETS_OK assets=19 svg=18 fonts=1/);
 });
 
 test("manifest covers required AI, developer, open-source and conceptual assets", () => {
@@ -42,19 +42,19 @@ test("BrandReveal and BrandExit render responsive wrappers without forcing a dis
 test("BrandDrawOn supports stroke, fill, gradient and complex manifest modes", () => {
   const stroke = renderToStaticMarkup(createElement(BrandDrawOn, {assetName: "Audio Waveform", frame: 12, children: svg}));
   const fill = renderToStaticMarkup(createElement(BrandDrawOn, {assetName: "OpenAI", frame: 12, children: svg}));
-  const gradient = renderToStaticMarkup(createElement(BrandDrawOn, {assetName: "Python", frame: 12, children: svg}));
+  const gradient = renderToStaticMarkup(createElement(BrandDrawOn, {assetName: "Gradient Signal", frame: 12, children: svg}));
   const complex = renderToStaticMarkup(createElement(BrandDrawOn, {assetName: "Remotion", frame: 12, children: svg}));
   assert.match(stroke, /data-brand-draw-mode="stroke"/);
   assert.match(stroke, /stroke-dasharray:1/);
   assert.match(fill, /data-brand-draw-mode="fill"/);
   assert.match(fill, /clip-path:inset/);
-  assert.match(gradient, /data-brand-draw-mode="fill"/);
+  assert.match(gradient, /data-brand-draw-mode="gradient"/);
   assert.match(complex, /data-brand-draw-mode="complex"/);
   assert.equal(getBrandRenderMode("not-in-manifest"), "unsupported");
 });
 
 test("unsupported assets fall back safely to BrandReveal", () => {
-  const markup = renderToStaticMarkup(createElement(BrandDrawOn, {assetName: "unlisted asset", frame: 10, children: svg}));
+  const markup = renderToStaticMarkup(createElement(BrandDrawOn, {assetName: "Cairo", frame: 10, children: svg}));
   assert.match(markup, /data-brand-fallback="reveal"/);
   assert.match(markup, /data-brand-motion="reveal"/);
 });

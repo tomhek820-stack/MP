@@ -96,7 +96,7 @@ def visual_gate(args, outdir: Path) -> dict:
         except Exception as e: checks.append({"name":name,"status":"FAIL","error":str(e)})
     if args.video:
         def analyze():
-            from PIL import Image, ImageChops, ImageDraw
+            from PIL import Image, ImageChops, ImageDraw, ImageStat
             frames_dir=outdir/"visual-frames"; frames_dir.mkdir(parents=True,exist_ok=True)
             run(["ffmpeg","-y","-i",args.video,"-vf","fps=2,scale=320:-1","-vsync","0",str(frames_dir/"sample-%05d.png")])
             frames=sorted(frames_dir.glob("sample-*.png")); check(len(frames)>=2,"not enough decoded visual samples")
@@ -193,10 +193,10 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--video"); p.add_argument("--voice"); p.add_argument("--browser-report")
     p.add_argument("--out",default="out/qa"); p.add_argument("--audio-config",default="qa/audio-quality.json")
-    p.add_argument("--run-project-gates",action="store_true"); p.add_argument("--negative-tests",action="store_true")
+    p.add_argument("--run-project-gates",action="store_true"); p.add_argument("--negative-tests",action="store_true"); p.add_argument("--self-test",action="store_true")
     p.add_argument("--mix-voice"); p.add_argument("--music"); p.add_argument("--sfx"); p.add_argument("--mix-output")
     a=p.parse_args(); out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
-    if a.negative_tests: negative_tests()
+    if a.negative_tests or a.self_test: negative_tests()\n    if a.self_test: return
     config=json.loads(Path(a.audio_config).read_text()) if Path(a.audio_config).exists() else DEFAULT_AUDIO
     if a.mix_voice and a.music and a.mix_output: sidechain_mix(a.mix_voice,a.music,a.mix_output,config,a.sfx)
     reports={"technical":technical_gate(a),"visual":visual_gate(a,out),"audio":audio_gate(a,config)}

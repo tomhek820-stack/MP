@@ -66,9 +66,9 @@ def ffprobe(path: str) -> dict[str, Any]:
 
 def silence_profile(path: str, threshold_db: float) -> dict:
     log=run(["ffmpeg","-hide_banner","-i",path,"-af",f"silencedetect=noise={threshold_db}dB:d=0.5","-f","null","-"],check=False).stdout
-    durations=[float(x) for x in re.findall(r"silence_duration:\\s*([0-9.]+)",log)]
-    starts=[float(x) for x in re.findall(r"silence_start:\\s*([0-9.]+)",log)]
-    ends=[float(x) for x in re.findall(r"silence_end:\\s*([0-9.]+)",log)]
+    durations=[float(x) for x in re.findall(r"silence_duration:\s*([0-9.]+)",log)]
+    starts=[float(x) for x in re.findall(r"silence_start:\s*([0-9.]+)",log)]
+    ends=[float(x) for x in re.findall(r"silence_end:\s*([0-9.]+)",log)]
     duration=float(ffprobe(path)["format"]["duration"])
     silent=min(duration,sum(durations))
     return {"duration_s":duration,"silence_durations_s":durations,"silence_starts_s":starts,"silence_ends_s":ends,"non_silent_ratio":max(0.0,(duration-silent)/duration)}

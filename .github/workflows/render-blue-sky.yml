@@ -1,13 +1,6 @@
 name: MP — Blue Sky
 on:
   workflow_call:
-  push:
-    branches:
-      - engine/core
-    paths:
-      - src/BlueSkyVideo.tsx
-      - qa/production_motion_qa.py
-      - .github/workflows/render-blue-sky.yml
 permissions:
   contents: read
 jobs:
@@ -20,7 +13,7 @@ jobs:
         with:
           node-version: 20
       - name: Install Remotion dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Verify FFmpeg and install image QA dependency
         run: |
           sudo apt-get install -y ffmpeg python3-pil

@@ -60,6 +60,7 @@ jobs:
         with:
           name: nfc-payment-production
           path: |
+            out/nfc-payment-silent.mp4
             out/nfc-payment.mp4
             out/nfc-payment-cover.jpg
             out/nfc-payment-contact-sheet.jpg

@@ -84,6 +84,8 @@ jobs:
         with:
           name: mp-active-noise-cancellation-40s-reference
           path: |
+            out/noise-cancel-picture.mp4
+            out/noise-cancel-sfx.wav
             out/noise-cancel-40s.mp4
             out/cover.jpg
             out/contact-sheet.jpg

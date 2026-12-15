@@ -153,14 +153,20 @@ def main():
                       violations.push({type:'arabic_direction',text:b.text,direction:b.direction});
                     if(b.textWidth<=0) violations.push({type:'unmeasurable_text',text:b.text});
                   }
+                  for(const b of visualBoxes) if(b.x<0||b.y<0||b.right>args.width||b.bottom>args.height) violations.push({type:'visual_element_outside_canvas',box:b});
                   const overlaps=[];
                   for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
                     const a=boxes[i],b=boxes[j],w=Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x));
                     const h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)),area=w*h,base=Math.min(a.width*a.height,b.width*b.height);
                     if(base>0&&area/base>.25) overlaps.push({a:a.text,b:b.text,ratio:Number((area/base).toFixed(3))});
                   }
+                  for(const a of boxes)for(const b of visualBoxes){
+                    const w=Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x)),h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y));
+                    const area=w*h,base=Math.min(a.width*a.height,b.width*b.height);
+                    if(base>0&&area/base>.75) overlaps.push({a:a.text,b:'visual:'+b.tag,ratio:Number((area/base).toFixed(3))});
+                  }
                   return {width:args.width,height:args.height,cairoReady:document.fonts.check('32px Cairo'),
-                    textCount:boxes.length,arabicCount:arabic.length,boxes,violations,overlaps};
+                    textCount:boxes.length,arabicCount:arabic.length,visualElementCount:visualBoxes.length,boxes,visualBoxes,violations,overlaps};
                 }""", {"selectors":ROOT_SELECTORS,"width":width,"height":height,"safe":safe})
                 result["frame"] = frame_number
                 result["status"] = "PASS" if result.get("cairoReady") and result.get("textCount",0)>0 and not result.get("violations") and not result.get("overlaps") else "FAIL"

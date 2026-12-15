@@ -84,7 +84,7 @@ def main():
             for frame_number in frames:
                 seek_ok=page.evaluate("(frame) => window.__MP_QA_SEEK ? window.__MP_QA_SEEK(frame) : false",frame_number)
                 if not seek_ok: raise RuntimeError(f"PlayerRef could not seek selected composition to frame {frame_number}")
-                page.wait_for_function("(frame) => window.__MP_QA_CURRENT_FRAME === frame",frame_number,timeout=10000)
+                page.wait_for_function("(frame) => window.__MP_QA_CURRENT_FRAME === frame",arg=frame_number,timeout=10000)
                 page.wait_for_timeout(100)
                 audit=page.evaluate("""(args) => {
                   const root=document.querySelector(args.selector);

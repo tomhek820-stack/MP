@@ -86,8 +86,24 @@ def main():
             if preview is None:
                 raise RuntimeError(f"Selected Composition did not mount in Chromium: {preview_error}")
 
+            control_frame = None
+            control_info = None
+            for candidate in page.frames:
+                try:
+                    controls = candidate.evaluate("""(total) => [...document.querySelectorAll('input[type=range],[role=slider]')]
+                      .map(e=>({min:Number(e.min||e.getAttribute('aria-valuemin')||0),max:Number(e.max||e.getAttribute('aria-valuemax')||0)}))
+                      .filter(x=>x.min<=0&&x.max>=total-1)""", timeline["totalFrames"])
+                    if controls:
+                        control_frame = candidate
+                        control_info = controls[0]
+                        break
+                except Exception:
+                    pass
+            if control_frame is None:
+                raise RuntimeError(f"Remotion Studio timeline seek control not found for {composition} ({timeline['totalFrames']} frames)")
+            
             def audit_frame(frame_number: int):
-                seek = preview.evaluate("""(args) => {
+                seek = control_frame.evaluate("""(args) => {
                   const controls=[...document.querySelectorAll('input[type=range],[role=slider]')];
                   const usable=controls.map(e=>({e,min:Number(e.min||e.getAttribute('aria-valuemin')||0),max:Number(e.max||e.getAttribute('aria-valuemax')||0)}))
                     .filter(x=>x.min<=0&&x.max>=args.total-1).sort((a,b)=>b.max-a.max)[0];

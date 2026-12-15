@@ -207,11 +207,18 @@ def negative_tests():
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--video"); p.add_argument("--voice"); p.add_argument("--browser-report"); p.add_argument("--timeline-contract"); p.add_argument("--timeline-metadata"); p.add_argument("--transition-frames",type=int,default=18)
+    p.add_argument("--video"); p.add_argument("--voice"); p.add_argument("--browser-report"); p.add_argument("--timeline-contract"); p.add_argument("--timeline-metadata"); p.add_argument("--transition-frames",type=int,default=18); p.add_argument("--selected-video"); p.add_argument("--composition-contracts",default="qa/composition-contracts.json")
     p.add_argument("--out",default="out/qa"); p.add_argument("--audio-config",default="qa/audio-quality.json")
     p.add_argument("--run-project-gates",action="store_true"); p.add_argument("--project-gates-passed",action="store_true"); p.add_argument("--negative-tests",action="store_true"); p.add_argument("--self-test",action="store_true")
     p.add_argument("--mix-voice"); p.add_argument("--music"); p.add_argument("--sfx"); p.add_argument("--mix-output"); p.add_argument("--mix-only",action="store_true")
     a=p.parse_args(); out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
+    if a.selected_video:
+        contracts=json.loads(Path(a.composition_contracts).read_text(encoding="utf-8"))
+        if a.selected_video not in contracts["compositions"]: raise SystemExit(f"Unknown selected composition contract: {a.selected_video}")
+        selected=contracts["compositions"][a.selected_video]
+        a.timeline_contract=selected["timeline"]
+        a.timeline_metadata=selected.get("metadata")
+        a.transition_frames=int(contracts.get("defaultTransitionFrames",a.transition_frames))
     if a.negative_tests or a.self_test: negative_tests()
     if a.self_test: return
     config=json.loads(Path(a.audio_config).read_text()) if Path(a.audio_config).exists() else DEFAULT_AUDIO

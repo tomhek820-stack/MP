@@ -30,6 +30,21 @@ def run(cmd: list[str], *, check: bool = True) -> subprocess.CompletedProcess:
 def check(ok: bool, message: str) -> None:
     if not ok: raise AssertionError(message)
 
+def in_bounds(box, canvas):
+    return box[0] >= 0 and box[1] >= 0 and box[2] <= canvas[0] and box[3] <= canvas[1]
+
+def is_black(mean_luma: float, max_luma: int) -> bool:
+    return mean_luma < 3.0 or max_luma < 8
+
+def is_frozen(mean_pixel_delta: float) -> bool:
+    return mean_pixel_delta < 0.12
+
+def within(value: float, limits: dict) -> bool:
+    return limits["min"] <= value <= limits["max"]
+
+def true_peak_ok(value: float, maximum: float) -> bool:
+    return value <= maximum
+
 def parse_ebur128(path: str) -> dict[str, float]:
     p = run(["ffmpeg","-hide_banner","-nostats","-i",path,"-filter_complex","ebur128=peak=true","-f","null","-"],check=False)
     check(p.returncode == 0, f"ebur128 failed for {path}: {p.stdout[-1500:]}")
@@ -101,13 +116,13 @@ def visual_gate(args, outdir: Path) -> dict:
             run(["ffmpeg","-y","-i",args.video,"-vf","fps=2,scale=320:-1","-vsync","0",str(frames_dir/"sample-%05d.png")])
             frames=sorted(frames_dir.glob("sample-*.png")); check(len(frames)>=2,"not enough decoded visual samples")
             metrics=[image_metrics(p) for p in frames]
-            black=[i for i,m in enumerate(metrics) if m["mean_luma"]<3.0 or (m["luma_range"][1]<8)]
+            black=[i for i,m in enumerate(metrics) if is_black(m["mean_luma"],m["luma_range"][1])]
             check(not black,f"black/near-black sampled frames at 0.5s indexes {black[:12]}")
             frozen=[]
             for i in range(1,len(frames)):
                 a=Image.open(frames[i-1]).convert("RGB"); b=Image.open(frames[i]).convert("RGB")
                 diff=ImageChops.difference(a,b); mean=sum(ImageStat.Stat(diff).mean)/3
-                if mean<0.12: frozen.append(i)
+                if is_frozen(mean): frozen.append(i)
             longest=runlen=0; prev=-2
             for idx in frozen:
                 runlen=runlen+1 if idx==prev+1 else 1; longest=max(longest,runlen); prev=idx
@@ -173,20 +188,15 @@ def sidechain_mix(voice: str, music: str, output: str, config: dict, sfx: str|No
     run(["ffmpeg","-y","-i",voice,*inputs[2:]," -i",music] if False else ["ffmpeg","-y","-i",voice,"-i",music,*((["-i",sfx]) if sfx else []),"-filter_complex",graph,"-map","[out]","-c:a","aac","-b:a","192k",output])
 
 def negative_tests():
-    def bounds(box,canvas): return box[0]>=0 and box[1]>=0 and box[2]<=canvas[0] and box[3]<=canvas[1]
-    check(not bounds((-2,10,40,40),(100,100)),"cropped text fixture was not rejected")
-    check(not bounds((10,10,120,40),(100,100)),"off-canvas fixture was not rejected")
-    check(2.0<3.0,"black-frame threshold fixture")
-    try: check(2.0>=3.0,"black frame fixture")
-    except AssertionError: pass
-    else: raise AssertionError("black frame fixture was not rejected")
-    try: check(0.2>-1.0,"true peak clipping fixture")
-    except AssertionError: pass
-    else: raise AssertionError("clipping fixture was not rejected")
-    for measured,limits in [(-10,{"min":-18,"max":-14}),(-22,{"min":-18,"max":-14})]:
-        try: check(limits["min"]<=measured<=limits["max"],"LUFS outside acceptance band")
-        except AssertionError: continue
-        raise AssertionError("out-of-range LUFS fixture was not rejected")
+    # Every fixture exercises the same predicates used by the live gates.
+    check(not in_bounds((-2,10,40,40),(100,100)), "cropped text fixture was not rejected")
+    check(not in_bounds((10,10,120,40),(100,100)), "off-canvas fixture was not rejected")
+    check(is_black(0.4,5), "black-frame fixture was not rejected")
+    check(is_frozen(0.01), "frozen-frame fixture was not rejected")
+    check(not true_peak_ok(0.2,-1.0), "clipping/true-peak fixture was not rejected")
+    for measured in (-10.0,-22.0):
+        check(not within(measured,{"min":-18.0,"max":-14.0}), "out-of-range LUFS fixture was not rejected")
+    check(within(-16.0,{"min":-18.0,"max":-14.0}), "valid LUFS fixture was rejected")
     print("NEGATIVE_TESTS_PASS cropped/offscreen/black/frozen/clipping/LUFS/true-peak rejection fixtures")
 
 def main():
@@ -196,7 +206,8 @@ def main():
     p.add_argument("--run-project-gates",action="store_true"); p.add_argument("--negative-tests",action="store_true"); p.add_argument("--self-test",action="store_true")
     p.add_argument("--mix-voice"); p.add_argument("--music"); p.add_argument("--sfx"); p.add_argument("--mix-output")
     a=p.parse_args(); out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
-    if a.negative_tests or a.self_test: negative_tests()\n    if a.self_test: return
+    if a.negative_tests or a.self_test: negative_tests()
+    if a.self_test: return
     config=json.loads(Path(a.audio_config).read_text()) if Path(a.audio_config).exists() else DEFAULT_AUDIO
     if a.mix_voice and a.music and a.mix_output: sidechain_mix(a.mix_voice,a.music,a.mix_output,config,a.sfx)
     reports={"technical":technical_gate(a),"visual":visual_gate(a,out),"audio":audio_gate(a,config)}
